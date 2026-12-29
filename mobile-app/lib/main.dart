@@ -158,8 +158,8 @@ class _NexusShellState extends State<NexusShell> {
         const _InfoCard(
           icon: Icons.phone_android_rounded,
           title: 'Mobile game',
-          subtitle: 'A separate native Android/iOS 3D client is planned.',
-          status: 'Client not built yet',
+          subtitle: 'Remote play will stream the same FiveM + Qbox world from a Windows gaming session.'
+          status: 'Remote play not built yet',
         ),
         const SizedBox(height: 10),
         const _InfoCard(
@@ -226,7 +226,7 @@ class _NexusShellState extends State<NexusShell> {
             style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
         const SizedBox(height: 6),
         const Text(
-          'These are prototype preferences for the future mobile game. They do not change GPU rendering until the 3D game client implements them.',
+          'These are prototype mobile remote-play preferences. They will tune stream quality and the remote PC graphics profile; the game itself runs in FiveM on a Windows gaming session. Streaming is not connected yet.'
           style: TextStyle(color: Colors.white60, height: 1.4),
         ),
         const SizedBox(height: 18),
@@ -236,14 +236,14 @@ class _NexusShellState extends State<NexusShell> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Graphics quality',
+                const Text('Stream quality',
                     style: TextStyle(fontWeight: FontWeight.w700)),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
                   value: _quality,
                   decoration: const InputDecoration(
                     border: OutlineInputBorder(),
-                    labelText: 'Quality profile',
+                    labelText: 'Stream profile',
                   ),
                   items: const ['Auto', 'Low', 'Balanced', 'High']
                       .map((item) => DropdownMenuItem(
@@ -276,7 +276,7 @@ class _NexusShellState extends State<NexusShell> {
                   contentPadding: EdgeInsets.zero,
                   title: const Text('Battery saver'),
                   subtitle: const Text(
-                    'Preference for a future game-client integration',
+                    'Helps reduce stream data use and phone power use',
                   ),
                   value: _batterySaver,
                   onChanged: (value) =>
@@ -289,9 +289,9 @@ class _NexusShellState extends State<NexusShell> {
         const SizedBox(height: 12),
         const _InfoCard(
           icon: Icons.memory_rounded,
-          title: 'Adaptive GPU profiles',
+          title: 'Adaptive stream profiles',
           subtitle:
-              'The future game should detect supported graphics features, memory and thermal limits, then choose a safe profile.',
+              'The mobile app should detect decoder, battery and network capability, then choose a safe stream quality. The remote PC runs GTA V and FiveM.',
           status: 'Specification added',
         ),
         const SizedBox(height: 12),
