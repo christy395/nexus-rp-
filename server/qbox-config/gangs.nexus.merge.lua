@@ -8,6 +8,7 @@
 -- role labels; this file does not implement activities, membership applications,
 -- storage, territory or any gameplay permissions.
 
+return {
 ['nexus_mafia'] = {
     label = 'NEXUS Family',
     grades = {
@@ -40,3 +41,4 @@
         [4] = { name = 'Club Leader', isboss = true, bankAuth = true },
     },
 },
+}
