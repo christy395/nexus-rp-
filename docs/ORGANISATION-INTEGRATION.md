@@ -11,20 +11,22 @@ Official references:
 
 ## Files in this repository
 
-- `server/qbox-config/jobs.nexus.merge.lua` — new supplemental job definitions.
-- `server/qbox-config/gangs.nexus.merge.lua` — new fictional group definitions.
+- `server/qbox-config/jobs.nexus.merge.lua` — five new supplemental job definitions.
+- `server/qbox-config/jobs.nexus.overrides.lua` — reference replacements for existing Qbox job entries used by NEXUS.
+- `server/qbox-config/gangs.nexus.merge.lua` — three new fictional group definitions.
 - `server/resources/[nexus]/nexus_organisations` — directory exports and Qbox key mapping.
 
-The snippets are not standalone resources and must not be added as `ensure` lines. They are entries to merge into the existing Qbox returned tables after a clean Qbox installation.
+These are valid Lua reference tables, not standalone resources; do not add them as `ensure` lines. Merge only the supplemental entries into Qbox's existing returned tables. For `jobs.nexus.overrides.lua`, replace only the matching existing job entries after reviewing the stock resource dependencies; do not replace the entire jobs file.
 
 ## Merge steps
 
 1. Install Qbox through txAdmin's **Popular Recipes → Qbox Framework** recipe.
 2. Start the clean server once and confirm that a character can be created and spawned.
 3. Back up the original `qbx_core/shared/jobs.lua` and `qbx_core/shared/gangs.lua`.
-4. In `jobs.lua`, preserve every original key and paste the new entries from `jobs.nexus.merge.lua` inside the existing returned table, before its final closing brace.
-5. In `gangs.lua`, preserve the required `none` entry and all upstream gangs; add entries from `gangs.nexus.merge.lua` inside the existing returned table.
-6. For existing Qbox jobs, change their labels/grades only after reviewing dependencies:
+4. In `jobs.lua`, preserve every original key and paste the entries returned by `jobs.nexus.merge.lua` inside the existing returned table, before its final closing brace.
+5. Review `jobs.nexus.overrides.lua`. Replace only the matching stock entries (`police`, `ambulance`, `mechanic`, `taxi`, `reporter`, `realestate`, `cardealer`, `lawyer`, `judge`) in `jobs.lua`; leave unrelated Qbox jobs intact.
+6. In `gangs.lua`, preserve the required `none` entry and all upstream gangs; add the entries from `gangs.nexus.merge.lua` inside the existing returned table.
+7. For existing Qbox jobs, the supplied override table changes the NEXUS labels/ranks for:
    - `police` → NEXUS LSPD
    - `ambulance` → NEXUS EMS
    - `mechanic` → NEXUS Mechanic Service
@@ -33,9 +35,9 @@ The snippets are not standalone resources and must not be added as `ensure` line
    - `realestate` → NEXUS Real Estate Agency
    - `cardealer` → NEXUS Vehicle Dealership
    - `lawyer` and `judge` → DOJ roles
-7. Add `ensure nexus_organisations` only after Qbox and its dependencies have started.
-8. Restart the private server and check console logs for errors. Test that a server admin can assign a test character an organisation job/gang using Qbox's own admin workflow.
-9. Verify that the compatible management/banking resources recognise boss grades and bank access. Do not expose business accounts until permissions and audit logs have been tested.
+8. Add `ensure nexus_organisations` only after Qbox and its dependencies have started.
+9. Restart the private server and check console logs for errors. Test that an authorised test admin can assign a test character an organisation job/gang using Qbox's own admin workflow.
+10. Verify that compatible management/banking resources recognise boss grades and bank access. Do not expose business accounts until permissions and audit logs have been tested.
 
 ## Important configuration notes
 
@@ -50,7 +52,7 @@ The snippets are not standalone resources and must not be added as `ensure` line
 
 ## What this does not install
 
-The merge snippets define names, labels and rank structures. They do not install complete police, EMS, business, phone, housing, dealership, bank or organisation-management gameplay. Select Qbox-compatible resources from the official resource-equivalents list, review their licences and security, then configure and test them. Custom NEXUS-only features need separate resources.
+The configuration tables define names, labels and rank structures. Qbox supplies a set of framework features and first-party resource equivalents, but this does not install every organisation's complete gameplay. Examples from the official Qbox resource-equivalents list include `qbx_police`, `qbx_ambulancejob` / `qbx_medical`, `qbx_mechanicjob`, `qbx_taxijob`, `qbx_newsjob`, `qbx_properties`, `qbx_vehicleshop`, `qbx_garages`, `qbx_management` and compatible banking. Review the current upstream list, licences and compatibility before enabling resources. Recruitment applications, special departments, restaurant gameplay and any NEXUS-only management features may still need custom resources.
 
 ## Verification checklist
 
