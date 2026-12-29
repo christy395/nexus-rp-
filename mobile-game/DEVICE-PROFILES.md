@@ -1,30 +1,35 @@
-# Adaptive mobile graphics profiles
+# NEXUS RP mobile stream-quality profiles
 
-The mobile game client should evaluate runtime capabilities and expose automatic and manual quality choices.
+The mobile app displays the same live GTA V + FiveM + Qbox session as PC players. The full game renders on a remote Windows gaming PC; the phone decodes and displays the stream. These profiles tune the **stream and remote session**, not a locally rendered mobile version of GTA V.
 
 | Setting | Low | Balanced | High |
 |---|---|---|---|
-| Render scale | Conservative | Dynamic | Higher when supported |
-| Texture quality | Low-memory assets | Standard assets | High-resolution assets |
-| Shadows | Off or minimal | Reduced | Higher quality where supported |
-| Reflections | Off | Simplified | Higher quality where supported |
-| Effects | Reduced | Standard | Full supported effects |
-| View distance | Shorter | Medium | Longer where memory allows |
-| Frame pacing | Conservative cap | Stable target | Higher target only when sustained |
+| Stream resolution | Lower supported resolution | Standard phone-friendly resolution | Higher resolution on capable networks/devices |
+| Bitrate | Data-saving | Balanced clarity and data use | Higher clarity when bandwidth is stable |
+| Frame target | Conservative | Smooth target supported by host/network | Higher target only when sustained |
+| Remote game preset | Lower preset if host permits | Balanced preset | Higher preset if host permits |
+| Battery/data saver | Enabled | Optional | Usually off |
 
-These are relative profiles, not guaranteed frame rates. Final values must come from profiling real devices and scenes.
+These are relative profiles, not guaranteed frame rates or bitrates. Final values must come from testing real phones, remote GPUs and network conditions.
 
 ## Auto profile selection
-1. Detect OS, GPU vendor/model, graphics API, available memory and supported GPU features.
-2. Check the device against a tested compatibility table.
-3. Run a repeatable benchmark or use validated device data.
-4. Choose a safe profile that meets memory, frame-pacing and thermal limits.
-5. Re-evaluate during sustained play; reduce settings under thermal or memory pressure.
-6. Let players override Auto, with a Restore Auto action.
+
+1. Detect phone screen size, decoder capabilities, battery state and network quality.
+2. Check the phone against a tested device/decoder compatibility table.
+3. Measure stream latency, packet loss, available bandwidth and sustained frame pacing.
+4. Select a safe stream profile.
+5. Reduce bitrate or resolution under network pressure; preserve responsive input.
+6. Offer a manual override and Restore Auto action.
+
+The mobile GPU decodes the stream; it does not render the full GTA V/FiveM world. GPU detection is still useful for codec and decoder support, but do not label this as local GTA graphics rendering.
 
 ## Controls
-- Auto / Low / Balanced / High
-- Render scale, texture quality, shadow quality, effects quality, view distance
-- Frame-rate target and battery-saver option
 
-Do not force high settings on unknown GPUs. Drivers, memory, cooling and OS versions matter as much as GPU model. The Flutter companion-app settings prototype does not apply these settings to gameplay yet; the future game client must implement and consume this profile model.
+- Auto / Low / Balanced / High stream profile
+- Stream resolution and data-use preference
+- Frame target
+- Battery saver
+- Remote game graphics preset where available
+- HUD scale, safe areas and touch-control layout
+
+The Flutter companion-app selector is currently only a UI prototype. It does not connect to a stream or remote gaming session yet.
