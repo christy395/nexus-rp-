@@ -602,7 +602,7 @@ Qbox setup currently requires MariaDB 10.9.0 or newer according to its installat
 - Supplemental Qbox job and gang merge snippets for the new NEXUS roles
 - Read-only Node.js API with health and organisation endpoints
 - Flutter companion-app UI prototype
-- Mobile graphics profile and device test specifications
+- Mobile stream-quality profiles and device/network test specifications
 
 ### Not implemented yet
 
