@@ -26,6 +26,7 @@ Qbox is not a standalone game and is not the Android/iOS client.
 
 ## NEXUS organisation files
 - `qbox-config/jobs.nexus.merge.lua`: supplemental Government, FIB, Defence Service, Bank and Restaurant jobs.
+- `qbox-config/jobs.nexus.overrides.lua`: NEXUS labels/rank overrides for selected existing Qbox jobs.
 - `qbox-config/gangs.nexus.merge.lua`: supplemental fictional group definitions.
 - `resources/[nexus]/nexus_organisations`: 17-entry catalogue with Qbox key mappings and server exports.
 
