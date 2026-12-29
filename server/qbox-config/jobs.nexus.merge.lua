@@ -11,6 +11,7 @@
 --
 -- Qbox job names must be lower-case.
 
+return {
 ['government'] = {
     label = 'NEXUS Government',
     defaultDuty = true,
@@ -76,3 +77,4 @@
         [4] = { name = 'Restaurant Owner', isboss = true, bankAuth = true, payment = 0 },
     },
 },
+}
