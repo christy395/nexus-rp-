@@ -67,7 +67,7 @@ Never commit Cfx.re keys, database passwords, txAdmin passwords or API secrets.
 
 ## Mobile remote-play client
 
-The mobile app is a streaming/input client for the real PC FiveM client, not a separate 3D game. It must provide secure pairing, low-latency video/audio, responsive touch controls, optional controller support, chat/text input, reconnection handling and stream-quality settings. See [Mobile Remote-Play Specification](MOBILE-REMOTE-PLAY.md) and [Mobile stream profiles](../mobile-game/DEVICE-PROFILES.md).
+The mobile app is a streaming/input client for the real PC FiveM client, not a separate 3D game. It must provide secure pairing, low-latency video/audio, responsive touch controls, optional controller support, chat/text input, reconnection handling and stream-quality settings. See [Mobile Remote-Play Specification](docs/MOBILE-REMOTE-PLAY.md) and [Mobile stream profiles](../mobile-game/DEVICE-PROFILES.md).
 
 The phone must not download or bundle GTA V game files or Rockstar assets. The game runs on the authorised remote Windows PC; the phone displays its stream.
 
