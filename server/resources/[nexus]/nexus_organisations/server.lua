@@ -1,10 +1,30 @@
 local function findOrganisation(id)
+    if type(id) ~= 'string' then
+        return nil
+    end
+
     for _, organisation in ipairs(Config.Organisations) do
         if organisation.id == id then
             return organisation
         end
     end
+
     return nil
+end
+
+local function getOrganisationsByCategory(category)
+    if type(category) ~= 'string' then
+        return {}
+    end
+
+    local matches = {}
+    for _, organisation in ipairs(Config.Organisations) do
+        if organisation.category == category then
+            matches[#matches + 1] = organisation
+        end
+    end
+
+    return matches
 end
 
 exports('GetOrganisations', function()
@@ -12,10 +32,11 @@ exports('GetOrganisations', function()
 end)
 
 exports('GetOrganisation', function(id)
-    if type(id) ~= 'string' then
-        return nil
-    end
     return findOrganisation(id)
 end)
 
-print(('[nexus_organisations] Loaded %d directory entries.'):format(#Config.Organisations))
+exports('GetOrganisationsByCategory', function(category)
+    return getOrganisationsByCategory(category)
+end)
+
+print(('[nexus_organisations] Loaded %d NEXUS RP organisation directory entries.'):format(#Config.Organisations))
