@@ -20,7 +20,7 @@ docs/                    Architecture, organisations, roadmap and device testing
 mobile-app/              Flutter companion-app prototype
 mobile-game/             Native 3D mobile-client implementation plan
 server/
-  qbox-config/           Qbox jobs/gangs merge snippets
+  qbox-config/           Qbox job overrides and job/gang merge snippets
   resources/[nexus]/
     nexus_organisations/ 17-entry organisation directory resource
   README.md              Qbox + FXServer setup guide
