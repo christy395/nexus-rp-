@@ -20,8 +20,9 @@ docs/                    Architecture, organisations, roadmap and device testing
 mobile-app/              Flutter companion-app prototype
 mobile-game/             Native 3D mobile-client implementation plan
 server/
+  qbox-config/           Qbox jobs/gangs merge snippets
   resources/[nexus]/
-    nexus_organisations/ Custom FiveM organisation directory resource
+    nexus_organisations/ 17-entry organisation directory resource
   README.md              Qbox + FXServer setup guide
   server.cfg.example     Example configuration (no secrets)
 ```
@@ -69,7 +70,7 @@ A promise that one build works on literally every phone would be misleading. We 
 
 See [Full Game Design Specification](docs/GAME-DESIGN.md) for the world, player journey, organisations, careers, economy, vehicles, property, UI, backend, PC/mobile separation, graphics profiles, moderation, security and launch roadmap.
 
-The initial directory includes Government, Public Services, Legal Businesses, Civilian and Fictional Crews. These are configuration entries, not a complete job, economy, permission or membership system. See [Organisation plan](docs/ORGANISATIONS.md).
+The current NEXUS game catalogue contains 17 planned organisations across Government, Public Services, Legal Businesses, Fictional Crews and Civilian. Supplemental Qbox job/gang configuration snippets and the organisation-to-Qbox mapping are included. They still need to be merged into a deployed Qbox server and connected to compatible gameplay resources before the organisations are playable. See [Organisation catalogue](docs/ORGANISATIONS.md) and [Qbox integration steps](docs/ORGANISATION-INTEGRATION.md).
 
 ## Roadmap and licensing
 
