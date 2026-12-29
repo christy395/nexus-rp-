@@ -65,7 +65,9 @@ The engine has intentionally **not** been selected. First confirm whether the ex
 
 A promise that one build works on literally every phone would be misleading. We must set minimum OS/device requirements and test representative GPU families, memory sizes and graphics APIs. See [mobile device profiles](mobile-game/DEVICE-PROFILES.md).
 
-## Organisations
+## Full game design
+
+See [Full Game Design Specification](docs/GAME-DESIGN.md) for the world, player journey, organisations, careers, economy, vehicles, property, UI, backend, PC/mobile separation, graphics profiles, moderation, security and launch roadmap.
 
 The initial directory includes Government, Public Services, Legal Businesses, Civilian and Fictional Crews. These are configuration entries, not a complete job, economy, permission or membership system. See [Organisation plan](docs/ORGANISATIONS.md).
 
