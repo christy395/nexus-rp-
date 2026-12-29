@@ -157,69 +157,50 @@ Players may create, switch or request deletion of characters according to publis
 
 ## 6. Organisations and careers
 
-The first catalogue is a design list, not a claim that every organisation is playable. Each organisation needs a leader structure, permissions, recruitment rules, activity requirements, training and a clear code of conduct.
+The current NEXUS RP project catalogue contains **17 planned organisations**. They are part of the current game design and repository configuration. They are not all playable in a live server yet: Qbox still needs to be installed, supplemental jobs and gangs merged, compatible resources configured and the result tested.
 
-### Government and civic administration
-- Government administration
-- Department of Justice (DOJ)
-- Federal Investigation Bureau (FIB)
+### Government
+- **NEXUS Government:** city administration, public offices, permits and announcements.
+- **Department of Justice (DOJ):** legal representation, hearings and court roleplay.
 
 ### Public services
-- Los Santos Police Department (LSPD) on the PC edition; a NEXUS-branded city police service can be used in the original mobile setting
-- Emergency Medical Services (EMS)
-- Army / public defence roleplay, if included in the server rules
+- **Los Santos Police Department (LSPD):** public safety, patrol roleplay, dispatch and department administration.
+- **Emergency Medical Services (EMS):** medical response, hospital and character-recovery game systems.
+- **Federal Investigation Bureau (FIB):** separate public-service department with recruitment, grades and case administration.
+- **NEXUS Defence Service:** structured public-service roleplay, training and roster.
 
 ### Legal businesses
-- Mechanic service
-- Taxi service
-- News organisation
-- Real-estate agency
-- Vehicle dealership
-- Bank
-- Restaurant group
-- Delivery and transport companies (future)
-- Retail stores and service businesses (future)
-
-### Civilian careers
-- Delivery worker
-- Public transport worker
-- Vehicle service worker
-- Construction / maintenance worker
-- Retail and hospitality worker
-- Independent entrepreneur
-- Unemployed / job-seeking civilian
+- **Mechanic Service:** repair appointments and workshop roles.
+- **Taxi Service:** passenger transport and dispatch.
+- **NEXUS News Network:** journalism, interviews and city notices.
+- **Real Estate Agency:** property listings and viewing roleplay.
+- **Vehicle Dealership:** showroom and sales roleplay.
+- **NEXUS City Bank:** bank staff and audited business-account roleplay.
+- **NEXUS Restaurants:** restaurant shifts and business operations.
 
 ### Fictional crews
-- Mafia family
-- Street crew
-- Racing club
+- **NEXUS Family:** fictional group identity, roster and ranks.
+- **NEXUS Street Crew:** fictional group identity, roster and ranks.
+- **NEXUS Racing Club:** driver grades and community race events.
 
-Fictional crew gameplay must remain inside the game's rules and moderation policy. Do not use the game to provide real-world instructions for wrongdoing or graphic violence.
+### Civilian
+- **Civilian:** independent citizen, job-seeking and free-roam roleplay.
 
-### Suggested organisation ranks
+### Organisation system planned for each group
 
-A generic template:
-1. Leader
-2. Deputy Leader
-3. Manager / Senior
-4. Member
-5. Trainee
+- Public organisation information and a consistent directory entry.
+- Configurable recruitment / application process.
+- Roster and member status.
+- Rank ladder with server-side permission checks.
+- Leader and deputy roles, separated from technical server administration.
+- Announcements and organisation conduct rules.
+- Duty / active status where relevant.
+- Audited organisation funds and approved business storage where supported.
+- Staff review, transfer, leave and removal workflows.
 
-Public-service organisations require their own rank tables and limited permissions. Organisation rank must never automatically grant server administrator permissions.
+Suggested generic rank ladder for custom roles: Trainee → Member → Senior → Deputy Leader → Leader. Public-service departments can use their own approved rank titles. A roleplay leader never receives technical admin permissions automatically.
 
-### Organisation features to build
-
-- Public information page
-- Application and recruitment flow
-- Roster and role/rank records
-- Duty or active status where relevant
-- Organisation announcements
-- Approved shared storage or business inventory
-- Organisation finances with audit records
-- Leader/deputy management tools
-- Activity and conduct records
-- Transfer, leave and removal workflows
-
+See [the full organisation catalogue](ORGANISATIONS.md) and [Qbox integration guide](ORGANISATION-INTEGRATION.md).
 ---
 
 ## 7. Jobs and activities
@@ -622,9 +603,9 @@ Qbox is the **PC roleplay framework**, not the complete NEXUS game. Its document
 | Police | Compatible Qbox resource + NEXUS configuration | Planned |
 | EMS | Compatible Qbox medical resources + NEXUS configuration | Planned |
 | Taxi / transport jobs | Qbox resources or custom resources | Planned |
-| Government / DOJ / FIB | Custom jobs and permissions | Catalogue only |
-| Mechanic / business roles | Resource configuration or custom resources | Catalogue only |
-| Gangs / fictional crews | Qbox gang configuration + reviewed scripts | Catalogue only |
+| Government / FIB / Defence Service / Bank / Restaurants | Supplemental Qbox jobs merge snippet | Config supplied; not merged into a live server |
+| Existing legal jobs (Police, EMS, Mechanic, Taxi, News, Real Estate, Dealership, Lawyer, Judge) | Map to Qbox default job keys and configure in place | Mapped in NEXUS catalogue; live configuration pending |
+| Fictional crews | Supplemental Qbox gang merge snippet plus reviewed resources | Config supplied; not merged into a live server |
 | Vehicles / garages | Qbox-compatible resources and permitted assets | Not configured |
 | Housing / businesses | Selected compatible resources or custom systems | Not configured |
 | NEXUS organisation directory | Custom `nexus_organisations` resource | Starter created |
@@ -641,7 +622,8 @@ Qbox setup currently requires MariaDB 10.9.0 or newer according to its installat
 - Project README and architecture notes
 - Qbox/FiveM deployment instructions
 - Example FXServer configuration
-- NEXUS organisation directory resource (catalogue exports only)
+- NEXUS organisation directory resource with 17 mapped entries and category lookup exports
+- Supplemental Qbox job and gang merge snippets for the new NEXUS roles
 - Read-only Node.js API with health and organisation endpoints
 - Flutter companion-app UI prototype
 - Mobile graphics profile and device test specifications
@@ -649,7 +631,7 @@ Qbox setup currently requires MariaDB 10.9.0 or newer according to its installat
 ### Not implemented yet
 
 - Live Qbox deployment or working public game server
-- Qbox jobs/gangs wired to the organisation catalogue
+- Qbox job/gang snippets merged into a deployed server and validated
 - Database and persistent NEXUS account system
 - Login, character saving and cross-edition identity
 - Complete PC gameplay content and custom UI
