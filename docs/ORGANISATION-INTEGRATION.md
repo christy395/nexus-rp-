@@ -24,20 +24,11 @@ These are valid Lua reference tables, not standalone resources; do not add them 
 2. Start the clean server once and confirm that a character can be created and spawned.
 3. Back up the original `qbx_core/shared/jobs.lua` and `qbx_core/shared/gangs.lua`.
 4. In `jobs.lua`, preserve every original key and paste the entries returned by `jobs.nexus.merge.lua` inside the existing returned table, before its final closing brace.
-5. Review `jobs.nexus.overrides.lua`. Replace only the matching stock entries (`police`, `ambulance`, `mechanic`, `taxi`, `reporter`, `realestate`, `cardealer`, `lawyer`, `judge`) in `jobs.lua`; leave unrelated Qbox jobs intact.
+5. Review `jobs.nexus.overrides.lua`. Replace only these matching stock entries in `jobs.lua`, leaving unrelated Qbox jobs intact: `police` → LSPD; `ambulance` → EMS; `mechanic` → Mechanic Service; `taxi` → Taxi Service; `reporter` → News Network; `realestate` → Real Estate Agency; `cardealer` → Vehicle Dealership; `lawyer` and `judge` → DOJ roles.
 6. In `gangs.lua`, preserve the required `none` entry and all upstream gangs; add the entries from `gangs.nexus.merge.lua` inside the existing returned table.
-7. For existing Qbox jobs, the supplied override table changes the NEXUS labels/ranks for:
-   - `police` → NEXUS LSPD
-   - `ambulance` → NEXUS EMS
-   - `mechanic` → NEXUS Mechanic Service
-   - `taxi` → NEXUS Taxi Service
-   - `reporter` → NEXUS News Network
-   - `realestate` → NEXUS Real Estate Agency
-   - `cardealer` → NEXUS Vehicle Dealership
-   - `lawyer` and `judge` → DOJ roles
-8. Add `ensure nexus_organisations` only after Qbox and its dependencies have started.
-9. Restart the private server and check console logs for errors. Test that an authorised test admin can assign a test character an organisation job/gang using Qbox's own admin workflow.
-10. Verify that compatible management/banking resources recognise boss grades and bank access. Do not expose business accounts until permissions and audit logs have been tested.
+7. Add `ensure nexus_organisations` only after Qbox and its dependencies have started.
+8. Restart the private server and check console logs for errors. Test that an authorised test admin can assign a test character an organisation job/gang using Qbox's own admin workflow.
+9. Verify that compatible management/banking resources recognise boss grades and bank access. Do not expose business accounts until permissions and audit logs have been tested.
 
 ## Important configuration notes
 
