@@ -1,21 +1,27 @@
-# Mobile device compatibility test plan
+# Mobile remote-play device and network test plan
 
-"Works on every phone" is not a testable target. Define supported OS versions and test representative devices before making compatibility claims.
+"Works on every phone" is not a testable target. Define supported OS versions and test representative devices, decoders and network conditions before making compatibility claims.
 
-| Group | Hardware characteristics | Required checks |
+| Group | Device/network characteristics | Required checks |
 |---|---|---|
-| Entry-level Android | Lower memory, older supported GPU, limited thermal headroom | Startup, memory pressure, touch responsiveness, thermals |
-| Mid-range Android | Mainstream mobile GPU and memory | Frame pacing, loading, battery and thermals |
-| High-end Android | Recent GPU and high-refresh display | Quality tier, resolution scaling, sustained performance |
-| Apple mobile target | Supported Apple GPU/API and OS versions | Rendering parity, memory, thermals, touch/UI |
-| Unknown GPU | Driver/API capability not in allowlist | Safe fallback profile and compatibility message |
+| Entry-level Android | Lower memory, older supported video decoder, limited thermal headroom | Stream starts, decoder compatibility, touch response, battery, thermals and reconnect |
+| Mid-range Android | Mainstream SoC, decoder and memory | Stable stream, input latency, audio, data use and sustained playback |
+| High-end Android | Recent decoder and high-refresh display | Higher stream profile, frame pacing, latency and sustained playback |
+| Apple mobile target | Supported Apple OS/device and hardware decoder | Stream playback, audio, touch/UI, safe areas and recovery |
+| Weak or unstable network | Variable bandwidth, jitter and packet loss | Adaptive bitrate/resolution, responsive input and graceful reconnect |
+| Unknown device/decoder | Unsupported or unverified codec capability | Safe fallback and clear compatibility message |
 
-Record manufacturer/model, OS, SoC/GPU, available RAM, graphics API/driver, display resolution/refresh rate, selected profile, average and 1% low frame rate, peak memory, load time, crashes and thermal state.
+Record manufacturer/model, OS version, SoC/GPU, video-decoder capabilities, available RAM, screen resolution/refresh rate, network type and measured quality, selected stream profile, end-to-end input latency, stream frame pacing, bitrate/data use, audio stability, battery impact, thermal state, reconnect time and crashes.
+
+Record the remote Windows session separately: GPU/CPU utilisation, memory, frame pacing, encoding load, network upload and session isolation. Mobile device results alone cannot establish remote-host capacity.
 
 ## Acceptance policy
-- Detect capability at runtime; do not rely only on model names.
-- Start conservatively and benchmark a repeatable scene.
-- Provide Auto, Low, Balanced and High choices, with Restore Auto.
-- Persist the player's preference in the game client.
-- Reduce rendering load under thermal or memory pressure.
-- Do not claim universal compatibility until a defined device/OS matrix passes.
+
+- Detect decoder and network capability; do not rely only on model names.
+- Start with a conservative stream profile and test a repeatable game scene.
+- Provide Auto, Low, Balanced and High stream choices, with Restore Auto.
+- Adapt bitrate/resolution under network pressure while prioritising responsive controls.
+- Verify touch layout, text entry, voice/audio routing, safe areas and accessibility.
+- Test disconnect/reconnect and session termination without creating duplicate player sessions.
+- Load-test the remote Windows hosts separately from FXServer.
+- Do not claim universal phone compatibility until a defined device, OS and network matrix passes.
