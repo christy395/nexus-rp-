@@ -1,11 +1,14 @@
-# NEXUS RP native mobile game
+# NEXUS RP mobile app
 
-This folder documents the separate Android/iOS 3D game client. It is **not implemented yet**. No game engine has been selected because the existing NEXUS Android project's engine must be confirmed before deciding whether to continue it or start a new client.
+The mobile game experience is planned as a **remote-play client for the same GTA V + FiveM + Qbox server used by PC players**. This folder documents that client; the gameplay streaming implementation is not built yet.
 
-- Qbox and FiveM are for the PC edition; they do not run inside this mobile game.
-- The mobile game will use the NEXUS shared API for account, character, organisation and progression data.
-- The mobile client needs its own 3D renderer, asset pipeline, input, audio, UI and networking.
-- Use original or properly licensed environments, characters, vehicles, sounds and branding. Do not bundle GTA V files or Rockstar assets.
-- Android and iOS support must be based on explicit minimum OS versions and a tested device matrix.
+- The phone must join the same NEXUS FXServer/Qbox world as PC players.
+- The same GTA V map, players, organisations, jobs, characters, vehicles, properties, inventory, economy, events and server rules are required.
+- The official FiveM game client runs on a remote Windows gaming PC, not inside the Android/iOS app.
+- The phone receives the remote gameplay stream and sends touch/controller input to that PC session.
+- PC can use higher local graphics quality; mobile can use lower stream resolution, bitrate and frame target, plus a lower remote graphics preset if needed.
+- No separate mobile-only city or separate gameplay server is planned.
 
-See [Device profiles](DEVICE-PROFILES.md) for adaptive graphics design.
+Read [Mobile Remote-Play Specification](../docs/MOBILE-REMOTE-PLAY.md) and [Stream quality profiles](DEVICE-PROFILES.md).
+
+This is not implemented yet. Do not mark mobile play as working until pairing, remote session launch, streaming, controls, reconnection and same-server gameplay have been tested.
