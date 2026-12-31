@@ -70,12 +70,12 @@ export const BUSINESSES = [
 ] as const;
 
 export const VEHICLES = [
-  { id: 'compact', name: 'Nexus Compact', category: 'City car', price: 4200, description: 'A small, practical car for everyday city trips.' },
-  { id: 'sedan', name: 'Nexus Executive', category: 'Sedan', price: 7800, description: 'A comfortable four-door car for longer journeys.' },
-  { id: 'taxi', name: 'Nexus Cab', category: 'Service vehicle', price: 6900, description: 'A passenger-ready vehicle for mobility work.' },
-  { id: 'minibus', name: 'Nexus Shuttle', category: 'Passenger transport', price: 14500, description: 'A multi-seat shuttle for community routes.' },
-  { id: 'van', name: 'Nexus Courier', category: 'Delivery van', price: 11200, description: 'A practical vehicle for parcel and supply work.' },
-  { id: 'utility', name: 'Nexus Utility', category: 'Service vehicle', price: 9800, description: 'A versatile vehicle for city maintenance teams.' },
+  { id: 'compact', name: 'Nexus Compact', category: 'City car', price: 950, description: 'A small, practical car for everyday city trips.' },
+  { id: 'sedan', name: 'Nexus Executive', category: 'Sedan', price: 4500, description: 'A comfortable four-door car for longer journeys.' },
+  { id: 'taxi', name: 'Nexus Cab', category: 'Service vehicle', price: 3500, description: 'A passenger-ready vehicle for mobility work.' },
+  { id: 'minibus', name: 'Nexus Shuttle', category: 'Passenger transport', price: 12500, description: 'A multi-seat shuttle for community routes.' },
+  { id: 'van', name: 'Nexus Courier', category: 'Delivery van', price: 9000, description: 'A practical vehicle for parcel and supply work.' },
+  { id: 'utility', name: 'Nexus Utility', category: 'Service vehicle', price: 8000, description: 'A versatile vehicle for city maintenance teams.' },
 ] as const;
 
 export const COMMUNITY_CIRCLES = [
