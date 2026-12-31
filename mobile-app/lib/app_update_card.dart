@@ -176,14 +176,14 @@ class _AppUpdateCardState extends State<AppUpdateCard> {
         ),
         complete: const TaskNotification(
           'NEXUS RP update ready',
-          'Tap to open the installer for {filename}',
+          'Open NEXUS RP to verify and install this update.',
         ),
         error: const TaskNotification(
           'NEXUS RP update failed',
           'Open NEXUS RP to retry the download.',
         ),
         progressBar: true,
-        tapOpensFile: true,
+        tapOpensFile: false,
       );
       await _checkForUpdates();
     } catch (error) {
