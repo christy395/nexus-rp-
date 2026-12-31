@@ -1,28 +1,23 @@
-# NEXUS RP Android companion
+# NEXUS RP Android game APK
 
-Flutter Android companion/launcher prototype for NEXUS RP. The current build includes project-facing screens and an APK update manager.
+The Flutter Android app opens the original NEXUS Three.js/Rapier city-life prototype inside an Android WebView using game files bundled locally in the APK. The local preview does not need a hosted website to start.
 
-## Build
+## Build pipeline
 
-The GitHub Actions workflow generates the Android project and builds a CI APK artifact. See the repository workflow for its triggers and artifact name.
+The Android APK workflow installs Node dependencies, runs game-client tests and TypeScript checks, creates the production 3D build, copies it into the Flutter asset bundle, runs Dart diagnostics and Flutter tests, and builds a release-mode APK. Pull requests compile the APK without publishing a release. Pushes to main publish a preview release containing the APK and SHA-256 checksum.
+
+## Play
+
+Install the APK, open NEXUS RP and tap **Play NEXUS RP**. Use the left virtual joystick to move, drag the game view to look around, and tap the on-screen actions to interact with nearby city markers or jump.
 
 ## Automatic app updates
 
-The app checks the GitHub Releases API for the newest non-prerelease tag beginning with `mobile-v`. It downloads the APK with Android background scheduling, resumes transfers when the OS permits, and verifies the published SHA-256 checksum before opening Android's package installer.
+The app checks GitHub Releases for the newest stable tag beginning with `mobile-v`. It downloads the APK with Android background scheduling, resumes transfers when the OS permits, and verifies the published SHA-256 checksum before opening Android's package installer. Android controls installation; the user must review and confirm updates.
 
-Android controls installation. The user must review and confirm every update. The app does not silently install APKs.
+Preview APKs are prereleases for testing. Persistent release signing requires the keystore and Actions secrets documented in [ANDROID-APP-UPDATES.md](../docs/ANDROID-APP-UPDATES.md).
 
-## Persistent release signing
+## Current limits
 
-Public releases need one persistent release keystore and the repository Actions secrets documented in [ANDROID-APP-UPDATES.md](../docs/ANDROID-APP-UPDATES.md). Never commit keystores, passwords or signing configuration.
+This is a playable local 3D prototype, not the finished online RP world. Online accounts, shared characters, real-time multiplayer, live chat, server-backed economy, online organisation ranks and moderation tools are not connected. Catalogue purchases and progression remain local demo data; 3D vehicle driving is not implemented. Android WebView/WebGL performance varies by phone and must be tested on physical devices. No zero-lag, 500-player capacity or 24/7 uptime claim is verified.
 
-## Gameplay boundary
-
-This Flutter app is currently a companion/launcher prototype, not the 3D city gameplay runtime. It does not bundle or stream another commercial game. A separate original game client and shared multiplayer services remain to be developed.
-
-## Current limitations
-
-- Account sign-in and session entitlement are not fully integrated.
-- Organisation information is project-catalogue data until connected to persistent backend records.
-- Graphics controls are preferences until a game runtime exists.
-- The APK update flow needs a first properly signed release before seamless signed upgrades can be tested.
+The app uses a local embedded WebView as a packaging bridge for the current Three.js client; it does not open an external browser or stream a PC game.
