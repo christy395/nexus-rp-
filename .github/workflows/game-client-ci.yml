@@ -21,6 +21,9 @@ jobs:
       - name: Install game-client dependencies
         working-directory: game-client
         run: npm install --no-audit --no-fund
+      - name: Unit tests
+        working-directory: game-client
+        run: npm test
       - name: Type-check
         working-directory: game-client
         run: npm run typecheck
