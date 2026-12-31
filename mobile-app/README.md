@@ -29,6 +29,16 @@ Create and back up one release keystore securely, convert its bytes to Base64, t
 
 Normal branch CI builds use a temporary debug signing identity and are for testing only. They are not suitable as the base for seamless APK upgrades.
 
+## Remote-play status screen
+
+The Play tab calls `GET /v1/remote-play/status` and displays the backend's readiness and outstanding requirements. Configure the API base URL at build time:
+
+```bash
+flutter build apk --release --dart-define=NEXUS_API_BASE_URL=https://YOUR-API-HOST
+```
+
+The app accepts HTTPS service URLs (HTTP is allowed only for localhost/Android emulator development). The current backend status endpoint deliberately reports `ready: false`; it is a status contract, not a session broker or video stream.
+
 ## Mobile gameplay boundary
 
 This Android app does not run GTA V, FiveM, or Qbox locally. Full PC gameplay parity means streaming the authorised Windows FiveM session to the phone. The mobile client still needs a production session broker, Windows gaming host pool, low-latency video/audio transport, secure touch/controller input bridge, account/session authentication and operational monitoring. Those systems are not implemented by this companion/update build.
