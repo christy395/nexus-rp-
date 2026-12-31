@@ -1,14 +1,21 @@
-# NEXUS RP mobile app
+# NEXUS RP standalone Android game
 
-The mobile game experience is planned as a **remote-play client for the same GTA V + FiveM + Qbox server used by PC players**. This folder documents that client; the gameplay streaming implementation is not built yet.
+This folder is the new native 3D game client. The target is an original Android open-world multiplayer roleplay game that runs locally on the phone. It does not require GTA V, FiveM, Qbox, a Windows PC, remote desktop or video streaming.
 
-- The phone must join the same NEXUS FXServer/Qbox world as PC players.
-- The same GTA V map, players, organisations, jobs, characters, vehicles, properties, inventory, economy, events and server rules are required.
-- The official FiveM game client runs on a remote Windows gaming PC, not inside the Android/iOS app.
-- The phone receives the remote gameplay stream and sends touch/controller input to that PC session.
-- PC can use higher local graphics quality; mobile can use lower stream resolution, bitrate and frame target, plus a lower remote graphics preset if needed.
-- No separate mobile-only city or separate gameplay server is planned.
+## Engine and rendering
 
-Read [Mobile Remote-Play Specification](../docs/MOBILE-REMOTE-PLAY.md) and [Stream quality profiles](DEVICE-PROFILES.md).
+The initial implementation direction is Godot 4.x with GDScript. Start with the Compatibility renderer for broad Android coverage; profile the Mobile renderer on devices that support it. Quality settings must adapt to actual device performance.
 
-This is not implemented yet. Do not mark mobile play as working until pairing, remote session launch, streaming, controls, reconnection and same-server gameplay have been tested.
+## Development status
+
+The standalone rebuild has been approved and is being scaffolded. This is not yet a playable release. The first deliverable is a small original greybox neighbourhood with third-person movement, a follow camera and on-screen touch controls. Multiplayer, vehicles, roleplay jobs, persistence and production art come later.
+
+## Project rules
+
+- Create original maps, buildings, characters, vehicles, sounds and UI.
+- Do not include GTA V/Rockstar game files, map data, models, textures, logos or proprietary code.
+- Keep important game state authoritative on dedicated servers; never trust client-submitted money, inventory, position or job rewards.
+- Treat 500 concurrent players as a benchmark target requiring sharding and load tests, not a current capability.
+- Build and test on real Android devices before publishing APKs.
+
+See [Standalone Android rebuild plan](../docs/ANDROID-STANDALONE-REBUILD.md).
