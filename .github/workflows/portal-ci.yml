@@ -1,0 +1,51 @@
+name: Portal checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "index.html"
+      - ".github/workflows/portal-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  portal-static-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate portal markup and JavaScript
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import vm from 'node:vm';
+          import assert from 'node:assert/strict';
+
+          const html = fs.readFileSync('index.html', 'utf8');
+          for (const id of [
+            'nexus-register-form',
+            'nexus-login-form',
+            'nexus-api-status',
+            'nexus-account-dashboard',
+            'nexus-character-form',
+            'nexus-logout'
+          ]) {
+            assert.ok(html.includes('id="' + id + '"'), 'Missing element: ' + id);
+          }
+
+          assert.ok(html.includes('href="#account">ACCOUNT</a>'), 'Account navigation link missing');
+          assert.ok(html.includes('https://nexus-rp-api.christygijo82.workers.dev'), 'HTTPS API endpoint missing');
+
+          const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)];
+          assert.ok(scripts.length > 0, 'No inline JavaScript found');
+          for (const script of scripts) new vm.Script(script[1]);
+
+          console.log('Portal markup and inline JavaScript checks passed.');
+          NODE
