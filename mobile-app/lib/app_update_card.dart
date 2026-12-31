@@ -237,6 +237,19 @@ class _AppUpdateCardState extends State<AppUpdateCard> {
     });
 
     try {
+      final downloader = FileDownloader();
+      var notificationPermission = await downloader.permissions
+          .status(PermissionType.notifications);
+      if (notificationPermission != PermissionStatus.granted) {
+        notificationPermission = await downloader.permissions
+            .request(PermissionType.notifications);
+      }
+
+      final hints = <TransferHint>{TransferHint.largeFile};
+      if (notificationPermission == PermissionStatus.granted) {
+        hints.add(TransferHint.userInitiated);
+      }
+
       final task = DownloadTask(
         url: release.apkUrl,
         filename: 'nexus-rp-${release.version}.apk',
@@ -245,10 +258,7 @@ class _AppUpdateCardState extends State<AppUpdateCard> {
         updates: Updates.statusAndProgress,
         allowPause: true,
         retries: 3,
-        transferHints: {
-          TransferHint.userInitiated,
-          TransferHint.largeFile,
-        },
+        transferHints: hints,
       );
 
       final transfer = await FileDownloader().transfers.getOrStart(task);
