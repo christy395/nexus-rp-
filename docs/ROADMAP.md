@@ -1,56 +1,60 @@
 # NEXUS RP roadmap
 
-## Foundation — started
-- [x] Define PC Qbox/FiveM server foundation
-- [x] Define one shared world for PC and mobile remote play
-- [x] Document the official FiveM PC-client boundary and remote-play design
-- [x] Add architecture, licensing and mobile streaming specifications
-- [x] Define the 17-organisation catalogue and Qbox configuration snippets
-- [x] Add organisation directory resource and read-only API scaffold
-- [x] Add Flutter companion-app prototype and initial stream-preference UI
+## Foundation — selected
 
-## PC game server
-- [ ] Provision a suitable dedicated host
-- [ ] Install FXServer and txAdmin
-- [ ] Install Qbox using the maintained txAdmin recipe
-- [ ] Configure MariaDB and server secrets
-- [ ] Merge the NEXUS job/gang snippets into the installed Qbox shared files
-- [ ] Install and test the NEXUS organisation resource
-- [ ] Verify all 17 organisation mappings on a private server
-- [ ] Integrate organisation gameplay, ranks, permissions, recruitment and other roleplay systems
-- [ ] Complete vehicles, properties, businesses, economy, inventory and player UI
-- [ ] Run private performance and security tests
+- [x] Select Allworld as the active playable-game foundation.
+- [x] Pin the upstream Allworld source revision and document its AGPL licence.
+- [x] Add a safe source-fetch script that does not overwrite an existing checkout.
+- [x] Mark the old FiveM/Qbox/remote-play plan as legacy.
+- [ ] Fetch the pinned source on a development computer.
+- [ ] Run the upstream local game and complete its documented checks.
+- [ ] Verify the Android browser experience and touch controls on real devices.
 
-## Shared services
-- [ ] Select database and migration strategy
-- [ ] Implement registration, authentication and session expiry
-- [ ] Implement secure NEXUS-to-FiveM account/character mapping
-- [ ] Implement mobile remote-play session broker and session authorisation
-- [ ] Add rate limiting, audit logs, backups and monitoring
+## NEXUS branding and game experience
 
-## Mobile remote-play client — same PC world
-- [ ] Confirm approved GTA V/FiveM remote-session operating model and applicable terms
-- [ ] Build a proof of concept: one Windows gaming PC runs GTA V + FiveM and joins the NEXUS Qbox server
-- [ ] Prototype secure mobile pairing and remote session launch
-- [ ] Prototype low-latency audio/video streaming to Android
-- [ ] Implement touch controls, text entry, audio routing and optional controller support
-- [ ] Add Auto/Low/Balanced/High stream profiles, reconnect and session cleanup
-- [ ] Verify mobile and PC players meet in the same map and live session
-- [ ] Test low-, mid- and high-tier phones and different network conditions
-- [ ] Evaluate isolated multi-session Windows host capacity and operating cost
-- [ ] Add iOS only after its streaming, distribution and platform requirements are validated
+- [ ] Apply NEXUS title, logo, colour system and community links while preserving upstream notices.
+- [ ] Design a NEXUS welcome/onboarding flow that works on phone and desktop.
+- [ ] Create original NEXUS city content and venue scenes.
+- [ ] Tune mobile layout, safe areas, touch targets and landscape/portrait behavior.
+- [ ] Add accessibility settings, reduced motion and clear connection/reconnect states.
 
-## Flutter companion app
-- [ ] Add secure authentication
-- [ ] Connect to server status and organisation API
-- [ ] Add account/character views, announcements and support
-- [ ] Add a secure mobile-play session launch/pairing screen
-- [ ] Test Android and iOS builds
+## Accounts and shared services
+
+- [ ] Review the existing NEXUS portal/API and the Allworld account model together.
+- [ ] Choose one canonical identity and character ownership model.
+- [ ] Build a server-verified identity adapter with short-lived tokens.
+- [ ] Implement account linking, logout, recovery, export, deletion and session revocation.
+- [ ] Add audit logs, backups, rate limits and moderation review.
+- [ ] Do not duplicate authoritative cash, inventory or progression across services.
+
+## NEXUS careers and organisations
+
+- [ ] Start with civilian jobs, transport, delivery, vehicle maintenance and hospitality.
+- [ ] Add civic administration and community council roles.
+- [ ] Add medical, wellbeing, fire and rescue public-service careers.
+- [ ] Add education, campus clubs, news, housing and property services.
+- [ ] Add organisation rosters, recruitment, ranks, permissions and leader tools.
+- [ ] Add server-side work shifts, pay, skill progression and audit receipts.
+- [ ] Balance the economy with simulation tests before enabling salaries or expensive properties.
+
+## Android performance and PC support
+
+- [ ] Measure loading, draw calls, frame time, memory, input latency and battery use.
+- [ ] Establish Low / Balanced / High quality profiles based on actual device tests.
+- [ ] Lazy-load cities, venues, models and optional features.
+- [ ] Test reconnect, background/resume and poor-network behavior.
+- [ ] Verify the same account and life can be reached from Android and PC after identity linking.
+- [ ] Decide later whether a native Android wrapper is necessary; do not describe the current browser game as a native APK.
+
+## Multiplayer and launch readiness
+
+- [ ] Choose and document the production host for the Allworld game server.
+- [ ] Test persistence, backups, restart recovery and moderation operations.
+- [ ] Run repeatable load tests and publish only measured player capacity.
+- [ ] Review the upstream storage and moderation limitations before opening a public server.
+- [ ] Review AGPL source-offer obligations and all third-party notices before deploying a modified network service.
+- [ ] Run privacy, security, accessibility, gameplay and device testing before release.
 
 ## Release gates
-- [ ] Complete privacy, licensing, security and moderation review
-- [ ] Verify backups, recovery, session isolation and crash reporting
-- [ ] Load-test both FXServer and remote-play hosts separately
-- [ ] Publish only after same-world PC/mobile tests pass
 
-No public launch until authentication, persistence, moderation, backups, privacy, licensing, stability, session security and device/network testing are complete.
+No public launch or capacity promise until authentication, persistence, moderation, backups, privacy, licence notices, stability and real-device/network testing are complete. The previous 500-player ambition remains a target for investigation, not a tested capacity.
