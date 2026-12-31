@@ -7,6 +7,8 @@ on:
     paths:
       - "mobile-app/**"
       - ".github/workflows/android-apk.yml"
+    tags:
+      - "mobile-v*"
 
 permissions:
   contents: read
@@ -31,12 +33,101 @@ jobs:
       - name: Generate Android project files
         run: flutter create --platforms=android --org com.nexusrp .
 
+      - name: Configure Android background-download support
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          text = manifest.read_text()
+          permission = '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />'
+          if "android.permission.POST_NOTIFICATIONS" not in text:
+              text = text.replace("<application", permission + "\\n    <application", 1)
+          manifest.write_text(text)
+
+          settings = Path("android/settings.gradle.kts")
+          if not settings.exists():
+              settings = Path("android/settings.gradle")
+          gradle = settings.read_text()
+          updated = re.sub(
+              r'(id\\(["\\']org\\.jetbrains\\.kotlin\\.android["\\']\\)\\s+version\\s+["\\'])[^"\\']+(["\\']\\s+apply\\s+false)',
+              r'\\g<1>2.3.20\\g<2>',
+              gradle,
+          )
+          updated = re.sub(
+              r'(id\\s+["\\']org\\.jetbrains\\.kotlin\\.android["\\']\\s+version\\s+["\\'])[^"\\']+(["\\']\\s+apply\\s+false)',
+              r'\\g<1>2.3.20\\g<2>',
+              updated,
+          )
+          if updated == gradle and "2.3.20" not in gradle:
+              raise SystemExit("Could not update the Kotlin Android plugin version.")
+          settings.write_text(updated)
+          PY
+
+      - name: Configure stable signing for tagged mobile releases
+        if: startsWith(github.ref, 'refs/tags/mobile-v')
+        env:
+          NEXUS_ANDROID_KEYSTORE_BASE64: ${{ secrets.NEXUS_ANDROID_KEYSTORE_BASE64 }}
+          NEXUS_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.NEXUS_ANDROID_KEYSTORE_PASSWORD }}
+          NEXUS_ANDROID_KEY_ALIAS: ${{ secrets.NEXUS_ANDROID_KEY_ALIAS }}
+          NEXUS_ANDROID_KEY_PASSWORD: ${{ secrets.NEXUS_ANDROID_KEY_PASSWORD }}
+        run: |
+          : "${NEXUS_ANDROID_KEYSTORE_BASE64:?Add NEXUS_ANDROID_KEYSTORE_BASE64 in GitHub Actions secrets}"
+          : "${NEXUS_ANDROID_KEYSTORE_PASSWORD:?Add NEXUS_ANDROID_KEYSTORE_PASSWORD in GitHub Actions secrets}"
+          : "${NEXUS_ANDROID_KEY_ALIAS:?Add NEXUS_ANDROID_KEY_ALIAS in GitHub Actions secrets}"
+          : "${NEXUS_ANDROID_KEY_PASSWORD:?Add NEXUS_ANDROID_KEY_PASSWORD in GitHub Actions secrets}"
+          printf '%s' "$NEXUS_ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/nexus-rp-release.jks
+          cat > android/key.properties <<EOF
+          storePassword=$NEXUS_ANDROID_KEYSTORE_PASSWORD
+          keyPassword=$NEXUS_ANDROID_KEY_PASSWORD
+          keyAlias=$NEXUS_ANDROID_KEY_ALIAS
+          storeFile=app/nexus-rp-release.jks
+          EOF
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path("android/app/build.gradle.kts")
+          text = path.read_text()
+          if "val nexusSigningFile" not in text:
+              text = "import java.util.Properties\\n\\n" + text
+              text = text.replace(
+                  "android {",
+                  """val nexusSigningProperties = Properties()
+          val nexusSigningFile = rootProject.file("key.properties")
+          if (nexusSigningFile.exists()) {
+              nexusSigningProperties.load(nexusSigningFile.inputStream())
+          }
+
+          android {""",
+                  1,
+              )
+              signing_block = """    signingConfigs {
+                  if (nexusSigningFile.exists()) {
+                      create("release") {
+                          keyAlias = nexusSigningProperties["keyAlias"] as String
+                          keyPassword = nexusSigningProperties["keyPassword"] as String
+                          storeFile = rootProject.file(nexusSigningProperties["storeFile"] as String)
+                          storePassword = nexusSigningProperties["storePassword"] as String
+                      }
+                  }
+              }
+
+          """
+              text = text.replace("    buildTypes {", signing_block + "    buildTypes {", 1)
+              old = 'signingConfig = signingConfigs.getByName("debug")'
+              new = 'signingConfig = if (nexusSigningFile.exists()) signingConfigs.getByName("release") else signingConfigs.getByName("debug")'
+              if old not in text:
+                  raise SystemExit("Could not find Flutter's default release signing configuration.")
+              text = text.replace(old, new, 1)
+              path.write_text(text)
+          PY
+
       - name: Install Flutter dependencies
         run: flutter pub get
 
       - name: Run Dart diagnostics
-        run: |
-          dart analyze || echo "::warning::Dart analyzer reported diagnostics; APK compilation remains the release gate."
+        run: dart analyze
 
       - name: Build release APK
         run: flutter build apk --release
@@ -48,3 +139,34 @@ jobs:
           path: mobile-app/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 14
+
+  publish-mobile-release:
+    name: Publish signed NEXUS RP mobile release
+    if: startsWith(github.ref, 'refs/tags/mobile-v')
+    needs: build-android
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: nexus-rp-android-companion
+          path: release-assets
+
+      - name: Prepare release assets and checksum
+        run: |
+          mv release-assets/app-release.apk release-assets/nexus-rp.apk
+          cd release-assets
+          sha256sum nexus-rp.apk > nexus-rp.apk.sha256
+
+      - name: Publish GitHub mobile release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            release-assets/nexus-rp.apk
+            release-assets/nexus-rp.apk.sha256
+          generate_release_notes: true
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
