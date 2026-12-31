@@ -205,9 +205,11 @@ function handlePanelAction(event: Event): void {
       toast(`Career selected: ${job.title}`);
     }
   } else if (action === 'complete-shift' && profile.careerId) {
+    const previousDollars = profile.dollars;
     const updated = applyShift(profile, profile.careerId);
+    const earned = updated.dollars - previousDollars;
     changeProfile(updated);
-    toast(`Sample shift complete · +$${updated.dollars - profile.dollars + 0} · Level ${updated.level}`);
+    toast(`Sample shift complete · +${earned} · Level ${updated.level}`);
   } else if (action === 'rent-home' && id) {
     const home = HOMES.find((item) => item.id === id);
     if (!home) return;
@@ -304,6 +306,7 @@ scene.add(player);
 const cameraTarget = new THREE.Vector3();
 const desiredCamera = new THREE.Vector3();
 const tempDirection = new THREE.Vector3();
+const rightDirection = new THREE.Vector3();
 let cameraYaw = 0;
 let cameraPitch = 0.2;
 let jumpCooldown = 0;
@@ -373,11 +376,11 @@ function frame(now: number): void {
   let steps = 0;
   while (accumulator >= FIXED_DT && steps < 3) {
     const forward = tempDirection.set(-Math.sin(cameraYaw), 0, -Math.cos(cameraYaw));
-    const right = new THREE.Vector3(Math.cos(cameraYaw), 0, -Math.sin(cameraYaw));
+    const right = rightDirection.set(Math.cos(cameraYaw), 0, -Math.sin(cameraYaw));
     const moveX = right.x * movement.x + forward.x * -movement.z;
     const moveZ = right.z * movement.x + forward.z * -movement.z;
     const length = Math.hypot(moveX, moveZ);
-    const speed = movement.x !== 0 || movement.z !== 0 ? (input.read().x !== 0 || input.read().z !== 0 ? 4.5 : 0) : 0;
+    const speed = length > 0.001 ? 4.5 : 0;
     const velocity = playerBody.linvel();
     playerBody.setLinvel({
       x: length > 0.001 ? (moveX / Math.max(1, length)) * speed : 0,
