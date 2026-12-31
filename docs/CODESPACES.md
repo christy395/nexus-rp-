@@ -1,6 +1,25 @@
 # NEXUS RP development environment
 
-This repository currently contains a Flutter companion/launcher prototype and a small Node.js API starter. It does not contain a finished 3D game runtime.
+## 3D game client
+
+Use Node.js 22.12 or newer:
+
+```sh
+cd game-client
+npm install
+npm run dev
+```
+
+This starts the original NEXUS 3D browser prototype. It uses Three.js and Rapier with Android touch controls and PC keyboard/pointer controls. A browser with WebGL is required.
+
+Build and type-check:
+
+```sh
+npm run typecheck
+npm run build
+```
+
+The profile and career rewards are local demo data only. This command does not start online multiplayer or create an Android APK.
 
 ## Backend API
 
@@ -16,8 +35,4 @@ The starter exposes `GET /health` and `GET /v1/organisations`. The latter is a s
 
 ## Android companion
 
-Install Flutter and Android SDK tooling, then follow [mobile-app/README.md](../mobile-app/README.md).
-
-## Game client
-
-The 3D engine has not been selected. Do not install or run Allworld, FiveM, Qbox, FXServer or a remote Windows game host as part of the current setup. The engine selection process and prototype requirements are in [ARCHITECTURE.md](ARCHITECTURE.md).
+Install Flutter and Android SDK tooling, then follow [mobile-app/README.md](../mobile-app/README.md). This is currently a companion/launcher prototype rather than the 3D gameplay client.
