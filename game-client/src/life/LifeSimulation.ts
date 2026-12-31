@@ -18,6 +18,8 @@ export interface PlayerProfile {
   businessId: string | null;
   completedShifts: number;
   reputation: number;
+  ownedVehicleIds: string[];
+  communityCircleId: string | null;
 }
 
 export const CAREERS: readonly Career[] = [
@@ -27,12 +29,31 @@ export const CAREERS: readonly Career[] = [
   { id: 'transit', title: 'Transit Assistant', category: 'Transport', description: 'Help commuters find routes and travel information.', shiftReward: 170, experienceReward: 32, location: 'Transit Hub' },
   { id: 'retail', title: 'Shop Associate', category: 'Retail', description: 'Assist customers and organise local shop stock.', shiftReward: 155, experienceReward: 29, location: 'Market Square' },
   { id: 'maintenance', title: 'City Groundskeeper', category: 'Public Service', description: 'Support routine upkeep of city facilities.', shiftReward: 165, experienceReward: 31, location: 'City Hall' },
+  { id: 'bus-operator', title: 'Bus Operator', category: 'Transport', description: 'Help residents travel between neighbourhood stops.', shiftReward: 190, experienceReward: 36, location: 'Transit Hub' },
+  { id: 'taxi-driver', title: 'Taxi Driver', category: 'Transport', description: 'Provide friendly passenger trips around the city.', shiftReward: 185, experienceReward: 35, location: 'Transit Hub' },
+  { id: 'mechanic', title: 'Vehicle Service Assistant', category: 'Services', description: 'Help with routine inspections and vehicle care.', shiftReward: 180, experienceReward: 34, location: 'Vehicle Care Centre' },
+  { id: 'clinic', title: 'Clinic Receptionist', category: 'Public Service', description: 'Welcome visitors and organise clinic appointments.', shiftReward: 175, experienceReward: 33, location: 'Community Clinic' },
+  { id: 'fire-safety', title: 'Fire Safety Educator', category: 'Public Service', description: 'Share prevention information at community events.', shiftReward: 175, experienceReward: 33, location: 'Civic Centre' },
+  { id: 'city-clerk', title: 'City Services Clerk', category: 'Civic', description: 'Help residents find permits and public information.', shiftReward: 170, experienceReward: 32, location: 'City Hall' },
+  { id: 'tutor', title: 'Campus Tutor', category: 'Education', description: 'Support learning sessions and campus activities.', shiftReward: 165, experienceReward: 31, location: 'NEXUS Campus' },
+  { id: 'reporter', title: 'Community Reporter', category: 'Media', description: 'Cover local events and publish community notices.', shiftReward: 170, experienceReward: 32, location: 'News Office' },
+  { id: 'hotel', title: 'Hotel Receptionist', category: 'Hospitality', description: 'Welcome guests and help manage room bookings.', shiftReward: 165, experienceReward: 31, location: 'Harbour Hotel' },
+  { id: 'restaurant', title: 'Restaurant Server', category: 'Hospitality', description: 'Help serve meals at a neighbourhood restaurant.', shiftReward: 160, experienceReward: 30, location: 'Market Square' },
+  { id: 'market', title: 'Market Vendor', category: 'Retail', description: 'Help local makers sell goods at the city market.', shiftReward: 155, experienceReward: 29, location: 'Market Square' },
+  { id: 'events', title: 'Events Coordinator', category: 'Community', description: 'Prepare public spaces for community activities.', shiftReward: 170, experienceReward: 32, location: 'Community Centre' },
+  { id: 'library', title: 'Library Assistant', category: 'Education', description: 'Help visitors find books and learning resources.', shiftReward: 155, experienceReward: 29, location: 'NEXUS Library' },
+  { id: 'sorter', title: 'Parcel Sorter', category: 'Logistics', description: 'Organise parcels for safe and timely delivery.', shiftReward: 165, experienceReward: 31, location: 'Parcel Depot' },
 ];
 
 export const HOMES = [
   { id: 'studio', name: 'Central Studio', district: 'Downtown', weeklyRent: 300, description: 'A compact starter home near the city centre.' },
   { id: 'garden-flat', name: 'Garden Flat', district: 'Parkside', weeklyRent: 460, description: 'A quiet home beside the community park.' },
   { id: 'harbour-home', name: 'Harbour View', district: 'Waterfront', weeklyRent: 620, description: 'A bright apartment near the transit hub.' },
+  { id: 'campus-room', name: 'Campus Residence', district: 'University Quarter', weeklyRent: 280, description: 'A practical room close to the university.' },
+  { id: 'market-loft', name: 'Market Loft', district: 'Market Quarter', weeklyRent: 540, description: 'An open-plan loft above the local market.' },
+  { id: 'park-townhouse', name: 'Parkside Townhouse', district: 'Parkside', weeklyRent: 780, description: 'A multi-room home beside the greenway.' },
+  { id: 'civic-apartment', name: 'Civic Heights', district: 'Civic Centre', weeklyRent: 690, description: 'A modern apartment near public services.' },
+  { id: 'garden-house', name: 'Garden House', district: 'Garden District', weeklyRent: 920, description: 'A larger home with a private garden.' },
 ] as const;
 
 export const BUSINESSES = [
@@ -40,6 +61,30 @@ export const BUSINESSES = [
   { id: 'city-market', name: 'NEXUS Market', category: 'Retail', description: 'Everyday goods and local market stalls.' },
   { id: 'cycle-care', name: 'Cycle & Vehicle Care', category: 'Services', description: 'Routine vehicle checks and maintenance.' },
   { id: 'parcel-point', name: 'Parcel Point', category: 'Logistics', description: 'A local collection and delivery centre.' },
+  { id: 'harbour-hotel', name: 'Harbour House Hotel', category: 'Hospitality', description: 'Guest accommodation and reception services.' },
+  { id: 'nexus-clinic', name: 'NEXUS Community Clinic', category: 'Public Service', description: 'Appointments and wellbeing information.' },
+  { id: 'city-library', name: 'NEXUS Public Library', category: 'Education', description: 'Books, study areas and learning sessions.' },
+  { id: 'market-bakery', name: 'Morning Crust Bakery', category: 'Hospitality', description: 'Fresh bread and neighbourhood treats.' },
+  { id: 'greenway-garden', name: 'Greenway Garden Centre', category: 'Retail', description: 'Plants, garden supplies and workshops.' },
+  { id: 'city-motors', name: 'City Motors Service', category: 'Services', description: 'Routine checks and vehicle maintenance.' },
+] as const;
+
+export const VEHICLES = [
+  { id: 'compact', name: 'Nexus Compact', category: 'City car', price: 4200, description: 'A small, practical car for everyday city trips.' },
+  { id: 'sedan', name: 'Nexus Executive', category: 'Sedan', price: 7800, description: 'A comfortable four-door car for longer journeys.' },
+  { id: 'taxi', name: 'Nexus Cab', category: 'Service vehicle', price: 6900, description: 'A passenger-ready vehicle for mobility work.' },
+  { id: 'minibus', name: 'Nexus Shuttle', category: 'Passenger transport', price: 14500, description: 'A multi-seat shuttle for community routes.' },
+  { id: 'van', name: 'Nexus Courier', category: 'Delivery van', price: 11200, description: 'A practical vehicle for parcel and supply work.' },
+  { id: 'utility', name: 'Nexus Utility', category: 'Service vehicle', price: 9800, description: 'A versatile vehicle for city maintenance teams.' },
+] as const;
+
+export const COMMUNITY_CIRCLES = [
+  { id: 'residents', name: 'Residents Circle', description: 'Neighbourhood meetups and resident announcements.' },
+  { id: 'campus', name: 'Campus Club', description: 'Study groups, campus activities and student events.' },
+  { id: 'market', name: 'Market Makers', description: 'Local vendors, shops and small-business meetups.' },
+  { id: 'greenway', name: 'Greenway Volunteers', description: 'Park activities and community gardening.' },
+  { id: 'mobility', name: 'City Mobility Group', description: 'Public transport and accessible travel ideas.' },
+  { id: 'arts', name: 'Arts and Culture Club', description: 'Exhibitions, music workshops and creative events.' },
 ] as const;
 
 export const ORGANISATIONS = [
@@ -55,6 +100,10 @@ export const CITY_EVENTS = [
   { title: 'Community Market', time: 'Saturday · 11:00', place: 'Market Square' },
   { title: 'Park Activities', time: 'Sunday · 15:00', place: 'Community Park' },
   { title: 'Campus Open Day', time: 'Wednesday · 10:00', place: 'NEXUS Campus' },
+  { title: 'Neighbourhood Clean-up', time: 'Friday · 09:30', place: 'Greenway Park' },
+  { title: 'Local Business Fair', time: 'Sunday · 12:00', place: 'Market Square' },
+  { title: 'City Cycling Day', time: 'Saturday · 08:00', place: 'Transit Hub' },
+  { title: 'Community Arts Evening', time: 'Thursday · 18:00', place: 'Civic Centre' },
 ];
 
 const STORAGE_KEY = 'nexus-rp-life-demo-v1';
@@ -70,6 +119,8 @@ export function createProfile(): PlayerProfile {
     businessId: null,
     completedShifts: 0,
     reputation: 0,
+    ownedVehicleIds: [],
+    communityCircleId: null,
   };
 }
 
@@ -114,4 +165,21 @@ export function loadProfile(): PlayerProfile {
 
 export function saveProfile(profile: PlayerProfile): void {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(profile)); } catch { /* Private browsing may block local storage. */ }
+}
+
+export function purchaseVehicle(profile: PlayerProfile, vehicleId: string): PlayerProfile {
+  const vehicle = VEHICLES.find((item) => item.id === vehicleId);
+  if (!vehicle) throw new Error('Unknown vehicle');
+  if (profile.ownedVehicleIds.includes(vehicleId)) return profile;
+  if (profile.dollars < vehicle.price) throw new Error('Not enough demo dollars');
+  return {
+    ...profile,
+    dollars: profile.dollars - vehicle.price,
+    ownedVehicleIds: [...profile.ownedVehicleIds, vehicleId],
+  };
+}
+
+export function joinCommunityCircle(profile: PlayerProfile, circleId: string): PlayerProfile {
+  if (!COMMUNITY_CIRCLES.some((item) => item.id === circleId)) throw new Error('Unknown community circle');
+  return { ...profile, communityCircleId: circleId };
 }
