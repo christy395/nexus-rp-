@@ -1,13 +1,17 @@
-# Retired: Qbox organisation integration
+# NEXUS RP organisation integration
 
-This document is retained for historical reference only. Qbox/FiveM is no longer the active NEXUS RP architecture.
+Organisations will be built as original NEXUS game systems. They are not mapped to an external roleplay framework.
 
-The current game foundation is [Allworld](https://github.com/kromate/joinallworld), a browser-based 3D life simulator. NEXUS careers and organisations will be implemented as original, server-validated life-simulation systems rather than Qbox jobs or gangs.
+## Data model
 
-See:
-- [Allworld integration](ALLWORLD-INTEGRATION.md)
-- [Current NEXUS organisation and career plan](ORGANISATIONS.md)
-- [Current architecture](ARCHITECTURE.md)
-- [Roadmap](ROADMAP.md)
+Each organisation should define a stable ID, display name, category, description, application requirements, member roster, membership state, rank definitions, server-side permissions, schedules, activity history, optional pay policy and announcement feed.
 
-Do not use the former Qbox merge snippets as active setup instructions.
+## Security rules
+
+The server must validate every application, recruitment decision, promotion, removal, permission check and payout. The client may display a roster but must not grant a rank or change a balance. Manager tools need least-privilege permissions, rate limits and audit events.
+
+## Implementation order
+
+Start with one civilian/community organisation, write its API and persistence tests, then generalise the model before adding more departments. Keep organisation membership separate from technical staff/admin access.
+
+All roles in [ORGANISATIONS.md](ORGANISATIONS.md) are planned catalogue entries until implementation and testing are complete.
