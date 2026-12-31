@@ -1,0 +1,129 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:webview_flutter/webview_flutter.dart';
+
+class GameScreen extends StatefulWidget {
+  const GameScreen({super.key});
+
+  @override
+  State<GameScreen> createState() => _GameScreenState();
+}
+
+class _GameScreenState extends State<GameScreen> {
+  late final WebViewController _controller;
+  bool _loaded = false;
+  int _progress = 0;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = WebViewController()
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..setBackgroundColor(const Color(0xFF080B12))
+      ..setNavigationDelegate(
+        NavigationDelegate(
+          onProgress: (progress) {
+            if (mounted) setState(() => _progress = progress);
+          },
+          onPageFinished: (_) {
+            if (mounted) {
+              setState(() {
+                _loaded = true;
+                _error = null;
+              });
+            }
+          },
+          onWebResourceError: (error) {
+            if (error.isForMainFrame ?? true) {
+              if (mounted) setState(() => _error = error.description);
+            }
+          },
+        ),
+      );
+    unawaited(_loadGame());
+  }
+
+  Future<void> _loadGame() async {
+    try {
+      await _controller.loadFlutterAsset('assets/game/index.html');
+    } catch (error) {
+      if (mounted) setState(() => _error = 'The bundled game files could not be opened: $error');
+    }
+  }
+
+  Future<void> _reloadGame() async {
+    setState(() {
+      _loaded = false;
+      _progress = 0;
+      _error = null;
+    });
+    await _controller.reload();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        backgroundColor: const Color(0xFF080B12),
+        appBar: AppBar(
+          title: const Text('NEXUS CITY'),
+          actions: [
+            IconButton(
+              tooltip: 'Restart city preview',
+              onPressed: _reloadGame,
+              icon: const Icon(Icons.refresh_rounded),
+            ),
+          ],
+        ),
+        body: Stack(
+          children: [
+            Positioned.fill(child: WebViewWidget(controller: _controller)),
+            if (!_loaded && _error == null)
+              Positioned.fill(
+                child: ColoredBox(
+                  color: const Color(0xFF080B12),
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const CircularProgressIndicator(color: Color(0xFF67E8F9)),
+                        const SizedBox(height: 16),
+                        const Text('BUILDING NEXUS CITY', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.2)),
+                        const SizedBox(height: 7),
+                        Text('Loading game files · $_progress%', style: const TextStyle(color: Colors.white60)),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            if (_error != null)
+              Positioned.fill(
+                child: ColoredBox(
+                  color: const Color(0xFF080B12),
+                  child: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.error_outline_rounded, color: Color(0xFFFFB4AB), size: 42),
+                          const SizedBox(height: 12),
+                          const Text('Could not start the city preview', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                          const SizedBox(height: 8),
+                          Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white60)),
+                          const SizedBox(height: 16),
+                          FilledButton.icon(
+                            onPressed: _reloadGame,
+                            icon: const Icon(Icons.refresh_rounded),
+                            label: const Text('Try again'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      );
+}

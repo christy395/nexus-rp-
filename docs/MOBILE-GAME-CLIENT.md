@@ -2,27 +2,20 @@
 
 ## Selected client technology
 
-The 3D client uses TypeScript, Three.js, Rapier physics and Vite, taking selected technical foundations from the MIT-licensed LEONIDA project. NEXUS preserves the required MIT notice and builds original city content, touch controls, UI and life-simulation systems.
+The 3D client uses TypeScript, Three.js, Rapier physics and Vite, adapting selected technical helper patterns from the MIT-licensed LEONIDA project. NEXUS keeps its city, UI, controls and gameplay content original.
 
-## Android
+## Android APK
 
-The initial Android route is a responsive browser client with:
-- Virtual movement joystick.
-- Drag-to-look camera controls.
-- On-screen interaction and jump actions.
-- Safe-area-aware layout and touch-sized menus.
-- Adaptive render resolution for device performance.
+The Flutter Android APK bundles the production Vite build under `mobile-app/assets/game/`. At runtime, the app opens those local files in an embedded Android WebView, so the local demo does not need a hosted website or remote-play stream.
 
-This is not a native Android gameplay APK yet. The existing Flutter app in `mobile-app/` remains a companion/launcher prototype.
+The client provides a virtual movement joystick, drag-to-look camera, interaction and jump actions, touch-sized menus, adaptive render resolution and a local demo profile. Android support depends on the device's WebView/WebGL implementation and must be verified on physical phones.
+
+The APK workflow runs game-client tests, TypeScript checks and a production build before copying the files into Flutter assets. It then runs Dart diagnostics/tests and builds the APK.
 
 ## PC
 
-The browser client supports keyboard movement and pointer camera controls. Android and PC are intended to share accounts, characters and online world state after the backend and multiplayer services are implemented.
-
-## Current prototype content
-
-See [game-client/README.md](../game-client/README.md). It includes an original city block, a local profile, sample careers, home/business previews, community organisation/event previews and a performance overlay.
+The same game client can be run in a desktop browser with WebGL, keyboard movement and pointer camera controls. Android and PC are not yet connected to shared accounts or shared world state.
 
 ## Acceptance tests
 
-A prototype is ready for expansion only after a real Android phone and desktop PC can both launch it, control a character, keep stable frame pacing, recover from a lost tab/session and save/reload the local demo profile. Online features require a separate authoritative multiplayer service and persistence tests.
+Install the APK on physical low-, mid- and high-tier Android devices. Confirm the local asset page opens, WebGL initializes, Rapier loads, movement and touch gestures work, the profile persists, orientation changes do not break the view, and frame pacing/memory/thermal behaviour are acceptable. Online features require a separate authoritative multiplayer service and persistence tests.

@@ -1,12 +1,15 @@
-# NEXUS RP game client
+# NEXUS RP mobile game
 
-This folder documents the planned original Android + PC gameplay experience.
+The Android preview is packaged in the Flutter app and runs the original Three.js/Rapier game client from local APK assets. It does not depend on a remote website for the playable city demo.
 
-The Flutter project in `mobile-app/` is currently a companion/launcher prototype. It is not the 3D game client yet. The 3D engine and real-time networking stack will be selected after a small original prototype and licence review.
+## Player controls
 
-- Android: touch-first movement, camera controls, adaptive graphics and reconnect handling.
-- PC: keyboard/mouse controls, scalable UI and configurable graphics.
-- Shared world: same account, character and server-validated progression on both platforms.
-- Game systems: character profiles, careers, transport, homes, businesses, community activities and social tools.
+- Left virtual joystick: move around the city.
+- Drag the open game view: rotate the camera.
+- Interact: open a nearby city service, career, home or business panel.
+- Jump: jump in the prototype.
+- PC browser: WASD or arrow keys, pointer drag, E to interact, Space to jump.
 
-No Allworld, FiveM, Qbox, FXServer or desktop remote-play runtime is part of the current project.
+## Current scope
+
+A single-player local city-life prototype with sample careers, local profile progression, home and business directories, a vehicle catalogue preview, community circles and sample events. Vehicle driving, live organisations and online multiplayer are not implemented.

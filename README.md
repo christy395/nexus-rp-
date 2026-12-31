@@ -31,7 +31,7 @@ Requires Node.js 22.12 or newer:
 2. npm install
 3. npm run dev
 
-The browser profile is demo storage only. This prototype does not yet have online accounts, shared multiplayer, server-backed economy or production persistence. It is not a finished native Android APK.
+The game profile is local demo data only. This prototype does not yet have online accounts, shared multiplayer, server-backed economy or production persistence.
 
 ## Broader NEXUS feature target
 
@@ -42,7 +42,7 @@ The focus is a city-life experience. The project will not implement violent game
 ## Repository components
 
 - game-client/: original Three.js/Rapier game prototype and local life-simulation demo.
-- mobile-app/: Flutter companion/launcher prototype and APK update manager.
+- mobile-app/: Flutter Android app, local 3D game wrapper and APK updater.
 - backend/: Node.js API starter and planned account/community service boundary.
 - index.html: NEXUS project information portal.
 - docs/: game design, feature catalogue, architecture, device testing and roadmap.

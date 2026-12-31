@@ -85,6 +85,49 @@ export function buildCity(scene: THREE.Scene, physics: PhysicsWorld): CityBuild 
   lines.instanceMatrix.needsUpdate = true;
   scene.add(lines);
 
+  // Raised sidewalks make road edges readable while staying in two inexpensive instanced batches.
+  const sidewalks = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(1, 1, 1),
+    new THREE.MeshStandardMaterial({ color: 0x7b858c, roughness: 0.98 }),
+    44,
+  );
+  let si = 0;
+  for (let i = -5; i <= 5; i++) {
+    const offset = i * 44;
+    for (const side of [-1, 1]) {
+      setInstance(sidewalks, si++, 0, 0.015, offset + side * 7.4, 520, 0.18, 2.5, 0x7b858c);
+      setInstance(sidewalks, si++, offset + side * 7.4, 0.015, 0, 2.5, 0.18, 520, 0x7b858c);
+    }
+  }
+  sidewalks.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+  sidewalks.instanceMatrix.needsUpdate = true;
+  scene.add(sidewalks);
+
+  // Decorative streetlights mark the main junctions. Emissive heads avoid costly real-time point lights.
+  const lampPositions: Array<[number, number]> = [];
+  for (let gx = -4; gx <= 4; gx += 2) {
+    for (let gz = -4; gz <= 4; gz += 2) lampPositions.push([gx * 44 + 8.6, gz * 44 + 8.6]);
+  }
+  const lampPosts = new THREE.InstancedMesh(
+    new THREE.CylinderGeometry(0.09, 0.15, 5.4, 6),
+    new THREE.MeshStandardMaterial({ color: 0x3d4852, roughness: 0.55, metalness: 0.5 }),
+    lampPositions.length,
+  );
+  const lampHeads = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(0.62, 0.25, 0.48),
+    new THREE.MeshStandardMaterial({ color: 0xffdca1, emissive: 0xffbd69, emissiveIntensity: 0.32, roughness: 0.4 }),
+    lampPositions.length,
+  );
+  lampPositions.forEach(([x, z], index) => {
+    setInstance(lampPosts, index, x, 2.7, z, 1, 1, 1, 0x3d4852);
+    setInstance(lampHeads, index, x, 5.38, z, 1, 1, 1, 0xffdca1);
+  });
+  lampPosts.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+  lampHeads.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+  lampPosts.instanceMatrix.needsUpdate = true;
+  lampHeads.instanceMatrix.needsUpdate = true;
+  scene.add(lampPosts, lampHeads);
+
   // Original generated city blocks: low-poly buildings, varied heights and a small material palette.
   const buildingCount = 54;
   const buildingMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.86, metalness: 0.04 });
@@ -92,6 +135,7 @@ export function buildCity(scene: THREE.Scene, physics: PhysicsWorld): CityBuild 
   buildings.instanceMatrix.setUsage(THREE.StaticDrawUsage);
   let bi = 0;
   const palette = [0x778a9c, 0x9b8e82, 0x6f879d, 0xa58f79, 0x728f88, 0x8b8298, 0xb0a08b];
+  const buildingRecords: Array<{ x: number; z: number; width: number; depth: number; height: number; yaw: number }> = [];
   for (let gx = -4; gx <= 4 && bi < buildingCount; gx++) {
     for (let gz = -4; gz <= 4 && bi < buildingCount; gz++) {
       if (Math.abs(gx) < 1 && Math.abs(gz) < 1) continue;
@@ -103,7 +147,9 @@ export function buildCity(scene: THREE.Scene, physics: PhysicsWorld): CityBuild 
       const depth = rng.range(11, 19);
       const height = rng.range(9, 34);
       const color = rng.pick(palette);
-      setInstance(buildings, bi, x, height / 2, z, width, height, depth, color, rng.range(-0.04, 0.04));
+      const yaw = rng.range(-0.04, 0.04);
+      setInstance(buildings, bi, x, height / 2, z, width, height, depth, color, yaw);
+      buildingRecords.push({ x, z, width, depth, height, yaw });
       if (bi < 30) addFixedBox(physics, x, height / 2, z, width / 2, height / 2, depth / 2);
       bi++;
     }
@@ -111,6 +157,61 @@ export function buildCity(scene: THREE.Scene, physics: PhysicsWorld): CityBuild 
   buildings.count = bi;
   buildings.instanceMatrix.needsUpdate = true;
   scene.add(buildings);
+
+  // One instanced window batch adds facade depth without creating thousands of scene objects.
+  const windowSpecs: Array<{ x: number; y: number; z: number; yaw: number; color: number }> = [];
+  const addWindow = (building: typeof buildingRecords[number], localX: number, localZ: number, y: number, yaw: number): void => {
+    if (windowSpecs.length >= 2600) return;
+    const c = Math.cos(building.yaw);
+    const s = Math.sin(building.yaw);
+    windowSpecs.push({
+      x: building.x + c * localX + s * localZ,
+      y,
+      z: building.z - s * localX + c * localZ,
+      yaw,
+      color: rng.pick([0x8ab7ca, 0x5e8399, 0xb7c7ca, 0xe7c18a]),
+    });
+  };
+  for (const building of buildingRecords) {
+    const rows = Math.min(4, Math.max(2, Math.floor(building.height / 6)));
+    const frontColumns = Math.min(4, Math.max(2, Math.floor(building.width / 5)));
+    const sideColumns = Math.min(3, Math.max(2, Math.floor(building.depth / 6)));
+    for (let row = 0; row < rows; row++) {
+      const y = 2.1 + row * 4.8;
+      if (y > building.height - 1.2) continue;
+      for (let column = 0; column < frontColumns; column++) {
+        const localX = -building.width / 2 + ((column + 1) * building.width) / (frontColumns + 1);
+        addWindow(building, localX, -building.depth / 2 - 0.08, y, building.yaw);
+        addWindow(building, localX, building.depth / 2 + 0.08, y, building.yaw);
+      }
+      for (let column = 0; column < sideColumns; column++) {
+        const localZ = -building.depth / 2 + ((column + 1) * building.depth) / (sideColumns + 1);
+        addWindow(building, -building.width / 2 - 0.08, localZ, y, building.yaw + Math.PI / 2);
+        addWindow(building, building.width / 2 + 0.08, localZ, y, building.yaw + Math.PI / 2);
+      }
+    }
+  }
+  const windows = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(1, 1, 0.12),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.28, metalness: 0.16, emissive: 0x142431, emissiveIntensity: 0.12 }),
+    windowSpecs.length,
+  );
+  windowSpecs.forEach((spec, index) => setInstance(windows, index, spec.x, spec.y, spec.z, 1.45, 1.65, 1, spec.color, spec.yaw));
+  windows.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+  windows.instanceMatrix.needsUpdate = true;
+  scene.add(windows);
+
+  const roofCaps = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(1, 1, 1),
+    new THREE.MeshStandardMaterial({ color: 0x48545e, roughness: 0.94 }),
+    buildingRecords.length,
+  );
+  buildingRecords.forEach((building, index) => {
+    setInstance(roofCaps, index, building.x, building.height + 0.32, building.z, building.width + 0.7, 0.65, building.depth + 0.7, 0x48545e, building.yaw);
+  });
+  roofCaps.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+  roofCaps.instanceMatrix.needsUpdate = true;
+  scene.add(roofCaps);
 
   // Park trees are also instanced; they have no per-frame update work.
   const treePositions: Array<[number, number, number]> = [];
@@ -140,6 +241,24 @@ export function buildCity(scene: THREE.Scene, physics: PhysicsWorld): CityBuild 
   );
   plaza.position.set(0, -0.03, 0);
   scene.add(plaza);
+
+  const fountainBase = new THREE.Mesh(
+    new THREE.CylinderGeometry(3.9, 4.2, 0.48, 24),
+    new THREE.MeshStandardMaterial({ color: 0x697d8c, roughness: 0.62, metalness: 0.22 }),
+  );
+  fountainBase.position.set(0, 0.31, 0);
+  const fountainWater = new THREE.Mesh(
+    new THREE.CylinderGeometry(3.25, 3.25, 0.08, 24),
+    new THREE.MeshStandardMaterial({ color: 0x3c9cb2, roughness: 0.2, metalness: 0.35, emissive: 0x123a4a, emissiveIntensity: 0.2 }),
+  );
+  fountainWater.position.set(0, 0.59, 0);
+  const fountainColumn = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.25, 0.42, 1.0, 10),
+    new THREE.MeshStandardMaterial({ color: 0xc5cbd0, roughness: 0.42, metalness: 0.3 }),
+  );
+  fountainColumn.position.set(0, 0.98, 0);
+  scene.add(fountainBase, fountainWater, fountainColumn);
+
   const benchGeometry = new THREE.BoxGeometry(4, 0.55, 0.8);
   const benchMaterial = new THREE.MeshStandardMaterial({ color: 0x6d5948, roughness: 1 });
   const benches = new THREE.InstancedMesh(benchGeometry, benchMaterial, 8);
