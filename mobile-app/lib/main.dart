@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'app_update_card.dart';
+
 void main() {
   runApp(const NexusApp());
 }
@@ -148,6 +150,8 @@ class _NexusShellState extends State<NexusShell> {
           ),
         ),
         const SizedBox(height: 16),
+        const AppUpdateCard(),
+        const SizedBox(height: 14),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(16),
