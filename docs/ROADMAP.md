@@ -9,7 +9,8 @@
 - [x] Add an Android touch joystick, camera drag and touch actions.
 - [x] Add local demo profile, starter careers, home/business previews and progression.
 - [x] Add F3 performance overlay and adaptive render resolution.
-- [ ] Pass the dedicated game-client CI build and type-check.
+- [x] Pass the dedicated game-client CI build and type-check.
+- [x] Bundle the original 3D client inside the Flutter Android APK through local WebView assets.
 - [ ] Test the same build on low-, mid- and high-tier Android devices and a desktop browser.
 - [ ] Fix all high-priority crashes, layout problems and movement bugs from device testing.
 
@@ -51,7 +52,7 @@
 - [ ] Run repeatable server/database load tests.
 - [ ] Complete security, privacy, moderation, accessibility and licence reviews.
 - [ ] Publish player capacity only after measured tests.
-- [ ] Decide whether a native Android gameplay package is needed after the browser client is stable.
+- [x] Package the current 3D client into the Android APK for a local playable preview; continue evaluating a native renderer only if profiling shows a clear need.
 
 ## Release gates
 
