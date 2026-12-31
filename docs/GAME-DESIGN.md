@@ -1,101 +1,68 @@
 # NEXUS RP — Game Design Specification
 
-**Status:** Active design v0.2  
-**Game foundation:** Allworld open-source browser-based 3D life simulation  
-**Platforms:** Android mobile browser / installable web app and PC browser  
-**Important:** This document describes the NEXUS direction. It does not claim planned NEXUS features are already implemented.
+**Status:** Active original-game design v1.0  
+**Platforms:** Android and PC  
+**Reference:** Grand City Mobile RP as a broad genre/design reference only  
+**Implementation status:** Design and prototypes; not a finished playable 3D game
 
 ## 1. Product vision
 
-NEXUS RP is a persistent city-life roleplay world. Players create a character, explore a city, build a daily routine, choose careers, earn in-game currency, meet other players, join community organisations, rent or furnish a home, travel and take part in civic events.
+NEXUS RP is a persistent city-life roleplay world where players create an original character, explore a city, choose careers, use transport, build a home, operate a business, meet other players and participate in community events.
 
-NEXUS is an original project. It uses the upstream Allworld game as a starting foundation, while its brand, city content, progression, economy and community systems are developed separately. Keep Allworld's copyright notices and licence intact.
+NEXUS will have its own identity, city, interface, code and assets. No commercial game's source, art, maps, audio, characters or branding may be copied.
 
-## 2. Core design pillars
+## 2. Core pillars
 
-1. **Life simulation first:** work, homes, transport, community, education, shopping and social activities.
-2. **One shared world:** Android and PC connect to the same authoritative game service and saved life.
-3. **Mobile-friendly controls:** large touch targets, joystick movement, tap-to-walk, camera gestures and simple driving controls.
-4. **Responsive performance:** adaptive quality and lazy loading, verified on real phones rather than promised from screenshots.
-5. **Fair progression:** server-validated rewards, transparent prices and no pay-to-win shortcuts.
-6. **Original identity:** NEXUS name, visual system, original city content and community rules.
-7. **Safe community:** clear conduct rules, privacy controls, reporting, moderation and age-appropriate public spaces.
+1. **Living city:** districts, public places, housing, shops, transport and events.
+2. **Player progression:** profiles, levels, skills, careers and meaningful milestones.
+3. **Shared world:** Android and PC players are intended to meet in the same persistent online environment.
+4. **Mobile-first quality:** touch controls, readable UI, adaptive graphics and stable performance.
+5. **Fair economy:** server-validated virtual transactions, transparent rewards and no pay-to-win shortcuts.
+6. **Community:** accessible social tools, reporting, moderation and privacy settings.
+7. **Original content:** distinctive NEXUS art, maps, characters, stories and sound.
 
-## 3. Platform model
+## 3. Character journey
 
-### Android
+- Create an account and an original character.
+- Complete an introduction and learn movement, map and community rules.
+- Choose a civilian career or community activity.
+- Earn progression through fair, server-validated participation.
+- Explore housing, transport, shops and events.
+- Apply to planned community organisations as eligibility systems are implemented.
+- Keep the same account and character across Android and PC once cross-platform identity is tested.
 
-The selected foundation is a browser game with mobile touch controls and installable web-app support. It is not currently a native Android gameplay APK. A native wrapper can be considered later only after browser performance, accessibility, privacy and distribution requirements are tested.
+## 4. World systems
 
-### PC
+Planned world systems include an original 3D city, districts, roads, public buildings, homes, interiors, stores, parks, university/campus areas, public transport, dealerships, community venues and event spaces.
 
-Players use a supported desktop browser with WebGL. The browser game is the same live world as Android, not a separate PC edition.
+The first playable prototype should be small: one original city block, a controllable character, camera, touch + desktop controls and one non-player interaction. Expand only after the prototype passes device and stability tests.
 
-### Shared game state
+## 5. Careers and community organisations
 
-The game server is authoritative for lives, money, needs, careers, homes, inventory, social actions, events and civic records. Client-side values are display-only until confirmed by the server.
+Initial categories include city administration, medical and wellbeing services, fire and rescue, public transport, taxi, vehicle maintenance, delivery, education, news, housing, retail, restaurants, parks, sports and independent civilian careers.
 
-## 4. World and daily life
+Every organisation system should include applications, roster, rank descriptions, limited permissions, schedules, announcements, pay records and audit history. These are planned features, not implemented gameplay.
 
-The upstream foundation already documents:
+## 6. Vehicles, homes and businesses
 
-- Walkable 3D venue scenes and a city map.
-- Character creation and saved appearance.
-- City travel and transport.
-- Work shifts, careers, needs, missions and in-game currency.
-- Shops, food, cooking, homes and furniture.
-- Friends, messaging, public venue presence and multiplayer social features.
-- Civic elections, campus activities, events and casual table games.
+Planned features include original or properly licensed vehicle assets, ownership records, dealerships, garages, maintenance, travel, public transport, property listings, rentals, home customisation, shop inventory, business shifts and receipts.
 
-NEXUS may add an original city identity, new venues, city landmarks, original text, sounds and visual assets. Do not copy third-party game assets or branding. Record the source and licence of every imported asset.
+All purchases, transfers and rewards must be validated by the server and recorded in a recoverable ledger.
 
-## 5. NEXUS career and organisation design
+## 7. Progression and economy
 
-The first NEXUS additions should fit the life-simulation style:
+Use a transparent virtual currency and auditable ledger. Career rewards, property prices, vehicle costs, business revenue and recurring expenses need balancing tests. Avoid real-money stakes, gambling-style systems and pressure to play for excessive periods.
 
-- City Administration and Community Council.
-- Medical and Wellbeing Service.
-- Fire and Rescue Service.
-- Public Transport and Taxi Services.
-- Vehicle Maintenance and Roadside Assistance.
-- Delivery and Logistics.
-- Education and Campus Clubs.
-- News and Community Media.
-- Housing and Property Services.
-- Retail, Markets, Restaurants and Hospitality.
-- Parks, Sports, Events and Cultural Clubs.
-- Independent civilian careers and player-run businesses.
+## 8. Social experience and trust
 
-Organisation features should include applications, membership, ranks, schedules, training, permissions, pay records, leader tools and audit history. All permissions and payouts must be checked by the server. Planned NEXUS departments are not present in upstream Allworld until separately implemented.
+Plan friends, party/group activities, text chat, notices, event calendars, player support, reporting, blocking and moderation queues. Voice, if considered later, must be optional with clear controls and moderation safeguards. Collect as little personal data as possible.
 
-## 6. Homes, property and businesses
+## 9. Visual quality and performance
 
-Build on the existing home and furniture systems. NEXUS additions may include property listings, rental agreements, player-run shops, work schedules, business stock and transaction receipts. Every purchase and transfer must be server-validated and recoverable after restart.
+The target is a polished, detailed 3D city that remains responsive on supported Android devices and desktop PCs. This is a target, not a current quality claim.
 
-## 7. Economy and progression
+Measure initial download size, time to first playable scene, frame-time percentiles, memory, battery, thermals, touch-to-action delay, network latency and reconnect behavior. Define Low / Balanced / High profiles from physical-device results.
 
-Use a transparent in-game currency and auditable server-side ledger. Balance careers using repeatable simulations before enabling salaries or costly assets. Avoid real-money stakes or gambling-style mechanics. Mission rewards, career pay, property prices and recurring expenses should be published and tested.
+## 10. Release gates
 
-## 8. Graphics and performance targets
-
-The visual goal is a polished, detailed 3D city that remains responsive on supported Android devices and desktop browsers. This is a target, not a claim that the current Allworld art already matches AAA games.
-
-Measure:
-- Initial download size and time to first playable scene.
-- Median and 95th-percentile frame time.
-- Memory use and battery drain.
-- Touch-to-action latency.
-- City and venue transition time.
-- Network delay and reconnect success.
-
-Use lazy loading, compressed assets, lower-detail models where appropriate, reduced post-processing on weaker devices, on-demand rendering and reduced-motion support. Establish Low / Balanced / High profiles from physical-device tests.
-
-## 9. Multiplayer, privacy and moderation
-
-Use server-authoritative actions and short-lived sessions. Add rate limits, clear reports, blocks, moderation queues, data export/deletion and backups before opening a public server. Avoid collecting unnecessary personal data. Keep public chat and voice opt-in with obvious controls.
-
-## 10. Known limitations
-
-Allworld is early beta. Its upstream reference identifies limitations in production authentication, moderation depth, voice networking, storage and public load testing. The NEXUS account portal/API is not yet linked to Allworld identity. No 500-player capacity or guaranteed Android frame rate has been proven.
-
-See [Allworld integration](ALLWORLD-INTEGRATION.md), [architecture](ARCHITECTURE.md), [organisations](ORGANISATIONS.md) and [roadmap](ROADMAP.md).
+Do not announce a public launch or player capacity until gameplay, authentication, persistence, moderation, backups, privacy, security, accessibility, licensing and real-device/network tests are complete.
