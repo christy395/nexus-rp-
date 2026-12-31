@@ -1,4 +1,0 @@
-[submodule "game/allworld"]
-	path = game/allworld
-	url = https://github.com/kromate/joinallworld.git
-	branch = main
