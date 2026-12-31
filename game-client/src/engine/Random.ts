@@ -20,5 +20,6 @@ export class Random {
   range(min: number, max: number): number { return min + (max - min) * this.next(); }
   int(min: number, max: number): number { return min + Math.floor(this.next() * (max - min + 1)); }
   pick<T>(items: readonly T[]): T { return items[Math.floor(this.next() * items.length)]!; }
+  chance(probability: number): boolean { return this.next() < probability; }
   fork(label: string): Random { return Random.fromString(`${label}:${this.next()}`); }
 }
