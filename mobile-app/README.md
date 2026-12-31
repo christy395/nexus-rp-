@@ -39,3 +39,13 @@ This Android app does not run GTA V, FiveM, or Qbox locally. Full PC gameplay pa
 - Organisation information remains preview data until the backend API is integrated.
 - Stream-quality settings are preferences only until a remote-play session is connected.
 - The APK update UI becomes usable after the first signed `mobile-vX.Y.Z` release has been published.
+
+## Remote-play status screen
+
+The Play tab calls `GET /v1/remote-play/status` and displays the backend's readiness and outstanding requirements. Configure the API base URL at build time:
+
+```bash
+flutter build apk --release --dart-define=NEXUS_API_BASE_URL=https://YOUR-API-HOST
+```
+
+The app accepts HTTPS service URLs (HTTP is allowed only for localhost/Android emulator development). The current backend status endpoint deliberately reports `ready: false`; it is a status contract, not a session broker or video stream.
