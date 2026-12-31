@@ -1,58 +1,50 @@
 # NEXUS RP
 
-NEXUS RP is an original city-life roleplay game project targeting Android and PC.
+NEXUS RP is an original Android + PC city-life roleplay game project.
 
-## Current game foundation
+## Current technical direction
 
-The selected 3D foundation is a **LEONIDA-derived Three.js + Rapier + TypeScript + Vite client**. NEXUS adapts selected MIT-licensed technical utilities from [bridge-mind/LEONIDA](https://github.com/bridge-mind/leonida), while building its own city, UI, player-life systems and content. Required upstream attribution is preserved in `game-client/THIRD_PARTY_LEONIDA_LICENSE.txt`.
+The selected 3D prototype foundation is [LEONIDA](https://github.com/bridge-mind/leonida), pinned to the revision documented in [the integration notes](docs/LEONIDA-INTEGRATION.md). NEXUS uses it for a limited technical foundation: Three.js rendering, Rapier physics, procedural-world scaffolding, player/camera, ambient pedestrians, vehicles, traffic, navigation and UI.
 
-The active direction is an original city-life roleplay experience. The commercial Grand RP genre is a broad feature reference only; NEXUS will not copy proprietary code, maps, characters, artwork, music, branding or assets.
+The upstream MIT licence is retained. NEXUS will create its own city, characters, branding, models, sounds, interface and game systems. No commercial game assets or source are copied.
 
-## First 3D prototype
+The setup script restricts the loaded systems to a civilian foundation. Combat, weapons, wanted/crime, robbery, casino/gambling and upstream story/character systems are excluded.
 
-The new `game-client/` folder contains the first NEXUS gameplay vertical slice:
+## Current status
 
-- Original procedural city blocks, roads, buildings, a community park and service markers.
-- Third-person character movement using Rapier physics.
-- Android touch joystick and drag-to-look controls, plus PC keyboard and pointer input.
-- Local player profile, levels, experience and virtual-dollar balance.
-- Civilian career catalogue with sample shifts and progression.
-- Home/property and business previews.
-- Community organisation, event, city map and transport previews.
-- Adaptive render resolution and performance overlay.
+- mobile-app/: Flutter companion/launcher prototype and APK update manager.
+- backend/: Node.js API starter; not yet a production multiplayer backend.
+- game/leonida/: generated locally by the setup script; not committed to this repository.
+- docs/: product design, architecture, feature roadmap and quality gates.
 
-### Run it
+The upstream LEONIDA client is desktop-first and does not support mobile touch controls yet. Android controls and device optimisation are new development work. This repository does not yet contain a complete NEXUS mobile game or production multiplayer world.
 
-Requires Node.js 22.12 or newer:
+## Prepare the local game client
 
-```sh
-cd game-client
-npm install
-npm run dev
-```
+Requires Git and Node.js.
 
-The browser local profile is demo storage only. This prototype does not yet have online accounts, shared multiplayer, server-backed economy or production persistence. It is not a finished native Android APK.
+1. Run node scripts/setup-leonida.mjs
+2. Run npm ci --prefix game/leonida
+3. Run npm run typecheck --prefix game/leonida
+4. Run npm test --prefix game/leonida
+5. Run npm run build --prefix game/leonida
+6. Run npm run dev --prefix game/leonida
 
-## Broader NEXUS feature target
+See [LEONIDA integration](docs/LEONIDA-INTEGRATION.md) for the pinned revision, licence, system boundary, platform limitations and performance plan.
 
-NEXUS is designed to grow toward character creation and progression, civilian careers, transport and vehicle ownership, homes and businesses, community organisations, social features, events, city services, a virtual economy, staff tools, support and moderation. These features are planned unless the repository marks them as implemented and tested.
+## Planned city-life systems
 
-The focus is a city-life experience. The project will not implement violent gameplay or gambling mechanics.
-
-## Repository components
-
-- `game-client/`: original Three.js/Rapier game prototype and local life-simulation demo.
-- `mobile-app/`: Flutter companion/launcher prototype and APK update manager.
-- `backend/`: Node.js API starter and planned account/community service boundary.
-- `index.html`: NEXUS project information portal.
-- `docs/`: game design, feature catalogue, architecture, device testing and roadmap.
+Accounts, character creation, progression, careers, civic organisations, vehicles, transport, homes, property, businesses, inventory, economy, phone, chat, events, administration and moderation are planned. See [the feature roadmap](docs/FEATURE-ROADMAP.md).
 
 ## Performance and capacity
 
-The game client uses instanced geometry, simple materials, disabled real-time shadows, distance fog, fixed-step physics and adaptive render scaling. These are optimisation measures, not a promise of zero lag or a fixed frame rate.
+The target is stable frame pacing and responsive controls, not an unsupported zero-lag promise. Performance must be profiled on actual Android devices and PCs. Multiplayer capacity, server latency and uptime must be load-tested before any number is advertised.
 
-No online multiplayer or 500-player capacity is verified yet. Profile the client on real devices and load-test the eventual game server before making performance or capacity claims.
+## Other docs
 
-## Licensing
-
-The root MIT licence applies to NEXUS-authored files. Selected helper code adapted from LEONIDA remains under its upstream MIT notice; see `game-client/THIRD_PARTY_LEONIDA_LICENSE.txt`. All future engine, library, model, texture, font, sound and map dependencies must be reviewed and recorded in `THIRD_PARTY.md`. Do not add unlicensed commercial game files or assets.
+- [Architecture](docs/ARCHITECTURE.md)
+- [Product direction and IP boundaries](docs/PRODUCT-DIRECTION.md)
+- [Feature roadmap](docs/FEATURE-ROADMAP.md)
+- [Organisations](docs/ORGANISATIONS.md)
+- [Security and privacy](docs/SECURITY-AND-PRIVACY.md)
+- [Third-party software](THIRD_PARTY.md)
