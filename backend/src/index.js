@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
 
-const host = process.env.HOST || '127.0.0.1';
+const host = process.env.HOST || '0.0.0.0';
 const port = Number(process.env.PORT || 8080);
 
 // Public project directory only. Membership and permissions are not connected.
@@ -42,6 +42,25 @@ const server = createServer((request, response) => {
       service: 'nexus-rp-api',
       version: '0.2.0',
       mode: 'starter'
+    });
+  }
+
+  if (request.method === 'GET' && url.pathname === '/v1/remote-play/status') {
+    return sendJson(response, 200, {
+      service: 'nexus-remote-play',
+      ready: false,
+      phase: 'foundation',
+      world: 'shared-fivem-qbox',
+      mobileMode: 'remote-play-client',
+      blockers: [
+        'Authenticated account and entitlement service',
+        'Windows GPU host pool and isolated session agent',
+        'Session broker and short-lived pairing tokens',
+        'Low-latency WebRTC video/audio transport',
+        'Secure touch/controller input bridge',
+        'End-to-end session cleanup and monitoring'
+      ],
+      message: 'The NEXUS app can check service status, but live gameplay sessions are not available yet.'
     });
   }
 
