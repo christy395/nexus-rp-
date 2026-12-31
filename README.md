@@ -16,9 +16,11 @@ The game-client/ folder contains the first NEXUS gameplay vertical slice:
 - Third-person character movement using Rapier physics.
 - Android touch joystick and drag-to-look controls, plus PC keyboard and pointer input.
 - Local player profile, levels, experience and virtual-dollar balance.
-- Civilian career catalogue with sample shifts and progression.
-- Home/property and business previews.
-- Community organisation, event, city map and transport previews.
+- Expanded 21-career catalogue with sample shifts and progression.
+- Eight home listings and ten business directory entries.
+- Six-vehicle catalogue with local-demo purchase records (no 3D driving yet).
+- Six community circles with local-demo membership selection.
+- Community organisation, seven event, city map and transport previews.
 - Adaptive render resolution and performance overlay.
 
 ### Run it
