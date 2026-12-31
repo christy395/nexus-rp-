@@ -3,25 +3,25 @@ import { createServer } from 'node:http';
 const host = process.env.HOST || '127.0.0.1';
 const port = Number(process.env.PORT || 8080);
 
-// Public project directory only. Membership and permissions are not connected.
+// Planned catalogue only. This endpoint is not live membership or a playable game server.
 const organisations = [
-  { id: 'government', name: 'NEXUS Government', category: 'government', type: 'job', qbxJobs: ['government'], setup: 'supplemental_qbox_job' },
-  { id: 'doj', name: 'Department of Justice', category: 'government', type: 'job', qbxJobs: ['lawyer', 'judge'], setup: 'existing_qbox_jobs_require_customisation' },
-  { id: 'fib', name: 'Federal Investigation Bureau', category: 'public_service', type: 'job', qbxJobs: ['fib'], setup: 'supplemental_qbox_job' },
-  { id: 'lspd', name: 'Los Santos Police Department', category: 'public_service', type: 'job', qbxJobs: ['police'], setup: 'existing_qbox_job_requires_nexus_configuration' },
-  { id: 'ems', name: 'Emergency Medical Services', category: 'public_service', type: 'job', qbxJobs: ['ambulance'], setup: 'existing_qbox_job_requires_nexus_configuration' },
-  { id: 'army', name: 'NEXUS Defence Service', category: 'public_service', type: 'job', qbxJobs: ['army'], setup: 'supplemental_qbox_job' },
-  { id: 'mechanic', name: 'Mechanic Service', category: 'business', type: 'job', qbxJobs: ['mechanic'], setup: 'existing_qbox_job_requires_nexus_configuration' },
-  { id: 'taxi', name: 'Taxi Service', category: 'business', type: 'job', qbxJobs: ['taxi'], setup: 'existing_qbox_job_requires_nexus_configuration' },
-  { id: 'news', name: 'NEXUS News Network', category: 'business', type: 'job', qbxJobs: ['reporter'], setup: 'existing_qbox_job_requires_nexus_configuration' },
-  { id: 'real_estate', name: 'Real Estate Agency', category: 'business', type: 'job', qbxJobs: ['realestate'], setup: 'existing_qbox_job_requires_nexus_configuration' },
-  { id: 'dealership', name: 'Vehicle Dealership', category: 'business', type: 'job', qbxJobs: ['cardealer'], setup: 'existing_qbox_job_requires_nexus_configuration' },
-  { id: 'bank', name: 'NEXUS City Bank', category: 'business', type: 'job', qbxJobs: ['bank'], setup: 'supplemental_qbox_job' },
-  { id: 'restaurants', name: 'NEXUS Restaurants', category: 'business', type: 'job', qbxJobs: ['restaurant'], setup: 'supplemental_qbox_job' },
-  { id: 'mafia_family', name: 'NEXUS Family', category: 'fictional_crew', type: 'gang', qbxGangs: ['nexus_mafia'], setup: 'supplemental_qbox_gang' },
-  { id: 'street_crew', name: 'NEXUS Street Crew', category: 'fictional_crew', type: 'gang', qbxGangs: ['nexus_streetcrew'], setup: 'supplemental_qbox_gang' },
-  { id: 'racing_club', name: 'NEXUS Racing Club', category: 'fictional_crew', type: 'gang', qbxGangs: ['nexus_racingclub'], setup: 'supplemental_qbox_gang' },
-  { id: 'civilian', name: 'Civilian', category: 'civilian', type: 'job', qbxJobs: ['unemployed'], setup: 'existing_qbox_default' }
+  { id: 'city-administration', name: 'NEXUS City Administration', category: 'civic' },
+  { id: 'community-council', name: 'Community Council', category: 'civic' },
+  { id: 'medical-wellbeing', name: 'Medical and Wellbeing Service', category: 'public-service' },
+  { id: 'fire-rescue', name: 'Fire and Rescue Service', category: 'public-service' },
+  { id: 'community-safety', name: 'Community Safety Office', category: 'community' },
+  { id: 'parks-recreation', name: 'Parks and Recreation', category: 'community' },
+  { id: 'public-transport', name: 'Public Transport', category: 'transport' },
+  { id: 'taxi-mobility', name: 'Taxi and Mobility Service', category: 'transport' },
+  { id: 'vehicle-maintenance', name: 'Vehicle Maintenance', category: 'business' },
+  { id: 'delivery-logistics', name: 'Delivery and Logistics', category: 'business' },
+  { id: 'university', name: 'NEXUS University', category: 'education' },
+  { id: 'news-network', name: 'NEXUS News Network', category: 'media' },
+  { id: 'retail-markets', name: 'Retail and Markets', category: 'business' },
+  { id: 'hospitality', name: 'Restaurants and Hospitality', category: 'business' },
+  { id: 'housing-property', name: 'Housing and Property Office', category: 'civic' },
+  { id: 'player-businesses', name: 'Player Businesses', category: 'business' },
+  { id: 'independent-civilian', name: 'Independent Civilian', category: 'civilian' }
 ];
 
 function sendJson(response, statusCode, body) {
@@ -40,7 +40,7 @@ const server = createServer((request, response) => {
     return sendJson(response, 200, {
       ok: true,
       service: 'nexus-rp-api',
-      version: '0.2.0',
+      version: '1.0.0',
       mode: 'starter'
     });
   }
@@ -50,7 +50,7 @@ const server = createServer((request, response) => {
       items: organisations,
       count: organisations.length,
       status: 'project_catalogue',
-      note: 'These are planned NEXUS organisations and Qbox mappings. This endpoint does not report live membership or prove that a Qbox server is deployed.'
+      note: 'Planned NEXUS organisations only. This endpoint does not report live membership or prove that game services are deployed.'
     });
   }
 
