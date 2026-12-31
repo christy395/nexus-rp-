@@ -142,8 +142,8 @@ jobs:
           retention-days: 14
 
   publish-mobile-release:
-    name: Publish signed NEXUS RP mobile release
-    if: startsWith(github.ref, 'refs/tags/mobile-v')
+    name: Publish NEXUS RP APK download
+    if: startsWith(github.ref, 'refs/tags/mobile-v') || (github.ref == 'refs/heads/main' && github.event_name == 'push')
     needs: build-android
     runs-on: ubuntu-latest
     permissions:
@@ -167,7 +167,9 @@ jobs:
           files: |
             release-assets/nexus-rp.apk
             release-assets/nexus-rp.apk.sha256
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/mobile-v') && github.ref_name || format('mobile-preview-{0}', github.run_number) }}
+          prerelease: ${{ !startsWith(github.ref, 'refs/tags/mobile-v') }}
           generate_release_notes: true
-          make_latest: true
+          make_latest: ${{ startsWith(github.ref, 'refs/tags/mobile-v') }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
