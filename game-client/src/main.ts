@@ -339,17 +339,45 @@ const playerBody = physics.createRigidBody(
 physics.createCollider(RAPIER.ColliderDesc.capsule(0.62, 0.32).setFriction(0.15), playerBody);
 
 const player = new THREE.Group();
-const torso = new THREE.Mesh(
-  new THREE.CapsuleGeometry(0.34, 0.85, 4, 8),
-  new THREE.MeshStandardMaterial({ color: 0x284d75, roughness: 0.86 }),
+const jacketMaterial = new THREE.MeshStandardMaterial({ color: 0x284d75, roughness: 0.82 });
+const trouserMaterial = new THREE.MeshStandardMaterial({ color: 0x26313d, roughness: 0.92 });
+const skinMaterial = new THREE.MeshStandardMaterial({ color: 0xd7ae8b, roughness: 0.95 });
+const shoeMaterial = new THREE.MeshStandardMaterial({ color: 0x17202b, roughness: 0.8 });
+const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.34, 0.82, 4, 8), jacketMaterial);
+torso.position.y = 0.12;
+const collar = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.16, 0.32), new THREE.MeshStandardMaterial({ color: 0x8bc4d6, roughness: 0.7 }));
+collar.position.set(0, 0.62, -0.02);
+const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), skinMaterial);
+head.position.y = 0.9;
+const hair = new THREE.Mesh(new THREE.SphereGeometry(0.245, 10, 7, 0, Math.PI * 2, 0, Math.PI * 0.46), new THREE.MeshStandardMaterial({ color: 0x29313b, roughness: 0.98 }));
+hair.position.set(0, 0.98, 0.015);
+const eyeGeometry = new THREE.SphereGeometry(0.027, 6, 5);
+const eyeMaterial = new THREE.MeshStandardMaterial({ color: 0x18212a, roughness: 0.8 });
+const leftEye = new THREE.Mesh(eyeGeometry, eyeMaterial);
+const rightEye = new THREE.Mesh(eyeGeometry, eyeMaterial);
+leftEye.position.set(-0.085, 0.91, -0.218);
+rightEye.position.set(0.085, 0.91, -0.218);
+const armGeometry = new THREE.CapsuleGeometry(0.13, 0.5, 3, 6);
+const leftArm = new THREE.Mesh(armGeometry, jacketMaterial);
+const rightArm = new THREE.Mesh(armGeometry, jacketMaterial);
+leftArm.position.set(-0.39, 0.08, 0);
+rightArm.position.set(0.39, 0.08, 0);
+const legGeometry = new THREE.CapsuleGeometry(0.145, 0.48, 3, 6);
+const leftLeg = new THREE.Mesh(legGeometry, trouserMaterial);
+const rightLeg = new THREE.Mesh(legGeometry, trouserMaterial);
+leftLeg.position.set(-0.17, -0.55, 0);
+rightLeg.position.set(0.17, -0.55, 0);
+const leftShoe = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.16, 0.42), shoeMaterial);
+const rightShoe = leftShoe.clone();
+leftShoe.position.set(-0.17, -0.88, -0.07);
+rightShoe.position.set(0.17, -0.88, -0.07);
+const characterShadow = new THREE.Mesh(
+  new THREE.CircleGeometry(0.58, 16),
+  new THREE.MeshBasicMaterial({ color: 0x0a1118, transparent: true, opacity: 0.2, depthWrite: false }),
 );
-torso.position.y = 0.1;
-const head = new THREE.Mesh(
-  new THREE.SphereGeometry(0.24, 10, 8),
-  new THREE.MeshStandardMaterial({ color: 0xd7ae8b, roughness: 1 }),
-);
-head.position.y = 0.88;
-player.add(torso, head);
+characterShadow.rotation.x = -Math.PI / 2;
+characterShadow.position.y = -0.02;
+player.add(torso, collar, head, hair, leftEye, rightEye, leftArm, rightArm, leftLeg, rightLeg, leftShoe, rightShoe, characterShadow);
 scene.add(player);
 
 const cameraTarget = new THREE.Vector3();
@@ -449,6 +477,12 @@ function frame(now: number): void {
   const bodyPosition = playerBody.translation();
   player.position.set(bodyPosition.x, bodyPosition.y - 0.275, bodyPosition.z);
   if (movement.x !== 0 || movement.z !== 0) player.rotation.y = cameraYaw;
+  const walkingAmount = Math.min(1, Math.hypot(movement.x, movement.z));
+  const walkCycle = Math.sin(elapsed * 10.5) * 0.34 * walkingAmount;
+  leftLeg.rotation.x = walkCycle;
+  rightLeg.rotation.x = -walkCycle;
+  leftArm.rotation.x = -walkCycle * 0.6;
+  rightArm.rotation.x = walkCycle * 0.6;
   nearestPoint = nearestCityPoint(bodyPosition);
   if (nearestPoint) {
     interactionHint!.textContent = `${nearestPoint.name.toUpperCase()} · TAP INTERACT`;
