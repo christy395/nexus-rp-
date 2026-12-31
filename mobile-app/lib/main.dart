@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'app_update_card.dart';
+import 'remote_play_page.dart';
 
 void main() {
   runApp(const NexusApp());
@@ -68,6 +69,7 @@ class _NexusShellState extends State<NexusShell> {
   Widget build(BuildContext context) {
     final pages = [
       _homePage(),
+      const RemotePlayPage(),
       _organisationsPage(),
       _settingsPage(),
     ];
@@ -100,6 +102,11 @@ class _NexusShellState extends State<NexusShell> {
             icon: Icon(Icons.home_outlined),
             selectedIcon: Icon(Icons.home_rounded),
             label: 'Home',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.play_circle_outline_rounded),
+            selectedIcon: Icon(Icons.play_circle_fill_rounded),
+            label: 'Play',
           ),
           NavigationDestination(
             icon: Icon(Icons.groups_2_outlined),
@@ -241,12 +248,12 @@ class _NexusShellState extends State<NexusShell> {
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
         const SizedBox(height: 10),
         OutlinedButton.icon(
-          onPressed: () => setState(() => _tab = 1),
+          onPressed: () => setState(() => _tab = 2),
           icon: const Icon(Icons.groups_2_outlined),
           label: const Text('Browse organisations'),
         ),
         OutlinedButton.icon(
-          onPressed: () => setState(() => _tab = 2),
+          onPressed: () => setState(() => _tab = 3),
           icon: const Icon(Icons.settings_outlined),
           label: const Text('Device preferences'),
         ),
