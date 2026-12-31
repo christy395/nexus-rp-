@@ -1,0 +1,21 @@
+{
+  "name": "NEXUS RP Development",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "remoteUser": "node",
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": {
+      "label": "NEXUS RP API",
+      "onAutoForward": "notify"
+    }
+  },
+  "postCreateCommand": "npm --prefix backend install",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode"
+      ]
+    }
+  }
+}
