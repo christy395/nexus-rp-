@@ -28,7 +28,7 @@ build/
 .DS_Store
 Thumbs.db
 
-# FXServer / txAdmin runtime data
+# FXServer / txAdmin runtime data (legacy)
 server-data/
 txData/
 crashes/
@@ -40,3 +40,6 @@ logs/
 *.aab
 *.ipa
 *.keystore
+
+# Local checkout of the separately licensed Allworld upstream game
+/game/allworld/
