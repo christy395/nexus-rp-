@@ -1,0 +1,29 @@
+name: NEXUS game client CI
+
+on:
+  push:
+    paths:
+      - "game-client/**"
+      - ".github/workflows/game-client-ci.yml"
+  pull_request:
+    paths:
+      - "game-client/**"
+      - ".github/workflows/game-client-ci.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install game-client dependencies
+        working-directory: game-client
+        run: npm install --no-audit --no-fund
+      - name: Type-check
+        working-directory: game-client
+        run: npm run typecheck
+      - name: Production build
+        working-directory: game-client
+        run: npm run build
