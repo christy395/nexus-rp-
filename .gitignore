@@ -2,11 +2,11 @@
 .env
 .env.*
 !.env.example
-server.cfg
 *.key
 *.pem
 *.p12
 *.jks
+*.keystore
 
 # Node
 node_modules/
@@ -28,18 +28,17 @@ build/
 .DS_Store
 Thumbs.db
 
-# FXServer / txAdmin runtime data (legacy)
-server-data/
-txData/
-crashes/
-logs/
+# Game engine / local build outputs
+/game/Engine/
+/game/Intermediate/
+/game/Saved/
+/game/Binaries/
+/game/DerivedDataCache/
+/game/Build/
+/game/.cache/
 *.log
 
 # Native build output
 *.apk
 *.aab
 *.ipa
-*.keystore
-
-# Local checkout of the separately licensed Allworld upstream game
-/game/allworld/
