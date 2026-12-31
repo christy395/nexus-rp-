@@ -214,7 +214,7 @@ class _NexusShellState extends State<NexusShell> {
                 title: Text(item['name']!),
                 subtitle: Text(item['category']!),
                 trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () => _notice('\${item['name']} is a directory preview. Online applications will be added with the community service.'),
+                onTap: () => _notice('${item['name']} is a directory preview. Online applications will be added with the community service.'),
               ),
             ),
         ],
