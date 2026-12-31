@@ -128,13 +128,16 @@ class _NexusShellState extends State<NexusShell> {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
-            image: const DecorationImage(
-              image: AssetImage('assets/city_backdrop.svg'),
-              fit: BoxFit.cover,
-              opacity: 0.34,
-            ),
           ),
-          child: const Column(
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: Opacity(
+                  opacity: 0.34,
+                  child: SvgPicture.asset('assets/city_backdrop.svg', fit: BoxFit.cover),
+                ),
+              ),
+              const Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('YOUR CITY. YOUR STORY.',
@@ -153,6 +156,8 @@ class _NexusShellState extends State<NexusShell> {
               Text(
                 'One connected roleplay world. Join the NEXUS community from your supported device.',
                 style: TextStyle(color: Colors.white70, height: 1.4),
+              ),
+            ],
               ),
             ],
           ),
