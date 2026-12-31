@@ -43,7 +43,7 @@ jobs:
           assert.ok(html.includes('href="#account">ACCOUNT</a>'), 'Account navigation link missing');
           assert.ok(html.includes('https://nexus-rp-api.christygijo82.workers.dev'), 'HTTPS API endpoint missing');
 
-          const scripts = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)];
+          const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)];
           assert.ok(scripts.length > 0, 'No inline JavaScript found');
           for (const script of scripts) new vm.Script(script[1]);
 
