@@ -1,0 +1,465 @@
+import * as THREE from 'three';
+import RAPIER from '@dimforge/rapier3d-compat';
+import { buildCity, type CityPoint } from './world/CityWorld';
+import { PlayerInput } from './engine/PlayerInput';
+import { PerformanceCounters } from './engine/PerformanceCounters';
+import {
+  applyShift,
+  BUSINESSES,
+  CAREERS,
+  CITY_EVENTS,
+  createProfile,
+  experienceForNextLevel,
+  HOMES,
+  loadProfile,
+  ORGANISATIONS,
+  saveProfile,
+  type PlayerProfile,
+} from './life/LifeSimulation';
+import './style.css';
+
+const canvas = document.querySelector<HTMLCanvasElement>('#game');
+const loading = document.querySelector<HTMLElement>('#loading');
+const panel = document.querySelector<HTMLElement>('#panel');
+const panelTitle = document.querySelector<HTMLElement>('#panel-title');
+const panelEyebrow = document.querySelector<HTMLElement>('#panel-eyebrow');
+const panelContent = document.querySelector<HTMLElement>('#panel-content');
+const interactionHint = document.querySelector<HTMLElement>('#interaction-hint');
+const perfElement = document.querySelector<HTMLElement>('#perf');
+const toastElement = document.querySelector<HTMLElement>('#toast');
+const joystick = document.querySelector<HTMLElement>('#joystick');
+
+if (!canvas || !loading || !panel || !panelTitle || !panelEyebrow || !panelContent || !interactionHint || !perfElement || !toastElement || !joystick) {
+  throw new Error('NEXUS RP game client is missing required page elements.');
+}
+
+const profile: PlayerProfile = loadProfile();
+const counters = new PerformanceCounters();
+const isMobile = matchMedia('(pointer: coarse)').matches;
+const FIXED_DT = 1 / 60;
+let elapsed = 0;
+let accumulator = 0;
+let lastTime = performance.now();
+let qualityScale = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.5);
+let lowFpsSeconds = 0;
+let highFpsSeconds = 0;
+let toastTimer = 0;
+let nearestPoint: CityPoint | null = null;
+let activePanel = '';
+let lastHudUpdate = 0;
+let fpsVisible = false;
+
+function toast(message: string): void {
+  toastElement!.textContent = message;
+  toastElement!.classList.add('visible');
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => toastElement!.classList.remove('visible'), 2400);
+}
+
+function updateHud(): void {
+  document.querySelector('#level')!.textContent = `LEVEL ${profile.level}`;
+  document.querySelector('#cash')!.textContent = `$${profile.dollars.toLocaleString('en-US')}`;
+}
+
+function openPanel(kind: string): void {
+  activePanel = kind;
+  panel!.classList.remove('hidden');
+  panelEyebrow!.textContent = 'NEXUS CITY · CITY LIFE';
+  const title = kind[0]?.toUpperCase() + kind.slice(1);
+  panelTitle!.textContent = title === 'More' ? 'City services' : title;
+  renderPanel();
+}
+
+function closePanel(): void {
+  panel!.classList.add('hidden');
+  activePanel = '';
+}
+
+function renderPanel(): void {
+  const currentCareer = CAREERS.find((job) => job.id === profile.careerId);
+  const currentHome = HOMES.find((home) => home.id === profile.homeId);
+  const progress = Math.min(100, (profile.experience / experienceForNextLevel(profile.level)) * 100);
+
+  if (activePanel === 'jobs') {
+    panelTitle!.textContent = 'Careers & jobs';
+    panelContent!.innerHTML = `
+      <div class="profile-strip"><div><small>CURRENT CAREER</small><strong>${currentCareer?.title ?? 'Independent Resident'}</strong></div><span class="tag">${profile.completedShifts} shifts</span></div>
+      <p class="panel-copy">Choose a civilian career and complete a sample shift in this local prototype.</p>
+      <div class="card-list">${CAREERS.map((job) => `
+        <article class="data-card">
+          <div class="card-top"><div><small>${job.category}</small><h3>${job.title}</h3></div><span class="reward">+$${job.shiftReward}</span></div>
+          <p>${job.description}</p>
+          <div class="card-bottom"><span>+ ${job.experienceReward} XP · ${job.location}</span><button data-action="apply-job" data-id="${job.id}" class="small-button">${profile.careerId === job.id ? 'SELECTED' : 'SELECT JOB'}</button></div>
+        </article>`).join('')}</div>
+      ${currentCareer ? '<button class="wide-button primary" data-action="complete-shift">Complete sample shift · earn career rewards</button>' : '<p class="muted-note">Select a career to unlock its sample shift.</p>'}
+      <p class="muted-note">Prototype note: rewards are stored only in this browser profile. An online server-authoritative economy is a later development phase.</p>`;
+  } else if (activePanel === 'homes') {
+    panelTitle!.textContent = 'Homes & properties';
+    panelContent!.innerHTML = `
+      <div class="profile-strip"><div><small>YOUR HOME</small><strong>${currentHome?.name ?? 'No home selected'}</strong></div><span class="tag">Property</span></div>
+      <p class="panel-copy">Browse original NEXUS neighbourhood homes. This demo lets you save one starter home locally.</p>
+      <div class="card-list">${HOMES.map((home) => `
+        <article class="data-card">
+          <div class="card-top"><div><small>${home.district}</small><h3>${home.name}</h3></div><span class="reward">$${home.weeklyRent}/wk</span></div>
+          <p>${home.description}</p>
+          <div class="card-bottom"><span>${profile.homeId === home.id ? 'CURRENT HOME' : 'Weekly rent in demo'}</span><button data-action="rent-home" data-id="${home.id}" class="small-button">${profile.homeId === home.id ? 'SELECTED' : 'CHOOSE HOME'}</button></div>
+        </article>`).join('')}</div>
+      <p class="muted-note">No recurring rent is charged by this prototype. Real property contracts and persistence need backend services.</p>`;
+  } else if (activePanel === 'businesses') {
+    panelTitle!.textContent = 'Businesses & shops';
+    panelContent!.innerHTML = `
+      <p class="panel-copy">Discover original city businesses and future player-owned venues.</p>
+      <div class="card-list">${BUSINESSES.map((business) => `
+        <article class="data-card">
+          <div class="card-top"><div><small>${business.category}</small><h3>${business.name}</h3></div><span class="tag">CITY</span></div>
+          <p>${business.description}</p>
+          <div class="card-bottom"><span>Business directory</span><button data-action="view-business" data-id="${business.id}" class="small-button">VIEW</button></div>
+        </article>`).join('')}</div>
+      <p class="muted-note">Player ownership, stock, staff rosters and business accounts are planned backend systems.</p>`;
+  } else if (activePanel === 'profile') {
+    panelTitle!.textContent = 'Player profile';
+    panelContent!.innerHTML = `
+      <div class="profile-hero"><div class="avatar">N</div><div><small>NEXUS RESIDENT</small><h3>${profile.displayName}</h3><span class="tag">LEVEL ${profile.level}</span></div></div>
+      <div class="progress-label"><span>Experience</span><strong>${profile.experience} / ${experienceForNextLevel(profile.level)} XP</strong></div>
+      <div class="progress-track"><i style="width:${progress}%"></i></div>
+      <div class="stat-grid"><div><small>VIRTUAL DOLLARS</small><strong>$${profile.dollars.toLocaleString('en-US')}</strong></div><div><small>REPUTATION</small><strong>${profile.reputation}</strong></div><div><small>CAREER SHIFTS</small><strong>${profile.completedShifts}</strong></div><div><small>PLATFORM</small><strong>LOCAL DEMO</strong></div></div>
+      <p class="muted-note">This is a local prototype profile, not a registered online account.</p>`;
+  } else if (activePanel === 'map') {
+    panelTitle!.textContent = 'City map & places';
+    panelContent!.innerHTML = `
+      <div class="map-preview"><div class="map-road road-h"></div><div class="map-road road-v"></div><div class="map-park"></div><span class="map-pin pin-a">CITY HALL</span><span class="map-pin pin-b">CAREERS</span><span class="map-pin pin-c">MARKET</span><span class="map-pin pin-d">TRANSIT</span><span class="map-pin pin-e">PARK</span></div>
+      <div class="place-list">${CITY_POINTS.map((point) => `<div><i style="background:#${point.color.toString(16).padStart(6,'0')}"></i><span><strong>${point.name}</strong><small>${point.description}</small></span></div>`).join('')}</div>`;
+  } else if (activePanel === 'organisations') {
+    panelTitle!.textContent = 'Community organisations';
+    panelContent!.innerHTML = `
+      <p class="panel-copy">Planned NEXUS public-service, career and community groups.</p>
+      <div class="simple-list">${ORGANISATIONS.map((name) => `<div><span>${name}</span><span class="tag">PLANNED</span></div>`).join('')}</div>
+      <p class="muted-note">Applications, permissions, staff rosters and department management need online services before they become live.</p>`;
+  } else if (activePanel === 'events') {
+    panelTitle!.textContent = 'City events';
+    panelContent!.innerHTML = `
+      <div class="card-list">${CITY_EVENTS.map((event) => `
+        <article class="data-card"><small>COMMUNITY CALENDAR</small><h3>${event.title}</h3><p>${event.place}</p><div class="card-bottom"><span>${event.time}</span><span class="tag">SCHEDULE IDEA</span></div></article>`).join('')}</div>
+      <p class="muted-note">The event calendar is sample data. Live scheduling and shared attendance are planned.</p>`;
+  } else if (activePanel === 'more') {
+    panelTitle!.textContent = 'City services';
+    panelContent!.innerHTML = `
+      <div class="menu-grid">
+        <button data-action="open" data-id="organisations"><strong>Community groups</strong><small>Public services and clubs</small></button>
+        <button data-action="open" data-id="events"><strong>Events calendar</strong><small>City activities and meetups</small></button>
+        <button data-action="open" data-id="profile"><strong>My profile</strong><small>Progression and player stats</small></button>
+        <button data-action="show-social"><strong>Friends & messages</strong><small>Social features preview</small></button>
+        <button data-action="show-transport"><strong>Transport</strong><small>City routes and travel</small></button>
+        <button data-action="show-settings"><strong>Settings</strong><small>Performance and controls</small></button>
+      </div>`;
+  } else if (activePanel === 'social') {
+    panelTitle!.textContent = 'Friends & messages';
+    panelContent!.innerHTML = `
+      <p class="panel-copy">Social features are planned for the online version. These example contacts are not real players.</p>
+      <div class="simple-list"><div><span>Alex Morgan · City resident</span><span class="tag">SAMPLE</span></div><div><span>Sam Lee · Campus club</span><span class="tag">SAMPLE</span></div><div><span>Jordan Patel · Courier</span><span class="tag">SAMPLE</span></div></div>
+      <p class="muted-note">Friends, private messages, chat moderation and privacy controls must be connected to secure online accounts.</p>`;
+  } else if (activePanel === 'transport') {
+    panelTitle!.textContent = 'City transport';
+    panelContent!.innerHTML = `
+      <div class="card-list">
+        <article class="data-card"><small>PUBLIC TRANSPORT</small><h3>Central Loop</h3><p>City Hall · Market Square · Transit Hub · Campus</p><div class="card-bottom"><span>Sample route</span><span class="tag">PLANNED</span></div></article>
+        <article class="data-card"><small>MOBILITY SERVICE</small><h3>Taxi & accessible travel</h3><p>Request local travel and accessible pickup points.</p><div class="card-bottom"><span>Service directory</span><span class="tag">PLANNED</span></div></article>
+      </div>`;
+  } else if (activePanel === 'settings') {
+    panelTitle!.textContent = 'Performance settings';
+    panelContent!.innerHTML = `
+      <div class="data-card"><h3>Adaptive graphics</h3><p>The prototype adjusts render resolution when frame time stays high or low for several seconds.</p><div class="card-bottom"><span>Current scale: ${qualityScale.toFixed(2)}×</span><span class="tag">AUTO</span></div></div>
+      <div class="data-card"><h3>Controls</h3><p>PC: WASD or arrow keys, drag to look, E to interact. Android: virtual joystick, drag to look and on-screen action buttons.</p></div>
+      <button class="wide-button" data-action="reset-quality">Restore graphics auto</button>`;
+  }
+}
+
+const CITY_POINTS: CityPoint[] = [
+  { id: 'city-hall', name: 'City Hall', kind: 'community', x: -8, z: -34, color: 0x8dd6b1, description: 'Community services' },
+  { id: 'career-centre', name: 'Career Centre', kind: 'career', x: 5, z: -34, color: 0x65d9ff, description: 'Civilian careers' },
+  { id: 'property-office', name: 'Property Office', kind: 'home', x: 42, z: 1, color: 0xffc875, description: 'Homes and rentals' },
+  { id: 'market-square', name: 'Market Square', kind: 'business', x: -42, z: 1, color: 0xff9e79, description: 'Shops and businesses' },
+  { id: 'transit-hub', name: 'Transit Hub', kind: 'transport', x: 1, z: 43, color: 0x9cb4ff, description: 'Public travel' },
+  { id: 'community-park', name: 'Community Park', kind: 'community', x: 1, z: -78, color: 0x9fe08d, description: 'Parks and events' },
+  { id: 'nexus-campus', name: 'NEXUS Campus', kind: 'education', x: 75, z: -51, color: 0xd7aaff, description: 'Education and clubs' },
+];
+
+function changeProfile(update: PlayerProfile): void {
+  Object.assign(profile, update);
+  saveProfile(profile);
+  updateHud();
+  renderPanel();
+}
+
+function handlePanelAction(event: Event): void {
+  const target = event.target;
+  if (!(target instanceof HTMLElement)) return;
+  const button = target.closest<HTMLButtonElement>('button[data-action]');
+  if (!button) return;
+  const action = button.dataset.action;
+  const id = button.dataset.id;
+  if (action === 'apply-job' && id) {
+    const job = CAREERS.find((item) => item.id === id);
+    if (job) {
+      changeProfile({ ...profile, careerId: job.id });
+      toast(`Career selected: ${job.title}`);
+    }
+  } else if (action === 'complete-shift' && profile.careerId) {
+    const updated = applyShift(profile, profile.careerId);
+    changeProfile(updated);
+    toast(`Sample shift complete · +$${updated.dollars - profile.dollars + 0} · Level ${updated.level}`);
+  } else if (action === 'rent-home' && id) {
+    const home = HOMES.find((item) => item.id === id);
+    if (!home) return;
+    if (profile.dollars < home.weeklyRent) {
+      toast('Not enough demo dollars for this home.');
+      return;
+    }
+    changeProfile({ ...profile, homeId: home.id, dollars: profile.dollars - home.weeklyRent });
+    toast(`${home.name} saved as your demo home.`);
+  } else if (action === 'view-business' && id) {
+    const business = BUSINESSES.find((item) => item.id === id);
+    if (business) toast(`${business.name}: directory preview.`);
+  } else if (action === 'open' && id) {
+    openPanel(id);
+  } else if (action === 'show-social') {
+    openPanel('social');
+  } else if (action === 'show-transport') {
+    openPanel('transport');
+  } else if (action === 'show-settings') {
+    openPanel('settings');
+  } else if (action === 'reset-quality') {
+    qualityScale = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.5);
+    renderer.setPixelRatio(qualityScale);
+    renderer.setSize(window.innerWidth, window.innerHeight, false);
+    toast('Adaptive graphics restored.');
+    renderPanel();
+  }
+}
+
+panelContent!.addEventListener('click', handlePanelAction);
+document.querySelectorAll<HTMLButtonElement>('[data-panel]').forEach((button) => {
+  button.addEventListener('click', () => openPanel(button.dataset.panel ?? 'more'));
+});
+document.querySelector('#profile-button')!.addEventListener('click', () => openPanel('profile'));
+document.querySelector('#close-panel')!.addEventListener('click', closePanel);
+document.querySelector('#jump-button')!.addEventListener('click', () => input.requestJump());
+document.querySelector('#interact-button')!.addEventListener('click', () => input.requestInteract());
+
+const input = new PlayerInput(canvas, joystick);
+await RAPIER.init();
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x91b6c8);
+scene.fog = new THREE.Fog(0x91b6c8, 90, 245);
+
+const renderer = new THREE.WebGLRenderer({
+  canvas,
+  antialias: !isMobile,
+  powerPreference: 'high-performance',
+  alpha: false,
+});
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+renderer.shadowMap.enabled = false;
+renderer.setPixelRatio(qualityScale);
+renderer.setSize(window.innerWidth, window.innerHeight, false);
+
+const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 340);
+camera.position.set(0, 4.2, 7);
+
+const hemisphere = new THREE.HemisphereLight(0xe4f1ff, 0x405341, 1.55);
+const sunlight = new THREE.DirectionalLight(0xffe1b4, 1.55);
+sunlight.position.set(-70, 110, 55);
+scene.add(hemisphere, sunlight);
+
+const physics = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
+physics.timestep = FIXED_DT;
+const city = buildCity(scene, physics);
+
+const playerBody = physics.createRigidBody(
+  RAPIER.RigidBodyDesc.dynamic()
+    .setTranslation(0, 1.35, 22)
+    .setLinearDamping(6)
+    .setAngularDamping(8)
+    .lockRotations()
+);
+physics.createCollider(RAPIER.ColliderDesc.capsule(0.62, 0.32).setFriction(0.15), playerBody);
+
+const player = new THREE.Group();
+const torso = new THREE.Mesh(
+  new THREE.CapsuleGeometry(0.34, 0.85, 4, 8),
+  new THREE.MeshStandardMaterial({ color: 0x284d75, roughness: 0.86 }),
+);
+torso.position.y = 0.1;
+const head = new THREE.Mesh(
+  new THREE.SphereGeometry(0.24, 10, 8),
+  new THREE.MeshStandardMaterial({ color: 0xd7ae8b, roughness: 1 }),
+);
+head.position.y = 0.88;
+player.add(torso, head);
+scene.add(player);
+
+const cameraTarget = new THREE.Vector3();
+const desiredCamera = new THREE.Vector3();
+const tempDirection = new THREE.Vector3();
+let cameraYaw = 0;
+let cameraPitch = 0.2;
+let jumpCooldown = 0;
+let dayPhase = 0.34;
+let interactionDistance = Infinity;
+
+function nearestCityPoint(position: { x: number; z: number }): CityPoint | null {
+  let best: CityPoint | null = null;
+  let bestDistance = Infinity;
+  for (const point of city.points) {
+    const distance = Math.hypot(point.x - position.x, point.z - position.z);
+    if (distance < bestDistance) { best = point; bestDistance = distance; }
+  }
+  interactionDistance = bestDistance;
+  return bestDistance < 13 ? best : null;
+}
+
+function interactWithPoint(point: CityPoint | null): void {
+  if (!point) { toast('Move closer to a city marker to interact.'); return; }
+  if (point.kind === 'career') openPanel('jobs');
+  else if (point.kind === 'home') openPanel('homes');
+  else if (point.kind === 'business') openPanel('businesses');
+  else if (point.kind === 'transport') openPanel('transport');
+  else if (point.kind === 'education') openPanel('organisations');
+  else openPanel('more');
+}
+
+function updateQuality(realDt: number): void {
+  if (counters.fps > 0 && counters.fps < 45) {
+    lowFpsSeconds += realDt;
+    highFpsSeconds = 0;
+  } else if (counters.fps > 58) {
+    highFpsSeconds += realDt;
+    lowFpsSeconds = 0;
+  } else {
+    lowFpsSeconds = Math.max(0, lowFpsSeconds - realDt * 0.5);
+    highFpsSeconds = 0;
+  }
+  if (lowFpsSeconds > 4 && qualityScale > 0.75) {
+    qualityScale = Math.max(0.75, qualityScale - 0.1);
+    renderer.setPixelRatio(qualityScale);
+    renderer.setSize(window.innerWidth, window.innerHeight, false);
+    lowFpsSeconds = 0;
+  } else if (highFpsSeconds > 10 && qualityScale < (isMobile ? 1.25 : 1.5)) {
+    qualityScale = Math.min(isMobile ? 1.25 : 1.5, qualityScale + 0.05);
+    renderer.setPixelRatio(qualityScale);
+    renderer.setSize(window.innerWidth, window.innerHeight, false);
+    highFpsSeconds = 0;
+  }
+}
+
+function frame(now: number): void {
+  requestAnimationFrame(frame);
+  const frameStart = performance.now();
+  const realDt = Math.min(0.1, Math.max(0, (now - lastTime) / 1000));
+  lastTime = now;
+  elapsed += realDt;
+  accumulator += realDt;
+
+  const look = input.drainLook();
+  cameraYaw -= look.x * 0.004;
+  cameraPitch = THREE.MathUtils.clamp(cameraPitch + look.y * 0.003, -0.12, 0.8);
+
+  const movement = input.read();
+  jumpCooldown = Math.max(0, jumpCooldown - realDt);
+
+  let steps = 0;
+  while (accumulator >= FIXED_DT && steps < 3) {
+    const forward = tempDirection.set(-Math.sin(cameraYaw), 0, -Math.cos(cameraYaw));
+    const right = new THREE.Vector3(Math.cos(cameraYaw), 0, -Math.sin(cameraYaw));
+    const moveX = right.x * movement.x + forward.x * -movement.z;
+    const moveZ = right.z * movement.x + forward.z * -movement.z;
+    const length = Math.hypot(moveX, moveZ);
+    const speed = movement.x !== 0 || movement.z !== 0 ? (input.read().x !== 0 || input.read().z !== 0 ? 4.5 : 0) : 0;
+    const velocity = playerBody.linvel();
+    playerBody.setLinvel({
+      x: length > 0.001 ? (moveX / Math.max(1, length)) * speed : 0,
+      y: velocity.y,
+      z: length > 0.001 ? (moveZ / Math.max(1, length)) * speed : 0,
+    }, true);
+    if (movement.jump && jumpCooldown <= 0 && Math.abs(velocity.y) < 0.35) {
+      playerBody.applyImpulse({ x: 0, y: 4.8, z: 0 }, true);
+      jumpCooldown = 0.55;
+    }
+    physics.step();
+    accumulator -= FIXED_DT;
+    steps++;
+  }
+  if (accumulator > FIXED_DT) accumulator = FIXED_DT;
+
+  const bodyPosition = playerBody.translation();
+  player.position.set(bodyPosition.x, bodyPosition.y - 0.95, bodyPosition.z);
+  if (movement.x !== 0 || movement.z !== 0) player.rotation.y = cameraYaw;
+  nearestPoint = nearestCityPoint(bodyPosition);
+  if (nearestPoint) {
+    interactionHint!.textContent = `${nearestPoint.name.toUpperCase()} · TAP INTERACT`;
+    interactionHint!.classList.add('visible');
+  } else {
+    interactionHint!.classList.remove('visible');
+  }
+
+  const actions = input.consumeActions();
+  if (actions.interact) interactWithPoint(nearestPoint);
+  if (actions.jump) {
+    // Jump is handled in the fixed-step section through the pending input flag.
+  }
+
+  cameraTarget.set(bodyPosition.x, bodyPosition.y + 0.5, bodyPosition.z);
+  const cameraDistance = 7;
+  desiredCamera.set(
+    bodyPosition.x + Math.sin(cameraYaw) * cameraDistance,
+    bodyPosition.y + 2.4 + cameraPitch * 4,
+    bodyPosition.z + Math.cos(cameraYaw) * cameraDistance,
+  );
+  camera.position.lerp(desiredCamera, 1 - Math.exp(-8 * realDt));
+  camera.lookAt(cameraTarget);
+
+  dayPhase = (dayPhase + realDt / (24 * 60)) % 1;
+  const daylight = 0.35 + 0.65 * Math.max(0, Math.sin(dayPhase * Math.PI * 2 - Math.PI / 2));
+  sunlight.intensity = 0.45 + daylight * 1.15;
+  hemisphere.intensity = 0.55 + daylight * 0.85;
+  const sky = new THREE.Color().setHSL(0.56, 0.25 + daylight * 0.12, 0.19 + daylight * 0.47);
+  scene.background = sky;
+  (scene.fog as THREE.Fog).color.copy(sky);
+
+  renderer.render(scene, camera);
+  counters.drawCalls = renderer.info.render.calls;
+  counters.triangles = renderer.info.render.triangles;
+  counters.sample(realDt, performance.now() - frameStart);
+  updateQuality(realDt);
+
+  if (now - lastHudUpdate > 500) {
+    const current = nearestPoint?.name ?? 'NEXUS CITY';
+    document.querySelector('#location')!.textContent = current.toUpperCase();
+    document.querySelector('#weather')!.textContent = daylight > 0.65 ? 'CLEAR · DAY' : 'CITY LIGHTS · EVENING';
+    perfElement!.textContent = `${Math.round(counters.fps)} FPS · ${counters.frameMs.toFixed(1)} MS · ${counters.drawCalls} DRAWS · ${qualityScale.toFixed(2)}×`;
+    lastHudUpdate = now;
+  }
+  if (fpsVisible) perfElement!.classList.add('visible'); else perfElement!.classList.remove('visible');
+}
+
+document.addEventListener('keydown', (event) => {
+  if (event.code === 'F3') { fpsVisible = !fpsVisible; }
+});
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight, false);
+});
+updateHud();
+loading.classList.add('loaded');
+toast(`NEXUS City ready · ${city.buildingCount} original buildings generated`);
+requestAnimationFrame(frame);
+
+window.addEventListener('beforeunload', () => {
+  saveProfile(profile);
+  physics.free();
+  renderer.dispose();
+});
