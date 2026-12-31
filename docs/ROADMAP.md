@@ -1,60 +1,55 @@
 # NEXUS RP roadmap
 
-## Foundation — selected
+## Phase 0 — Reset the foundation
 
-- [x] Select Allworld as the active playable-game foundation.
-- [x] Pin the upstream Allworld source revision and document its AGPL licence.
-- [x] Add a safe source-fetch script that does not overwrite an existing checkout.
-- [x] Mark the old FiveM/Qbox/remote-play plan as legacy.
-- [ ] Fetch the pinned source on a development computer.
-- [ ] Run the upstream local game and complete its documented checks.
-- [ ] Verify the Android browser experience and touch controls on real devices.
+- [x] Retire the Allworld direction.
+- [x] Retire FiveM, Qbox, FXServer and remote-play.
+- [ ] Remove old setup scripts, server resources and obsolete specifications.
+- [ ] Update the portal, backend catalogue and project documentation to the original NEXUS direction.
+- [ ] Verify that the repository no longer contains active Allworld/FiveM/Qbox instructions.
 
-## NEXUS branding and game experience
+## Phase 1 — Choose and prove the game technology
 
-- [ ] Apply NEXUS title, logo, colour system and community links while preserving upstream notices.
-- [ ] Design a NEXUS welcome/onboarding flow that works on phone and desktop.
-- [ ] Create original NEXUS city content and venue scenes.
-- [ ] Tune mobile layout, safe areas, touch targets and landscape/portrait behavior.
-- [ ] Add accessibility settings, reduced motion and clear connection/reconnect states.
+- [ ] Compare engines for Android + PC builds, networking, mobile input, performance and licence terms.
+- [ ] Create one original test scene with a small city block.
+- [ ] Implement character movement, camera, touch controls and keyboard/mouse controls.
+- [ ] Profile the same scene on a real Android phone and a desktop PC.
+- [ ] Select the engine only after the prototype and licence review pass.
 
-## Accounts and shared services
+## Phase 2 — Shared-world foundation
 
-- [ ] Review the existing NEXUS portal/API and the Allworld account model together.
-- [ ] Choose one canonical identity and character ownership model.
-- [ ] Build a server-verified identity adapter with short-lived tokens.
-- [ ] Implement account linking, logout, recovery, export, deletion and session revocation.
-- [ ] Add audit logs, backups, rate limits and moderation review.
-- [ ] Do not duplicate authoritative cash, inventory or progression across services.
+- [ ] Define account, session and character data models.
+- [ ] Choose the authoritative real-time server and persistence store.
+- [ ] Implement secure sign-in, session expiry and account recovery.
+- [ ] Add server-validated character state, movement rules and world interactions.
+- [ ] Add reconnect handling, server logs, backups and restore tests.
 
-## NEXUS careers and organisations
+## Phase 3 — First playable city-life systems
 
-- [ ] Start with civilian jobs, transport, delivery, vehicle maintenance and hospitality.
-- [ ] Add civic administration and community council roles.
-- [ ] Add medical, wellbeing, fire and rescue public-service careers.
-- [ ] Add education, campus clubs, news, housing and property services.
-- [ ] Add organisation rosters, recruitment, ranks, permissions and leader tools.
-- [ ] Add server-side work shifts, pay, skill progression and audit receipts.
-- [ ] Balance the economy with simulation tests before enabling salaries or expensive properties.
+- [ ] Add a character creator and player profile.
+- [ ] Add one civilian job with a server-validated shift and reward.
+- [ ] Add basic travel and vehicle ownership records.
+- [ ] Add one property and one business prototype.
+- [ ] Add chat, notices, reporting, blocking and moderation tools.
+- [ ] Add a first community event and progression loop.
 
-## Android performance and PC support
+## Phase 4 — Expand the city
 
-- [ ] Measure loading, draw calls, frame time, memory, input latency and battery use.
-- [ ] Establish Low / Balanced / High quality profiles based on actual device tests.
-- [ ] Lazy-load cities, venues, models and optional features.
-- [ ] Test reconnect, background/resume and poor-network behavior.
-- [ ] Verify the same account and life can be reached from Android and PC after identity linking.
-- [ ] Decide later whether a native Android wrapper is necessary; do not describe the current browser game as a native APK.
+- [ ] Add more city districts, interiors and original assets.
+- [ ] Add transport, taxi, delivery and vehicle-care careers.
+- [ ] Add housing, business ownership and inventory.
+- [ ] Add civic, medical, rescue, education, media and recreation organisations.
+- [ ] Add cross-platform account/character continuity.
 
-## Multiplayer and launch readiness
+## Phase 5 — Quality, operations and launch
 
-- [ ] Choose and document the production host for the Allworld game server.
-- [ ] Test persistence, backups, restart recovery and moderation operations.
-- [ ] Run repeatable load tests and publish only measured player capacity.
-- [ ] Review the upstream storage and moderation limitations before opening a public server.
-- [ ] Review AGPL source-offer obligations and all third-party notices before deploying a modified network service.
-- [ ] Run privacy, security, accessibility, gameplay and device testing before release.
+- [ ] Establish Low / Balanced / High graphics profiles from device tests.
+- [ ] Test weak networks, background/resume and reconnect behavior.
+- [ ] Run privacy, security, moderation, accessibility and licence reviews.
+- [ ] Load-test the exact game server and database deployment.
+- [ ] Publish player capacity only after reproducible tests.
+- [ ] Prepare support, incident response, patching and recovery processes.
 
 ## Release gates
 
-No public launch or capacity promise until authentication, persistence, moderation, backups, privacy, licence notices, stability and real-device/network testing are complete. The previous 500-player ambition remains a target for investigation, not a tested capacity.
+The 500-player ambition is not a current capacity claim. No public launch, fixed FPS, low-lag guarantee or 24/7 uptime promise should be made until the actual game and hosting stack pass documented tests.
