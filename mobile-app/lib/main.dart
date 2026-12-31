@@ -141,31 +141,79 @@ class _NexusShellState extends State<NexusShell> {
                   style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800)),
               SizedBox(height: 8),
               Text(
-                'One community across PC and mobile. Your character journey starts here.',
+                'Your NEXUS companion for the shared PC and mobile community.',
                 style: TextStyle(color: Colors.white70, height: 1.4),
               ),
             ],
           ),
         ),
         const SizedBox(height: 16),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Row(
+                  children: [
+                    Icon(Icons.sports_esports_rounded,
+                        color: Color(0xFFC4B5FD), size: 27),
+                    SizedBox(width: 10),
+                    Expanded(
+                      child: Text('Play NEXUS RP',
+                          style: TextStyle(
+                              fontSize: 18, fontWeight: FontWeight.w800)),
+                    ),
+                    Chip(
+                      avatar: Icon(Icons.info_outline_rounded, size: 16),
+                      label: Text('Not ready'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Mobile remote play is not connected yet. The live FiveM + Qbox game must run on a Windows gaming host and stream to this phone.',
+                  style: TextStyle(color: Colors.white70, height: 1.4),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const RemotePlaySetupPage(),
+                      ),
+                    ),
+                    icon: const Icon(Icons.checklist_rounded),
+                    label: const Text('View what is needed to play'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
         const _InfoCard(
           icon: Icons.desktop_windows_rounded,
           title: 'PC edition',
-          subtitle: 'FiveM + Qbox server integration is planned.',
+          subtitle:
+              'FiveM + Qbox server integration and the PC player experience are still in development.',
           status: 'In development',
         ),
         const SizedBox(height: 10),
         const _InfoCard(
           icon: Icons.phone_android_rounded,
-          title: 'Mobile game',
-          subtitle: 'Remote play will stream the same FiveM + Qbox world from a Windows gaming session.',
-          status: 'Remote play not built yet',
+          title: 'Mobile remote play',
+          subtitle:
+              'The Android app is the companion interface. It does not run GTA V or FiveM locally.',
+          status: 'Streaming system not connected',
         ),
         const SizedBox(height: 10),
         const _InfoCard(
           icon: Icons.cloud_outlined,
           title: 'NEXUS services',
-          subtitle: 'Starter API is available for health and public organisation data.',
+          subtitle:
+              'Starter API is available for health and public organisation data.',
           status: 'Starter',
         ),
         const SizedBox(height: 18),
@@ -194,7 +242,7 @@ class _NexusShellState extends State<NexusShell> {
             style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
         const SizedBox(height: 6),
         const Text(
-          'A preview directory. Applications, membership and live ranks are not connected yet.',
+          'Preview directory. Applications, membership and live ranks are not connected yet.',
           style: TextStyle(color: Colors.white60),
         ),
         const SizedBox(height: 14),
@@ -226,7 +274,7 @@ class _NexusShellState extends State<NexusShell> {
             style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
         const SizedBox(height: 6),
         const Text(
-          'These are prototype mobile remote-play preferences. They will tune stream quality and the remote PC graphics profile; the game itself runs in FiveM on a Windows gaming session. Streaming is not connected yet.',
+          'These preferences are saved only while the app is open. They will control stream quality after the remote-play service is integrated. The game itself runs on a Windows gaming host.',
           style: TextStyle(color: Colors.white60, height: 1.4),
         ),
         const SizedBox(height: 18),
@@ -276,7 +324,7 @@ class _NexusShellState extends State<NexusShell> {
                   contentPadding: EdgeInsets.zero,
                   title: const Text('Battery saver'),
                   subtitle: const Text(
-                    'Helps reduce stream data use and phone power use',
+                    'Preference for reducing stream data use and phone power use',
                   ),
                   value: _batterySaver,
                   onChanged: (value) =>
@@ -291,8 +339,8 @@ class _NexusShellState extends State<NexusShell> {
           icon: Icons.memory_rounded,
           title: 'Adaptive stream profiles',
           subtitle:
-              'The mobile app should detect decoder, battery and network capability, then choose a safe stream quality. The remote PC runs GTA V and FiveM.',
-          status: 'Specification added',
+              'Stream settings are currently a local prototype. They cannot change game or stream quality until a host and streaming service are connected.',
+          status: 'Not connected',
         ),
         const SizedBox(height: 12),
         OutlinedButton.icon(
@@ -313,6 +361,91 @@ class _NexusShellState extends State<NexusShell> {
   void _notice(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message)),
+    );
+  }
+}
+
+class RemotePlaySetupPage extends StatelessWidget {
+  const RemotePlaySetupPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    const requirements = [
+      (
+        Icons.desktop_windows_rounded,
+        'Windows gaming host',
+        'A Windows PC or hosted gaming machine with a compatible GPU, enough memory and a properly installed GTA V PC copy.',
+      ),
+      (
+        Icons.gamepad_rounded,
+        'FiveM + NEXUS server',
+        'The official FiveM client must launch on that Windows host and connect to the same NEXUS FXServer + Qbox world used by PC players.',
+      ),
+      (
+        Icons.hub_rounded,
+        'Secure session service',
+        'NEXUS needs account authentication, a session broker, short-lived pairing and isolated per-player sessions.',
+      ),
+      (
+        Icons.cast_connected_rounded,
+        'Streaming and touch controls',
+        'The Android app needs a low-latency video/audio receiver, touch-to-game input bridge, reconnect handling and secure transport.',
+      ),
+    ];
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Mobile play setup')),
+      body: ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          const Icon(Icons.info_outline_rounded,
+              color: Color(0xFFC4B5FD), size: 42),
+          const SizedBox(height: 12),
+          const Text(
+            'Why the game does not start yet',
+            style: TextStyle(fontSize: 23, fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'This APK is currently a companion-app prototype. It cannot run GTA V or FiveM on Android. To play the same live world as PC users, the game must run on a Windows gaming host and be streamed securely to this app.',
+            style: TextStyle(color: Colors.white70, height: 1.45),
+          ),
+          const SizedBox(height: 18),
+          for (var i = 0; i < requirements.length; i++)
+            Card(
+              child: ListTile(
+                contentPadding: const EdgeInsets.all(14),
+                leading: CircleAvatar(
+                  backgroundColor: const Color(0xFF29213F),
+                  child: Icon(requirements[i].$1,
+                      color: const Color(0xFFC4B5FD)),
+                ),
+                title: Text(
+                  '${i + 1}. ${requirements[i].$2}',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                subtitle: Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    requirements[i].$3,
+                    style: const TextStyle(
+                        color: Colors.white70, height: 1.4),
+                  ),
+                ),
+              ),
+            ),
+          const SizedBox(height: 10),
+          const Text(
+            'A normal Linux VPS can host server-side services, but it is not a substitute for the Windows GPU machine that renders and streams the game.',
+            style: TextStyle(color: Colors.white60, height: 1.4),
+          ),
+          const SizedBox(height: 18),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Back to NEXUS RP'),
+          ),
+        ],
+      ),
     );
   }
 }
