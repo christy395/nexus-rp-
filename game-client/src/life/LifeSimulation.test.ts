@@ -3,6 +3,8 @@ import {
   applyShift,
   createProfile,
   experienceForNextLevel,
+  joinCommunityCircle,
+  purchaseVehicle,
 } from './LifeSimulation';
 
 describe('NEXUS local career progression', () => {
@@ -33,5 +35,35 @@ describe('NEXUS local career progression', () => {
 
   it('rejects an unknown career identifier', () => {
     expect(() => applyShift(createProfile(), 'not-a-career')).toThrow('Unknown career');
+  });
+});
+
+
+describe('NEXUS local vehicle and community previews', () => {
+  it('purchases a catalogue vehicle in the local demo profile', () => {
+    const updated = purchaseVehicle(createProfile(), 'compact');
+    expect(updated.ownedVehicleIds).toContain('compact');
+    expect(updated.dollars).toBe(1200 - 4200);
+  });
+
+  it('does not charge twice for an already-owned demo vehicle', () => {
+    const first = { ...createProfile(), dollars: 10000 };
+    const once = purchaseVehicle(first, 'compact');
+    const twice = purchaseVehicle(once, 'compact');
+    expect(twice).toBe(once);
+    expect(twice.dollars).toBe(10000 - 4200);
+  });
+
+  it('rejects an unaffordable demo vehicle purchase', () => {
+    expect(() => purchaseVehicle(createProfile(), 'sedan')).toThrow('Not enough demo dollars');
+  });
+
+  it('joins a valid community circle in the local demo profile', () => {
+    const updated = joinCommunityCircle(createProfile(), 'campus');
+    expect(updated.communityCircleId).toBe('campus');
+  });
+
+  it('rejects an unknown community circle', () => {
+    expect(() => joinCommunityCircle(createProfile(), 'unknown')).toThrow('Unknown community circle');
   });
 });
