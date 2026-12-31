@@ -41,28 +41,29 @@ jobs:
 
           manifest = Path("android/app/src/main/AndroidManifest.xml")
           text = manifest.read_text()
-          permission = '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />'
-          if "android.permission.POST_NOTIFICATIONS" not in text:
-              text = text.replace("<application", permission + "\\n    <application", 1)
+          permissions = [
+              '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />',
+              '    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />',
+          ]
+          for permission in permissions:
+              if permission.split('"')[1] not in text:
+                  text = text.replace("<application", permission + "\\n    <application", 1)
           manifest.write_text(text)
 
           settings = Path("android/settings.gradle.kts")
           if not settings.exists():
               settings = Path("android/settings.gradle")
-          gradle = settings.read_text()
-          updated = re.sub(
-              r'(id\\(["\\']org\\.jetbrains\\.kotlin\\.android["\\']\\)\\s+version\\s+["\\'])[^"\\']+(["\\']\\s+apply\\s+false)',
-              r'\\g<1>2.3.20\\g<2>',
-              gradle,
-          )
-          updated = re.sub(
-              r'(id\\s+["\\']org\\.jetbrains\\.kotlin\\.android["\\']\\s+version\\s+["\\'])[^"\\']+(["\\']\\s+apply\\s+false)',
-              r'\\g<1>2.3.20\\g<2>',
-              updated,
-          )
-          if updated == gradle and "2.3.20" not in gradle:
+          lines = settings.read_text().splitlines()
+          changed = False
+          for index, line in enumerate(lines):
+              if "org.jetbrains.kotlin.android" in line and "version" in line and "apply false" in line:
+                  prefix = line.split("version", 1)[0]
+                  suffix = line.split("apply false", 1)[1]
+                  lines[index] = prefix + 'version "2.3.20" apply false' + suffix
+                  changed = True
+          if not changed and not any("2.3.20" in line for line in lines):
               raise SystemExit("Could not update the Kotlin Android plugin version.")
-          settings.write_text(updated)
+          settings.write_text("\\n".join(lines) + "\\n")
           PY
 
       - name: Configure stable signing for tagged mobile releases
