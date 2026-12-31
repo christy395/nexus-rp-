@@ -21,9 +21,11 @@ Open the local Vite address. A browser with WebGL support is required.
 - Android touch joystick, drag-to-look and on-screen interaction/jump buttons.
 - PC keyboard movement and pointer camera controls.
 - Local character profile, levels, experience and virtual-dollar balance.
-- Starter civilian career catalogue and sample shift progression.
-- Home/property and business directory previews.
-- Community organisation, city map, event and transport previews.
+- Expanded civilian career catalogue (21 example careers) and sample shift progression.
+- Eight home/property listings and ten business directory entries.
+- Six-vehicle catalogue with local-demo purchase records (no 3D vehicle driving yet).
+- Six community circles with local-demo membership selection.
+- Community organisation, city map, seven sample events and transport previews.
 - Adaptive render resolution and an F3 performance overlay.
 - Local browser save data for the demonstration profile.
 
@@ -48,8 +50,9 @@ Record the F3 overlay, device model, browser, scene and network conditions when 
 - Online account sign-in and cross-device character ownership.
 - Authoritative multiplayer, chat, friends and live presence.
 - Server-backed economy, inventory, careers and property ownership.
-- Real vehicle driving and public transit simulation.
+- Real vehicle driving, vehicle spawning and public transit simulation.
 - Complete organisation applications, ranks, permissions and admin console.
+- Online community memberships, friends and messaging.
 - Production moderation, reporting, backups and load testing.
 - Native Android gameplay APK. The existing Flutter project is still a companion/launcher prototype.
 
