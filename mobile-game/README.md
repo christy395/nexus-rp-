@@ -1,14 +1,12 @@
-# NEXUS RP mobile app
+# NEXUS RP game client
 
-The mobile game experience is planned as a **remote-play client for the same GTA V + FiveM + Qbox server used by PC players**. This folder documents that client; the gameplay streaming implementation is not built yet.
+This folder documents the planned original Android + PC gameplay experience.
 
-- The phone must join the same NEXUS FXServer/Qbox world as PC players.
-- The same GTA V map, players, organisations, jobs, characters, vehicles, properties, inventory, economy, events and server rules are required.
-- The official FiveM game client runs on a remote Windows gaming PC, not inside the Android/iOS app.
-- The phone receives the remote gameplay stream and sends touch/controller input to that PC session.
-- PC can use higher local graphics quality; mobile can use lower stream resolution, bitrate and frame target, plus a lower remote graphics preset if needed.
-- No separate mobile-only city or separate gameplay server is planned.
+The Flutter project in `mobile-app/` is currently a companion/launcher prototype. It is not the 3D game client yet. The 3D engine and real-time networking stack will be selected after a small original prototype and licence review.
 
-Read [Mobile Remote-Play Specification](../docs/MOBILE-REMOTE-PLAY.md) and [Stream quality profiles](DEVICE-PROFILES.md).
+- Android: touch-first movement, camera controls, adaptive graphics and reconnect handling.
+- PC: keyboard/mouse controls, scalable UI and configurable graphics.
+- Shared world: same account, character and server-validated progression on both platforms.
+- Game systems: character profiles, careers, transport, homes, businesses, community activities and social tools.
 
-This is not implemented yet. Do not mark mobile play as working until pairing, remote session launch, streaming, controls, reconnection and same-server gameplay have been tested.
+No Allworld, FiveM, Qbox, FXServer or desktop remote-play runtime is part of the current project.

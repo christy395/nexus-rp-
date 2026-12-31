@@ -1,41 +1,28 @@
-# NEXUS RP Android client
+# NEXUS RP Android companion
 
-Flutter Android client for NEXUS RP. The current build includes the companion interface and an APK update manager.
+Flutter Android companion/launcher prototype for NEXUS RP. The current build includes project-facing screens and an APK update manager.
 
 ## Build
 
-The GitHub Actions workflow generates the Android project and builds the release APK:
-
-- Push a change under `mobile-app/**` to build an installable CI artifact.
-- Download the `nexus-rp-android-companion` artifact from the workflow run.
-- Tagged mobile releases use the `mobile-vX.Y.Z` tag format and publish `nexus-rp.apk` plus its SHA-256 checksum.
+The GitHub Actions workflow generates the Android project and builds a CI APK artifact. See the repository workflow for its triggers and artifact name.
 
 ## Automatic app updates
 
-The app checks the GitHub Releases API for the newest non-prerelease tag beginning with `mobile-v`. It downloads the APK with `background_downloader`, which uses Android background scheduling, shows download notifications when permission is granted, and resumes large transfers when the OS schedules them.
+The app checks the GitHub Releases API for the newest non-prerelease tag beginning with `mobile-v`. It downloads the APK with Android background scheduling, resumes transfers when the OS permits, and verifies the published SHA-256 checksum before opening Android's package installer.
 
-Before opening the Android package installer, the app verifies the APK against the SHA-256 checksum published with that release. Android always controls installation: the user must review and confirm the update. The app does not silently install APKs.
+Android controls installation. The user must review and confirm every update. The app does not silently install APKs.
 
-### Persistent release signing is required
+## Persistent release signing
 
-Android only accepts an in-place APK update when the new APK has the same application ID and is signed with the same signing certificate as the installed app. The tagged-release workflow therefore requires these GitHub Actions repository secrets:
+Public releases need one persistent release keystore and the repository Actions secrets documented in [ANDROID-APP-UPDATES.md](../docs/ANDROID-APP-UPDATES.md). Never commit keystores, passwords or signing configuration.
 
-- `NEXUS_ANDROID_KEYSTORE_BASE64`
-- `NEXUS_ANDROID_KEYSTORE_PASSWORD`
-- `NEXUS_ANDROID_KEY_ALIAS`
-- `NEXUS_ANDROID_KEY_PASSWORD`
+## Gameplay boundary
 
-Create and back up one release keystore securely, convert its bytes to Base64, then store the Base64 value and its passwords in GitHub Actions secrets. Never commit the keystore or put signing passwords in source code, issues, chat messages, or build logs. Do not replace the key after the first public release.
-
-Normal branch CI builds use a temporary debug signing identity and are for testing only. They are not suitable as the base for seamless APK upgrades.
-
-## Mobile gameplay boundary
-
-This Android app does not run GTA V, FiveM, or Qbox locally. Full PC gameplay parity means streaming the authorised Windows FiveM session to the phone. The mobile client still needs a production session broker, Windows gaming host pool, low-latency video/audio transport, secure touch/controller input bridge, account/session authentication and operational monitoring. Those systems are not implemented by this companion/update build.
+This Flutter app is currently a companion/launcher prototype, not the 3D city gameplay runtime. It does not bundle or stream another commercial game. A separate original game client and shared multiplayer services remain to be developed.
 
 ## Current limitations
 
-- Account sign-in and session entitlement are not connected.
-- Organisation information remains preview data until the backend API is integrated.
-- Stream-quality settings are preferences only until a remote-play session is connected.
-- The APK update UI becomes usable after the first signed `mobile-vX.Y.Z` release has been published.
+- Account sign-in and session entitlement are not fully integrated.
+- Organisation information is project-catalogue data until connected to persistent backend records.
+- Graphics controls are preferences until a game runtime exists.
+- The APK update flow needs a first properly signed release before seamless signed upgrades can be tested.

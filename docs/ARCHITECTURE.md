@@ -1,89 +1,66 @@
 # NEXUS RP architecture
 
-## One world, two ways to connect
+## Product architecture
 
-NEXUS must run **one authoritative FiveM/Qbox roleplay world**. PC players connect directly through FiveM. Phone players connect through a remote-play session that runs the official PC FiveM client on a remote Windows gaming PC.
+NEXUS RP is an original city-life roleplay game targeting Android and PC. The named commercial reference is used for broad feature expectations only; NEXUS does not reuse its source code or assets.
+
+The 3D game engine and real-time networking stack are **not selected yet**. Choose them only after a small prototype runs on a representative Android device and desktop PC, the licence is reviewed, and the team has tested the intended multiplayer model.
 
 ```text
-                         NEXUS identity / account
-                                   |
-                       Secure session and pairing
-                                   |
-                       ONE NEXUS FXServer + Qbox
-                                   |
-                         Shared live game world
-                          /                 \
-                         /                   \
-              PC player's computer       Remote Windows gaming PC
-              GTA V + FiveM client       GTA V + FiveM client
-                         |                   |
-                         |              Video + audio stream
-                         |                   |
-                         |              NEXUS phone app
-                         |              Touch/controller input
-                         |                   |
-                         +------ same Qbox session ------+
+ Android gameplay client                 PC gameplay client
+ touch controls / 3D                     keyboard + mouse / 3D
+             \                              /
+              \                            /
+                authenticated game session
+                           |
+                authoritative game services
+                 /          |           \
+          account/profile  economy   world state
+                 \          |           /
+                  persistent data store
+                           |
+                 monitoring + moderation
 ```
 
-## PC player path
+## Current repository components
 
-- The player owns/uses a supported PC installation of GTA V and installs the FiveM PC client.
-- FiveM connects directly to the NEXUS FXServer.
-- FXServer runs Qbox and NEXUS server resources.
-- Qbox and server-side resources remain authoritative for game state.
+- `mobile-app/`: Flutter companion/launcher prototype and app-update flow.
+- `backend/`: Node.js API starter. Its organisation endpoint returns catalogue data only.
+- `index.html`: project information portal.
+- `mobile-game/`: client and device-profile specifications.
+- `docs/`: product, architecture, feature, privacy and release documentation.
 
-## Mobile player path: remote play
+There is currently no production 3D renderer, real-time game server, connected character database, or playable shared city in this repository.
 
-The Android/iOS app is not a native FiveM client and does not embed Qbox. It is a remote-play client.
+## Engine selection gate
 
-1. The app authenticates with NEXUS and requests a remote-play session.
-2. A session broker authorises and pairs the user with a dedicated remote Windows gaming session.
-3. The remote Windows session runs a properly licensed GTA V PC installation and the official FiveM client.
-4. That FiveM client joins the same NEXUS FXServer/Qbox instance as PC players.
-5. A secure, low-latency stream carries video/audio to the phone; touch/controller input and text input travel back to the remote client.
-6. The phone displays the actual FiveM session, not a recreated mobile map or separate mobile simulation.
+Compare candidate engines using a small, original vertical slice. Require:
 
-The remote-play technology, session broker, Windows host pool, input bridge, stream transport and mobile decoder are **not implemented yet**. The streaming stack must be selected and tested rather than assumed.
+1. Supported Android and PC builds from the same codebase.
+2. Verified licence terms for the intended distribution and hosting model.
+3. Reliable mobile touch input, camera controls and accessibility.
+4. Multiplayer networking options with server authority.
+5. Asset streaming, lower-end device profiles and profiling tools.
+6. A maintainable content pipeline and reproducible CI builds.
 
-## Exact world and feature parity
+Do not assume Unreal, Unity, a browser engine or a third-party roleplay framework until this comparison is complete.
 
-The mobile player must join the same live session and receive the same server content as PC players:
-- Same GTA V / FiveM map, interiors and NEXUS-added locations
-- Same player population and real-time interactions
-- Same characters, organisations, jobs, ranks and roleplay permissions
-- Same vehicles, garages, properties, businesses and inventory
-- Same economy, events, weather, time and server rules
-- Same server-side updates and content releases
+## Server authority and persistence
 
-Do not create a separate Nexus City map, mobile-only jobs, separate mobile economy or second mobile server. The phone app may adapt the controls and interface layout for touch, but it must not remove core gameplay features.
+The client may request an action; the server must validate it before changing a character, balance, career, vehicle, property, inventory or organisation record.
 
-## Graphics and controls
+Planned controls include authenticated sessions, short-lived tokens, server-side permissions, idempotent transactions, rate limits, audit records, backups, recovery and account deletion/export. Never treat a browser- or phone-supplied balance, role or user ID as authoritative.
 
-The PC game renders locally on the player's PC and can use higher-quality graphics. The mobile session is rendered by the remote Windows PC and streamed to the phone using a lower device-appropriate resolution, bitrate and frame target. When necessary, the remote game instance can use a lower in-game graphics preset.
+## Android and PC
 
-The phone's GPU primarily decodes and displays the stream; it does not render the full GTA V/FiveM world itself. Mobile settings should therefore control stream quality and remote-session graphics preferences, not claim to tune a native mobile GTA renderer.
+Android needs touch-first controls, compact UI, safe-area handling, adaptive graphics, careful memory use, asset streaming and background/resume recovery. PC needs keyboard/mouse support and scalable UI. Both clients are intended to reach the same account and shared world after those systems are implemented.
 
-Touch layout must cover movement, camera, interaction, vehicle control, menus, communication and other required game actions. Provide adjustable layouts, controller support where feasible, safe-area handling, text entry, accessibility options and clear reconnection states.
+## Performance and scale
 
-## Shared authority and data
+Measure frame-time percentiles, memory, initial download size, input latency, network round-trip time, reconnect success, battery and thermal behavior. Run server load tests independently from client graphics tests.
 
-- Qbox and the FiveM server remain authoritative for live game state.
-- NEXUS account services handle identity, secure mobile pairing, session authorisation, announcements and support.
-- A session broker manages remote Windows session assignment, expiry, isolation and cleanup.
-- Never trust phone-submitted input to grant cash, items, ranks, vehicles or permissions.
-- Use short-lived pairing/session credentials, secure transport, rate limits, audit logs and explicit logout/revocation.
-- Do not expose Cfx.re keys, database credentials, remote desktop credentials or host secrets in the phone app.
+The previous 500-player ambition is a target for investigation, not a verified capacity claim. Do not promise fixed FPS, low lag or 24/7 availability until the chosen deployment has passed repeatable tests.
 
-## Capacity and operating constraints
+## Retired technology
 
-Remote play requires a separate Windows gaming environment with a suitable GPU, CPU, memory, storage, licensed game installation and reliable network connectivity. Each active phone session consumes remote gaming capacity in addition to the shared FXServer capacity. The existing small Linux VPS must not be treated as a GTA V rendering or streaming host.
-
-Before public rollout, test one remote session, then multiple isolated sessions. Measure latency, frame stability, bandwidth, stream recovery, host utilisation, session isolation and cost. Do not publish a supported player count until it has been load-tested.
-
-## Companion app
-
-The current Flutter app remains a separate companion/account UI prototype. It may later provide sign-in, session launch/pairing, account settings, organisation directory, notices and support. It does not currently stream gameplay.
-
-## Current implementation boundaries
-
-The repository currently contains a read-only API starter and static project specifications. It does not yet contain a live Qbox deployment, production authentication, session broker, remote Windows host manager, video/audio streaming implementation, touch-input bridge or working mobile game session.
+Allworld, FiveM, Qbox, FXServer and desktop remote-play are not active dependencies. Their setup scripts, game configurations and runtime files are being removed from the active NEXUS branch.

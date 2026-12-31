@@ -1,56 +1,55 @@
 # NEXUS RP roadmap
 
-## Foundation — started
-- [x] Define PC Qbox/FiveM server foundation
-- [x] Define one shared world for PC and mobile remote play
-- [x] Document the official FiveM PC-client boundary and remote-play design
-- [x] Add architecture, licensing and mobile streaming specifications
-- [x] Define the 17-organisation catalogue and Qbox configuration snippets
-- [x] Add organisation directory resource and read-only API scaffold
-- [x] Add Flutter companion-app prototype and initial stream-preference UI
+## Phase 0 — Reset the foundation
 
-## PC game server
-- [ ] Provision a suitable dedicated host
-- [ ] Install FXServer and txAdmin
-- [ ] Install Qbox using the maintained txAdmin recipe
-- [ ] Configure MariaDB and server secrets
-- [ ] Merge the NEXUS job/gang snippets into the installed Qbox shared files
-- [ ] Install and test the NEXUS organisation resource
-- [ ] Verify all 17 organisation mappings on a private server
-- [ ] Integrate organisation gameplay, ranks, permissions, recruitment and other roleplay systems
-- [ ] Complete vehicles, properties, businesses, economy, inventory and player UI
-- [ ] Run private performance and security tests
+- [x] Retire the Allworld direction.
+- [x] Retire FiveM, Qbox, FXServer and remote-play.
+- [ ] Remove old setup scripts, server resources and obsolete specifications.
+- [ ] Update the portal, backend catalogue and project documentation to the original NEXUS direction.
+- [ ] Verify that the repository no longer contains active Allworld/FiveM/Qbox instructions.
 
-## Shared services
-- [ ] Select database and migration strategy
-- [ ] Implement registration, authentication and session expiry
-- [ ] Implement secure NEXUS-to-FiveM account/character mapping
-- [ ] Implement mobile remote-play session broker and session authorisation
-- [ ] Add rate limiting, audit logs, backups and monitoring
+## Phase 1 — Choose and prove the game technology
 
-## Mobile remote-play client — same PC world
-- [ ] Confirm approved GTA V/FiveM remote-session operating model and applicable terms
-- [ ] Build a proof of concept: one Windows gaming PC runs GTA V + FiveM and joins the NEXUS Qbox server
-- [ ] Prototype secure mobile pairing and remote session launch
-- [ ] Prototype low-latency audio/video streaming to Android
-- [ ] Implement touch controls, text entry, audio routing and optional controller support
-- [ ] Add Auto/Low/Balanced/High stream profiles, reconnect and session cleanup
-- [ ] Verify mobile and PC players meet in the same map and live session
-- [ ] Test low-, mid- and high-tier phones and different network conditions
-- [ ] Evaluate isolated multi-session Windows host capacity and operating cost
-- [ ] Add iOS only after its streaming, distribution and platform requirements are validated
+- [ ] Compare engines for Android + PC builds, networking, mobile input, performance and licence terms.
+- [ ] Create one original test scene with a small city block.
+- [ ] Implement character movement, camera, touch controls and keyboard/mouse controls.
+- [ ] Profile the same scene on a real Android phone and a desktop PC.
+- [ ] Select the engine only after the prototype and licence review pass.
 
-## Flutter companion app
-- [ ] Add secure authentication
-- [ ] Connect to server status and organisation API
-- [ ] Add account/character views, announcements and support
-- [ ] Add a secure mobile-play session launch/pairing screen
-- [ ] Test Android and iOS builds
+## Phase 2 — Shared-world foundation
+
+- [ ] Define account, session and character data models.
+- [ ] Choose the authoritative real-time server and persistence store.
+- [ ] Implement secure sign-in, session expiry and account recovery.
+- [ ] Add server-validated character state, movement rules and world interactions.
+- [ ] Add reconnect handling, server logs, backups and restore tests.
+
+## Phase 3 — First playable city-life systems
+
+- [ ] Add a character creator and player profile.
+- [ ] Add one civilian job with a server-validated shift and reward.
+- [ ] Add basic travel and vehicle ownership records.
+- [ ] Add one property and one business prototype.
+- [ ] Add chat, notices, reporting, blocking and moderation tools.
+- [ ] Add a first community event and progression loop.
+
+## Phase 4 — Expand the city
+
+- [ ] Add more city districts, interiors and original assets.
+- [ ] Add transport, taxi, delivery and vehicle-care careers.
+- [ ] Add housing, business ownership and inventory.
+- [ ] Add civic, medical, rescue, education, media and recreation organisations.
+- [ ] Add cross-platform account/character continuity.
+
+## Phase 5 — Quality, operations and launch
+
+- [ ] Establish Low / Balanced / High graphics profiles from device tests.
+- [ ] Test weak networks, background/resume and reconnect behavior.
+- [ ] Run privacy, security, moderation, accessibility and licence reviews.
+- [ ] Load-test the exact game server and database deployment.
+- [ ] Publish player capacity only after reproducible tests.
+- [ ] Prepare support, incident response, patching and recovery processes.
 
 ## Release gates
-- [ ] Complete privacy, licensing, security and moderation review
-- [ ] Verify backups, recovery, session isolation and crash reporting
-- [ ] Load-test both FXServer and remote-play hosts separately
-- [ ] Publish only after same-world PC/mobile tests pass
 
-No public launch until authentication, persistence, moderation, backups, privacy, licensing, stability, session security and device/network testing are complete.
+The 500-player ambition is not a current capacity claim. No public launch, fixed FPS, low-lag guarantee or 24/7 uptime promise should be made until the actual game and hosting stack pass documented tests.

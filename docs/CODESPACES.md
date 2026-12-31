@@ -1,40 +1,23 @@
-# Developing NEXUS RP in GitHub Codespaces
+# NEXUS RP development environment
 
-This Codespaces configuration prepares a Node.js development environment for the repository's shared API starter.
+This repository currently contains a Flutter companion/launcher prototype and a small Node.js API starter. It does not contain a finished 3D game runtime.
 
-## Open the Codespace
+## Backend API
 
-1. Open the repository in GitHub.
-2. Select the `setup/codespaces-dev-environment` branch.
-3. Open the **Code** menu, choose **Codespaces**, then create a Codespace on this branch.
-4. Wait for the container setup to finish.
+Use Node.js 20 or newer:
 
-## Check the API starter
-
-In the Codespaces terminal:
-
-```bash
-node --version
-npm --prefix backend install
-npm --prefix backend start
+```sh
+cd backend
+npm install
+npm run dev
 ```
 
-If the API starts successfully, use the forwarded port shown by Codespaces (the current starter may not expose a complete production API yet).
+The starter exposes `GET /health` and `GET /v1/organisations`. The latter is a static design catalogue, not live player membership.
 
-## What this environment does and does not do
+## Android companion
 
-- Provides Node.js 22 for backend development.
-- Installs the backend's npm dependencies.
-- Forwards port 3000 for local API development.
-- Does **not** install or run FXServer, GTA V, FiveM, Qbox, MariaDB, or a Windows gaming session.
-- Does **not** turn Codespaces into a permanent public game server. Codespaces can stop when idle and has usage limits.
+Install Flutter and Android SDK tooling, then follow [mobile-app/README.md](../mobile-app/README.md).
 
-## Next implementation stages
+## Game client
 
-1. Inspect and test the existing backend before adding database or authentication code.
-2. Add automated tests and CI.
-3. Develop NEXUS-specific Qbox resources separately from upstream Qbox.
-4. Deploy FXServer/Qbox to a suitable game-server host with the required networking and capacity.
-5. Build and test mobile remote-play only after a Windows gaming session and secure streaming/input architecture exist.
-
-Never commit Cfx.re keys, database passwords, txAdmin credentials, access tokens, or other secrets. Use GitHub Codespaces Secrets or the deployment provider's secret manager when a real integration is implemented.
+The 3D engine has not been selected. Do not install or run Allworld, FiveM, Qbox, FXServer or a remote Windows game host as part of the current setup. The engine selection process and prototype requirements are in [ARCHITECTURE.md](ARCHITECTURE.md).
