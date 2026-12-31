@@ -1,97 +1,66 @@
 # NEXUS RP architecture
 
-## Active game architecture
+## Product architecture
 
-NEXUS RP uses the upstream Allworld browser game as its current playable foundation. The game is a web application with a Three.js 3D client and a Node.js/WebSocket game server.
+NEXUS RP is an original city-life roleplay game targeting Android and PC. The named commercial reference is used for broad feature expectations only; NEXUS does not reuse its source code or assets.
+
+The 3D game engine and real-time networking stack are **not selected yet**. Choose them only after a small prototype runs on a representative Android device and desktop PC, the licence is reviewed, and the team has tested the intended multiplayer model.
 
 ```text
-                 NEXUS RP portal / account services
-                              |
-                    Future verified identity adapter
-                              |
-                    Allworld game server + rules
-                              |
-                   Shared persistent life simulation
-                          /           \
-                         /             \
-              Android browser       PC browser
-              touch controls        keyboard / mouse
-              3D scene              3D scene
+ Android gameplay client                 PC gameplay client
+ touch controls / 3D                     keyboard + mouse / 3D
+             \                              /
+              \                            /
+                authenticated game session
+                           |
+                authoritative game services
+                 /          |           \
+          account/profile  economy   world state
+                 \          |           /
+                  persistent data store
+                           |
+                 monitoring + moderation
 ```
 
-Allworld remains a separately versioned upstream checkout at `game/allworld/`. The pinned revision and setup procedure are in [ALLWORLD-INTEGRATION.md](ALLWORLD-INTEGRATION.md).
+## Current repository components
 
-## Client platforms
+- `mobile-app/`: Flutter companion/launcher prototype and app-update flow.
+- `backend/`: Node.js API starter. Its organisation endpoint returns catalogue data only.
+- `index.html`: project information portal.
+- `mobile-game/`: client and device-profile specifications.
+- `docs/`: product, architecture, feature, privacy and release documentation.
 
-### Android
+There is currently no production 3D renderer, real-time game server, connected character database, or playable shared city in this repository.
 
-- Use the mobile browser / installable web-app experience provided by upstream Allworld.
-- Use the upstream touch joystick, tap-to-move, camera gestures and contextual controls where supported.
-- Adapt layouts to portrait/landscape, safe areas, keyboard entry and small screens.
-- Profile on real low-, mid- and high-tier Android devices before setting graphics defaults.
-- A native Android game APK is not provided by the current Allworld source. The separate Flutter companion prototype is not a gameplay client.
+## Engine selection gate
 
-### PC
+Compare candidate engines using a small, original vertical slice. Require:
 
-- Use a current desktop browser with WebGL support.
-- Keyboard and mouse input are available for the 3D venue scenes and interface.
-- Android and PC connect to the same authoritative Allworld server data when configured for the same deployment.
+1. Supported Android and PC builds from the same codebase.
+2. Verified licence terms for the intended distribution and hosting model.
+3. Reliable mobile touch input, camera controls and accessibility.
+4. Multiplayer networking options with server authority.
+5. Asset streaming, lower-end device profiles and profiling tools.
+6. A maintainable content pipeline and reproducible CI builds.
 
-## Shared game authority
+Do not assume Unreal, Unity, a browser engine or a third-party roleplay framework until this comparison is complete.
 
-The Allworld server, not the browser, validates life actions and owns the saved game state. NEXUS-specific additions must follow that model:
+## Server authority and persistence
 
-- The browser may request a job shift, purchase, travel action or social action.
-- The server checks eligibility, balances, limits and action receipts before changing state.
-- The browser must never decide that a player has been paid or granted a property, rank or organisation permission.
-- Use idempotent action identifiers, server-side validation, rate limits and audit records for NEXUS additions.
+The client may request an action; the server must validate it before changing a character, balance, career, vehicle, property, inventory or organisation record.
 
-## NEXUS portal and identity boundary
+Planned controls include authenticated sessions, short-lived tokens, server-side permissions, idempotent transactions, rate limits, audit records, backups, recovery and account deletion/export. Never treat a browser- or phone-supplied balance, role or user ID as authoritative.
 
-The current NEXUS portal/API and Allworld's account/device-session model are separate systems. There is no completed single sign-on, shared character identifier or automatic migration yet.
+## Android and PC
 
-Before connecting them:
+Android needs touch-first controls, compact UI, safe-area handling, adaptive graphics, careful memory use, asset streaming and background/resume recovery. PC needs keyboard/mouse support and scalable UI. Both clients are intended to reach the same account and shared world after those systems are implemented.
 
-1. Define which service owns the canonical NEXUS account and character identifiers.
-2. Add a server-to-server identity adapter with short-lived signed tokens.
-3. Map a NEXUS account to an Allworld life without accepting a browser-supplied user ID as proof.
-4. Design account deletion, export, recovery, session revocation and conflict handling.
-5. Test that no token, password or service secret appears in browser code or logs.
+## Performance and scale
 
-Do not duplicate character cash, inventory or progression in both databases. Pick one authoritative owner for each game record.
+Measure frame-time percentiles, memory, initial download size, input latency, network round-trip time, reconnect success, battery and thermal behavior. Run server load tests independently from client graphics tests.
 
-## Performance and graphics
+The previous 500-player ambition is a target for investigation, not a verified capacity claim. Do not promise fixed FPS, low lag or 24/7 availability until the chosen deployment has passed repeatable tests.
 
-Allworld renders the city and walkable venues in Three.js. Its upstream implementation documents on-demand rendering, lazy-loaded scenes/content, lower-detail geometry and touch-specific interaction. Those are useful foundations, not proof of a fixed frame rate on a particular phone.
+## Retired technology
 
-NEXUS performance gates:
-
-- Measure median and 95th-percentile frame time, memory, download size, input latency and battery drain.
-- Test at least one lower-end Android device before choosing the default quality tier.
-- Load city scenes and optional content only when needed.
-- Preserve a reduced-motion option and a lower-quality fallback.
-- Avoid claiming "GTA 6 graphics", guaranteed 60 FPS or low lag until measured on target devices.
-- Keep server latency and client rendering performance as separate measurements.
-
-## Multiplayer and capacity
-
-Allworld includes a Node server and WebSocket-based multiplayer features. Its reference documents important production limitations, including storage and moderation gaps and unverified public-host load. The current NEXUS API is not a substitute for the authoritative game server.
-
-The long-term 500-player goal is not a supported capacity claim. Before any public capacity statement, run repeatable load tests against the exact chosen deployment and measure action latency, socket stability, persistence, memory, CPU and recovery after restart.
-
-## NEXUS roleplay extensions
-
-Add NEXUS systems as server-validated features compatible with Allworld's life-simulation design:
-
-- Civic departments and elected community roles.
-- Medical and wellbeing service.
-- Fire and rescue service.
-- Transport, taxi, vehicle maintenance and logistics careers.
-- Education, campus clubs, news, housing and hospitality.
-- Player-run shops, businesses, events, properties and progression.
-
-The [organisation catalogue](ORGANISATIONS.md) labels these as planned additions; it does not claim they already exist in upstream Allworld.
-
-## Legacy files
-
-The old `server/`, Qbox configuration, FiveM and remote-play specifications are retained for historical reference only. They are not part of the active NEXUS game architecture.
+Allworld, FiveM, Qbox, FXServer and desktop remote-play are not active dependencies. Their setup scripts, game configurations and runtime files are being removed from the active NEXUS branch.
