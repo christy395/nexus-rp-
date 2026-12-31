@@ -1,6 +1,11 @@
 name: Portal checks
 
 on:
+  push:
+    branches: ["**"]
+    paths:
+      - "index.html"
+      - ".github/workflows/portal-ci.yml"
   pull_request:
     branches: [main]
     paths:
