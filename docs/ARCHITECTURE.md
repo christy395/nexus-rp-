@@ -1,66 +1,68 @@
 # NEXUS RP architecture
 
-## Product architecture
+## Selected 3D client foundation
 
-NEXUS RP is an original city-life roleplay game targeting Android and PC. The named commercial reference is used for broad feature expectations only; NEXUS does not reuse its source code or assets.
+NEXUS uses a **LEONIDA-derived technical foundation** with TypeScript, Three.js, Rapier physics and Vite. The project adapts the small MIT-licensed seeded-random and performance-counter utilities from LEONIDA and preserves its MIT notice in `game-client/THIRD_PARTY_LEONIDA_LICENSE.txt`.
 
-The 3D game engine and real-time networking stack are **not selected yet**. Choose them only after a small prototype runs on a representative Android device and desktop PC, the licence is reviewed, and the team has tested the intended multiplayer model.
-
-```text
- Android gameplay client                 PC gameplay client
- touch controls / 3D                     keyboard + mouse / 3D
-             \                              /
-              \                            /
-                authenticated game session
-                           |
-                authoritative game services
-                 /          |           \
-          account/profile  economy   world state
-                 \          |           /
-                  persistent data store
-                           |
-                 monitoring + moderation
-```
+The NEXUS game world, city layout, player-life logic, UI, touch controls and content are original NEXUS work. The implementation does not import LEONIDA's full game systems or its setting/characters.
 
 ## Current repository components
 
-- `mobile-app/`: Flutter companion/launcher prototype and app-update flow.
-- `backend/`: Node.js API starter. Its organisation endpoint returns catalogue data only.
+- `game-client/`: original browser 3D client. The first vertical slice contains a generated city block, third-person movement, Android touch controls, local demo profile, starter careers, home/business previews, city markers and adaptive render scaling.
+- `mobile-app/`: Flutter companion/launcher prototype with APK update support. It is not yet the 3D gameplay client.
+- `backend/`: Node.js API starter and a planned boundary for accounts, community data and authoritative game services.
 - `index.html`: project information portal.
-- `mobile-game/`: client and device-profile specifications.
-- `docs/`: product, architecture, feature, privacy and release documentation.
+- `docs/`: game design, feature inventory, architecture, device matrix and roadmap.
 
-There is currently no production 3D renderer, real-time game server, connected character database, or playable shared city in this repository.
+The current game client is a local browser prototype. It does not yet provide online accounts, shared multiplayer, a persistent online character database or a production game server.
 
-## Engine selection gate
+## Intended online architecture
 
-Compare candidate engines using a small, original vertical slice. Require:
+```text
+Android touch client                PC keyboard/mouse client
+        \                                  /
+         \                                /
+          authenticated NEXUS game session
+                         |
+               authoritative game server
+             /             |              \
+      character/profile  economy       world state
+             \             |              /
+                    persistent database
+                         |
+             moderation, audit and support
+```
 
-1. Supported Android and PC builds from the same codebase.
-2. Verified licence terms for the intended distribution and hosting model.
-3. Reliable mobile touch input, camera controls and accessibility.
-4. Multiplayer networking options with server authority.
-5. Asset streaming, lower-end device profiles and profiling tools.
-6. A maintainable content pipeline and reproducible CI builds.
+This is the target architecture, not a live deployment. The browser must request an action; the server will validate it before changing a character, balance, career, home, business or organisation record.
 
-Do not assume Unreal, Unity, a browser engine or a third-party roleplay framework until this comparison is complete.
+## Engine and performance design
 
-## Server authority and persistence
+- Use Three.js for rendering and Rapier for collision/physics.
+- Keep scene geometry instanced and use chunking as the city grows.
+- Reuse objects in update loops; avoid repeated allocations and scene-wide traversals in hot paths.
+- Keep real-time shadows disabled on the initial mobile profile; add optional quality settings only after device testing.
+- Use distance fog, adaptive render resolution, simple materials and streamed city content.
+- Keep physics on a fixed timestep with a bounded number of catch-up steps.
+- Measure median and 95th-percentile frame time, memory, draw calls, input delay, battery and thermal behavior.
 
-The client may request an action; the server must validate it before changing a character, balance, career, vehicle, property, inventory or organisation record.
-
-Planned controls include authenticated sessions, short-lived tokens, server-side permissions, idempotent transactions, rate limits, audit records, backups, recovery and account deletion/export. Never treat a browser- or phone-supplied balance, role or user ID as authoritative.
+The aim is responsive play on supported phones and desktop PCs. Zero lag, universal compatibility and fixed FPS cannot be guaranteed. A practical first gate is a stable, measurable 30 FPS low-quality profile on the defined baseline phone, then higher profiles where the hardware supports them.
 
 ## Android and PC
 
-Android needs touch-first controls, compact UI, safe-area handling, adaptive graphics, careful memory use, asset streaming and background/resume recovery. PC needs keyboard/mouse support and scalable UI. Both clients are intended to reach the same account and shared world after those systems are implemented.
+Android currently uses the browser client with an on-screen joystick, drag-to-look and touch actions. PC uses keyboard movement and pointer camera controls. Both clients are intended to use the same authenticated world when online services are implemented.
 
-## Performance and scale
+A native Android gameplay APK is not provided by the current 3D client. The existing Flutter app remains a companion/launcher prototype.
 
-Measure frame-time percentiles, memory, initial download size, input latency, network round-trip time, reconnect success, battery and thermal behavior. Run server load tests independently from client graphics tests.
+## Shared game authority and security
 
-The previous 500-player ambition is a target for investigation, not a verified capacity claim. Do not promise fixed FPS, low lag or 24/7 availability until the chosen deployment has passed repeatable tests.
+The future server must own canonical character identity, progression, virtual dollars, careers, homes, business records and organisation permissions. Use short-lived sessions, server-side validation, idempotent transactions, audit records, rate limits, backups, recovery, account deletion and data export.
 
-## Retired technology
+Do not trust browser-supplied balances, user IDs, ranks or permissions. Keep staff/admin access separate from in-game community membership.
 
-Allworld, FiveM, Qbox, FXServer and desktop remote-play are not active dependencies. Their setup scripts, game configurations and runtime files are being removed from the active NEXUS branch.
+## Scale and multiplayer
+
+The 500-player goal remains an ambition, not a supported capacity claim. The local prototype has no multiplayer networking. Before publishing capacity, load-test the exact production server, database and network, and measure action latency, socket stability, persistence, CPU, memory and recovery.
+
+## Content boundary
+
+NEXUS focuses on original city-life systems: civilian careers, transport, homes, businesses, public services, education, social features and community events. The project does not build violent gameplay or gambling systems.
