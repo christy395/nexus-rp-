@@ -1,4 +1,5 @@
 name: Portal checks
+# Keep the player-account portal's basic markup and script syntax under CI.
 
 on:
   pull_request:
