@@ -31,8 +31,10 @@ The `game-client/` folder currently contains:
 - PC keyboard and pointer controls.
 - Local browser profile with levels, experience and virtual dollars.
 - Civilian career selection and sample shift rewards.
-- Home/property and business directory previews.
-- Map, transport, organisation and event previews.
+- Eight home/property listings and ten business directory entries.
+- Six-vehicle catalogue with local-demo purchase records (no 3D driving yet).
+- Six community circles with local-demo membership selection.
+- Map, transport, organisation and seven event previews.
 - An F3 performance overlay and adaptive render resolution.
 
 This is an early local prototype. It is not yet a full online roleplay game. Profile data is local to one browser and cannot be shared across devices.

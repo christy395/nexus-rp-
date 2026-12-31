@@ -9,9 +9,11 @@
 - Touch joystick, drag-to-look and on-screen action controls.
 - PC keyboard movement and pointer camera controls.
 - Local browser profile, virtual-dollar balance, level and experience.
-- Civilian career catalogue and sample shift reward progression.
-- Home/property and business listing previews.
-- Community organisation, transport, city map and event previews.
+- 21-entry civilian career catalogue and sample shift reward progression.
+- Eight home/property listings and ten business directory entries.
+- Six-vehicle catalogue with local-demo purchase records; no 3D driving yet.
+- Six community circles with local-demo membership selection.
+- Community organisation, transport, city map and seven sample event previews.
 - Adaptive render resolution and F3 performance overlay.
 
 ## Planned player experience

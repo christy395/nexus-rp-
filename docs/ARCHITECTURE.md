@@ -2,36 +2,23 @@
 
 ## Selected 3D client foundation
 
-NEXUS uses a **LEONIDA-derived technical foundation** with TypeScript, Three.js, Rapier physics and Vite. The project adapts the small MIT-licensed seeded-random and performance-counter utilities from LEONIDA and preserves its MIT notice in `game-client/THIRD_PARTY_LEONIDA_LICENSE.txt`.
+NEXUS uses a **LEONIDA-inspired technical foundation** with TypeScript, Three.js, Rapier physics and Vite. The project adapts selected MIT-licensed seeded-random and performance-counter utilities from LEONIDA and preserves its MIT notice in game-client/THIRD_PARTY_LEONIDA_LICENSE.txt.
 
 The NEXUS game world, city layout, player-life logic, UI, touch controls and content are original NEXUS work. The implementation does not import LEONIDA's full game systems or its setting/characters.
 
 ## Current repository components
 
-- `game-client/`: original browser 3D client. The first vertical slice contains a generated city block, third-person movement, Android touch controls, local demo profile, starter careers, home/business previews, city markers and adaptive render scaling.
-- `mobile-app/`: Flutter companion/launcher prototype with APK update support. It is not yet the 3D gameplay client.
-- `backend/`: Node.js API starter and a planned boundary for accounts, community data and authoritative game services.
-- `index.html`: project information portal.
-- `docs/`: game design, feature inventory, architecture, device matrix and roadmap.
+- game-client/: original browser 3D client. The first vertical slice contains a generated city block, third-person movement, Android touch controls, local demo profile, starter careers, home/business previews, city markers and adaptive render scaling.
+- mobile-app/: Flutter companion/launcher prototype with APK update support. It is not yet the 3D gameplay client.
+- backend/: Node.js API starter and a planned boundary for accounts, community data and authoritative game services.
+- index.html: project information portal.
+- docs/: game design, feature inventory, architecture, device matrix and roadmap.
 
 The current game client is a local browser prototype. It does not yet provide online accounts, shared multiplayer, a persistent online character database or a production game server.
 
 ## Intended online architecture
 
-```text
-Android touch client                PC keyboard/mouse client
-        \                                  /
-         \                                /
-          authenticated NEXUS game session
-                         |
-               authoritative game server
-             /             |              \
-      character/profile  economy       world state
-             \             |              /
-                    persistent database
-                         |
-             moderation, audit and support
-```
+Android touch client and PC keyboard/mouse client are intended to connect to an authenticated NEXUS game session, authoritative game services, persistent account/character data, economy and world state, with monitoring and moderation.
 
 This is the target architecture, not a live deployment. The browser must request an action; the server will validate it before changing a character, balance, career, home, business or organisation record.
 
