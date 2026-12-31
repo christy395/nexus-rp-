@@ -59,7 +59,8 @@
 
 | Feature | Status | Notes |
 |---|---|---|
-| Vehicle directory and catalogue | Planned | Original or properly licensed vehicle assets. |
+| Vehicle directory and catalogue | Prototype | Six original catalogue entries; preview only. |
+| Local demo vehicle purchase | Prototype | Six catalogue entries can be purchased in the local browser profile; no 3D vehicle spawn. |
 | Vehicle ownership records | Planned · Online gate | Persistent account-bound ownership. |
 | Dealerships and vehicle selection | Planned | Original catalogue, clear prices and purchase receipts. |
 | Garages and vehicle storage | Planned · Online gate | Persistent parking and retrieval. |
@@ -105,6 +106,7 @@
 | Feature | Status | Notes |
 |---|---|---|
 | Community organisation directory | Prototype preview | 17 planned civic, career and community groups. |
+| Community circles | Prototype | Six local-demo interest groups; membership is saved in the browser profile. |
 | Applications, rosters and ranks | Planned · Online gate | Server-validated membership and permissions. |
 | Community circles and families | Planned · Online gate | Invitations, shared notices and member management. |
 | Friends and contacts | Planned · Online gate | User-controlled requests and privacy settings. |
