@@ -1,7 +1,11 @@
 name: Portal checks
-# Keep the player-account portal's basic markup and script syntax under CI.
 
 on:
+  push:
+    branches: ["**"]
+    paths:
+      - "index.html"
+      - ".github/workflows/portal-ci.yml"
   pull_request:
     branches: [main]
     paths:
