@@ -71,7 +71,7 @@ export function buildCity(scene: THREE.Scene, physics: PhysicsWorld): CityBuild 
   scene.add(roads);
 
   const lineMaterial = new THREE.MeshStandardMaterial({ color: 0xe9dba8, roughness: 0.9 });
-  const lines = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), lineMaterial, 180);
+  const lines = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), lineMaterial, 242);
   let li = 0;
   for (let i = -5; i <= 5; i++) {
     const offset = i * 44;
