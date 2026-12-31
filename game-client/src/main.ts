@@ -6,6 +6,7 @@ import { PerformanceCounters } from './engine/PerformanceCounters';
 import {
   applyShift,
   BUSINESSES,
+  COMMUNITY_CIRCLES,
   CAREERS,
   CITY_EVENTS,
   createProfile,
@@ -13,6 +14,9 @@ import {
   HOMES,
   loadProfile,
   ORGANISATIONS,
+  purchaseVehicle,
+  joinCommunityCircle,
+  VEHICLES,
   saveProfile,
   type PlayerProfile,
 } from './life/LifeSimulation';
@@ -116,6 +120,20 @@ function renderPanel(): void {
           <div class="card-bottom"><span>Business directory</span><button data-action="view-business" data-id="${business.id}" class="small-button">VIEW</button></div>
         </article>`).join('')}</div>
       <p class="muted-note">Player ownership, stock, staff rosters and business accounts are planned backend systems.</p>`;
+  } else if (activePanel === 'vehicles') {
+    panelTitle!.textContent = 'Vehicle catalogue';
+    panelContent!.innerHTML = `
+      <p class="panel-copy">Browse original NEXUS vehicles. Purchases in this prototype are saved only in this browser profile; driving and garage systems are planned.</p>
+      <div class="card-list">${VEHICLES.map((vehicle) => {
+        const owned = profile.ownedVehicleIds.includes(vehicle.id);
+        return `
+          <article class="data-card">
+            <div class="card-top"><div><small>${vehicle.category}</small><h3>${vehicle.name}</h3></div><span class="reward">$ ${vehicle.price.toLocaleString('en-US')}</span></div>
+            <p>${vehicle.description}</p>
+            <div class="card-bottom"><span>${owned ? 'OWNED IN LOCAL DEMO' : 'LOCAL DEMO PURCHASE'}</span><button data-action="buy-vehicle" data-id="${vehicle.id}" class="small-button" ${owned ? 'disabled' : ''}>${owned ? 'OWNED' : 'BUY'}</button></div>
+          </article>`;
+      }).join('')}</div>
+      <p class="muted-note">This does not spawn or drive a 3D vehicle yet. Online ownership, dealerships, garages and driving are separate milestones.</p>`;
   } else if (activePanel === 'profile') {
     panelTitle!.textContent = 'Player profile';
     panelContent!.innerHTML = `
@@ -147,6 +165,8 @@ function renderPanel(): void {
       <div class="menu-grid">
         <button data-action="open" data-id="organisations"><strong>Community groups</strong><small>Public services and clubs</small></button>
         <button data-action="open" data-id="events"><strong>Events calendar</strong><small>City activities and meetups</small></button>
+        <button data-action="open" data-id="vehicles"><strong>Vehicle catalogue</strong><small>Browse local demo vehicles</small></button>
+        <button data-action="open" data-id="community"><strong>Community circles</strong><small>Join an interest group</small></button>
         <button data-action="open" data-id="profile"><strong>My profile</strong><small>Progression and player stats</small></button>
         <button data-action="show-social"><strong>Friends & messages</strong><small>Social features preview</small></button>
         <button data-action="show-transport"><strong>Transport</strong><small>City routes and travel</small></button>
@@ -157,7 +177,16 @@ function renderPanel(): void {
     panelContent!.innerHTML = `
       <p class="panel-copy">Social features are planned for the online version. These example contacts are not real players.</p>
       <div class="simple-list"><div><span>Alex Morgan · City resident</span><span class="tag">SAMPLE</span></div><div><span>Sam Lee · Campus club</span><span class="tag">SAMPLE</span></div><div><span>Jordan Patel · Courier</span><span class="tag">SAMPLE</span></div></div>
+      <button class="wide-button" data-action="open" data-id="community">Explore community circles</button>
       <p class="muted-note">Friends, private messages, chat moderation and privacy controls must be connected to secure online accounts.</p>`;
+  } else if (activePanel === 'community') {
+    panelTitle!.textContent = 'Community circles';
+    panelContent!.innerHTML = `
+      <div class="profile-strip"><div><small>YOUR COMMUNITY</small><strong>${COMMUNITY_CIRCLES.find((circle) => circle.id === profile.communityCircleId)?.name ?? 'Not joined'}</strong></div><span class="tag">LOCAL DEMO</span></div>
+      <p class="panel-copy">Join a friendly interest group for neighbourhood, campus, business, mobility or cultural activities.</p>
+      <div class="card-list">${COMMUNITY_CIRCLES.map((circle) => `
+        <article class="data-card"><div class="card-top"><div><small>COMMUNITY GROUP</small><h3>${circle.name}</h3></div><span class="tag">${profile.communityCircleId === circle.id ? 'JOINED' : 'OPEN'}</span></div><p>${circle.description}</p><div class="card-bottom"><span>Local profile only</span><button data-action="join-circle" data-id="${circle.id}" class="small-button">${profile.communityCircleId === circle.id ? 'JOINED' : 'JOIN'}</button></div></article>`).join('')}</div>
+      <p class="muted-note">Online memberships, invitations, chat and group permissions require the multiplayer backend.</p>`;
   } else if (activePanel === 'transport') {
     panelTitle!.textContent = 'City transport';
     panelContent!.innerHTML = `
@@ -219,6 +248,26 @@ function handlePanelAction(event: Event): void {
     }
     changeProfile({ ...profile, homeId: home.id, dollars: profile.dollars - home.weeklyRent });
     toast(`${home.name} saved as your demo home.`);
+  } else if (action === 'buy-vehicle' && id) {
+    try {
+      const updated = purchaseVehicle(profile, id);
+      if (updated !== profile) {
+        changeProfile(updated);
+        const vehicle = VEHICLES.find((item) => item.id === id);
+        toast(vehicle ? vehicle.name + ' added to your local demo garage.' : 'Vehicle saved.');
+      }
+    } catch (error) {
+      toast(error instanceof Error ? error.message : 'Vehicle purchase failed.');
+    }
+  } else if (action === 'join-circle' && id) {
+    try {
+      const updated = joinCommunityCircle(profile, id);
+      changeProfile(updated);
+      const circle = COMMUNITY_CIRCLES.find((item) => item.id === id);
+      toast(circle ? 'Joined ' + circle.name + ' in the local demo.' : 'Community circle updated.');
+    } catch (error) {
+      toast(error instanceof Error ? error.message : 'Could not join community circle.');
+    }
   } else if (action === 'view-business' && id) {
     const business = BUSINESSES.find((item) => item.id === id);
     if (business) toast(`${business.name}: directory preview.`);
