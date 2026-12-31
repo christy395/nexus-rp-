@@ -4,9 +4,9 @@
 
 ## Selected technical foundation
 
-NEXUS now uses a **LEONIDA-derived Three.js + Rapier + TypeScript + Vite** game-client foundation. Two small helper utilities (seeded random and frame-performance counters) are adapted from the MIT-licensed [bridge-mind/LEONIDA](https://github.com/bridge-mind/leonida) repository, with attribution and the MIT notice preserved in `game-client/THIRD_PARTY_LEONIDA_LICENSE.txt`.
+NEXUS uses a LEONIDA-inspired Three.js + Rapier + TypeScript + Vite game-client foundation. The current game-client adapts selected MIT-licensed helper patterns (seeded random and performance counters) from bridge-mind/LEONIDA, with attribution and the MIT notice preserved in game-client/THIRD_PARTY_LEONIDA_LICENSE.txt.
 
-LEONIDA itself is desktop-oriented and does not provide mobile controls. NEXUS adds its own responsive touch joystick, camera drag and touch action UI. Actual Android-device compatibility still needs testing.
+NEXUS does not import the full LEONIDA game or its fan-fiction setting, characters, story, maps, branding or assets. NEXUS maintains its own original city, gameplay logic, touch controls, UI and life-simulation systems.
 
 ## Broad feature reference
 
@@ -28,7 +28,7 @@ These are broad roleplay-game ideas, not permission to reproduce another game's 
 
 NEXUS must create its own city, maps, characters, names, models, textures, sounds, animations, UI layouts, story text and branding. Do not copy or extract commercial game assets, source code, data files or branding. Do not import source from a public repository without checking the actual licence.
 
-A similarly named public GitHub project is not an authorised source release merely because it is public. The inspected `dannywise093-crypto/Grand-City-Mobile-RP-UE5` repository has no root `LICENSE` file, so its reuse terms are not established. NEXUS does not import it.
+A similarly named public GitHub project is not an authorised source release merely because it is public. The inspected dannywise093-crypto/Grand-City-Mobile-RP-UE5 repository has no root LICENSE file, so its reuse terms are not established. NEXUS does not import it.
 
 ## Content scope
 
@@ -36,4 +36,4 @@ NEXUS focuses on civilian, civic, business, transport, home, education, social a
 
 ## Current implementation truth
 
-The repository contains the first local 3D city-life prototype, a Flutter companion/launcher prototype and a Node.js API starter. The 3D prototype has local movement, city markers, a demo profile, starter careers and preview panels. It is not yet an online multiplayer world, a connected account system or a native Android gameplay APK.
+The repository contains the first local 3D city-life prototype, a Flutter companion/launcher prototype and a Node.js API starter. The 3D prototype has local movement, touch controls, city markers, a demo profile, starter careers and preview panels. It is not yet an online multiplayer world, a connected account system or a native Android gameplay APK.
