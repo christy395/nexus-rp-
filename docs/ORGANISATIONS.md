@@ -1,77 +1,70 @@
-# NEXUS RP organisations — full catalogue
+# NEXUS RP organisations and careers
 
-This is the complete organisation roster planned for the current NEXUS RP game. **All 17 entries are in the current project catalogue.** This does not mean they are already playable on a live server: the repository includes directory data and supplemental Qbox configuration snippets, while the server still needs a deployed Qbox instance, a merge of those snippets into Qbox's shared configuration, compatible gameplay resources and testing.
+**Status:** Planned NEXUS additions. These are not all implemented in Allworld or in the current NEXUS build.
 
-## Government
+The active foundation is Allworld, a city-life simulation. Organisations are designed around public services, work, local government, education, transport, businesses and community activities.
 
-| Organisation | Qbox job key | Intended game systems |
+## City administration and civic groups
+
+| Organisation | Example roles | Planned activities |
 |---|---|---|
-| NEXUS Government | `government` (supplemental) | City administration, permits, public notices and departments |
-| Department of Justice (DOJ) | `lawyer`, `judge` (Qbox defaults) | Legal representation, hearings and court roleplay |
+| NEXUS City Administration | Clerk, coordinator, department lead | Public notices, service budgets, permits and city events |
+| Community Council | Resident representative, council member, chair | Community proposals, local meetings and elections |
+| Housing and Property Office | Housing assistant, property coordinator | Listings, rental support and housing records |
 
-## Public services
+## Public and community services
 
-| Organisation | Qbox job key | Intended game systems |
+| Organisation | Example roles | Planned activities |
 |---|---|---|
-| Federal Investigation Bureau (FIB) | `fib` (supplemental) | Recruitment, ranks and case administration |
-| Los Santos Police Department (LSPD) | `police` (Qbox default) | Public safety, patrol roleplay, dispatch and department management |
-| Emergency Medical Services (EMS) | `ambulance` (Qbox default) | Emergency response, hospital and recovery game systems |
-| NEXUS Defence Service | `army` (supplemental) | Public-service roleplay, training and roster |
+| Medical and Wellbeing Service | Reception, care assistant, clinician roleplay | Clinic visits, wellbeing information and recovery roleplay |
+| Fire and Rescue Service | Dispatcher, safety educator, rescue volunteer | Safety education, non-combat rescue events and emergency assistance |
+| Community Safety Office | Information desk, community liaison | Lost-property support, community guidance and event coordination |
+| Parks and Recreation | Groundskeeper, event coordinator | Park maintenance, festivals and public activities |
 
-## Legal businesses
+## Transport and logistics
 
-| Organisation | Qbox job key | Intended game systems |
+| Organisation | Example roles | Planned activities |
 |---|---|---|
-| Mechanic Service | `mechanic` (Qbox default) | Vehicle service appointments and workshop roles |
-| Taxi Service | `taxi` (Qbox default) | Passenger transport and dispatch |
-| NEXUS News Network | `reporter` (Qbox default) | Journalism, interviews and city notices |
-| Real Estate Agency | `realestate` (Qbox default) | Property listings and viewing roleplay |
-| Vehicle Dealership | `cardealer` (Qbox default) | Showroom and sales roleplay |
-| NEXUS City Bank | `bank` (supplemental) | Bank staff and audited business-account roleplay |
-| NEXUS Restaurants | `restaurant` (supplemental) | Restaurant shifts and business operations |
+| NEXUS Public Transport | Driver, route coordinator | Bus routes, passenger trips and schedules |
+| NEXUS Taxi Service | Driver, dispatcher | Passenger transport and trip requests |
+| Vehicle Maintenance Service | Service advisor, mechanic roleplay | Repair bookings, inspections and vehicle care |
+| Delivery and Logistics | Courier, warehouse assistant, dispatcher | Package delivery and supply routes |
 
-## Fictional crews
+## Education, media and culture
 
-| Organisation | Qbox gang key | Intended game systems |
+| Organisation | Example roles | Planned activities |
 |---|---|---|
-| NEXUS Family | `nexus_mafia` (supplemental) | Fictional group identity, roster and ranks |
-| NEXUS Street Crew | `nexus_streetcrew` (supplemental) | Fictional group identity, roster and ranks |
-| NEXUS Racing Club | `nexus_racingclub` (supplemental) | Driver grades and community race events |
+| NEXUS University | Student, tutor, lecturer roleplay | Campus activities, study and events |
+| NEXUS News Network | Reporter, editor, presenter | Community news and event coverage |
+| Sports and Cultural Clubs | Member, coach, organiser | Non-contact sports, arts and cultural events |
 
-## Civilian
+## Businesses and civilian careers
 
-| Organisation | Qbox job key | Intended game systems |
+| Organisation | Example roles | Planned activities |
 |---|---|---|
-| Civilian | `unemployed` (Qbox default) | Independent citizen, job seeking and free-roam roleplay |
+| Retail and Markets Association | Shop assistant, stall owner | Shops, inventory and customer service |
+| Restaurants and Hospitality | Server, cook, venue manager | Food service, cooking and venue shifts |
+| Player Businesses | Owner, employee, supplier | Business listings, shifts, orders and accounts |
+| Independent Civilian | Freelancer, job seeker, resident | Everyday work, travel, social activities and progression |
 
-## Standard rank model
+## Shared organisation system — planned
 
-For supplemental jobs, the starter ladder is trainee / member / senior / deputy / leader. Each department can rename and expand grades to fit its roleplay rules. Existing Qbox jobs retain their upstream grade numbers unless the server owner deliberately changes them. Fictional crew ranks use neutral role labels.
+Every NEXUS organisation should use consistent server-side records:
 
-## Qbox implementation notes
+- Applications and recruitment status.
+- Membership roster and member profile.
+- Rank/grade ladder with clear descriptions.
+- Role-based permissions (separate from technical server administration).
+- Schedules, duty state and activity history where required.
+- Pay calculations and transaction receipts.
+- Leader/manager tools with limited permissions.
+- Audit history for membership, rank and money changes.
+- Leave, removal and appeal flows.
+- Organisation announcements and event calendar.
 
-- Qbox core already supports multi-job and multi-gang characters. Server convars set the maximum number of jobs and gangs per player.
-- The official Qbox core includes default jobs such as police, ambulance, realestate, taxi, cardealer, mechanic, judge, lawyer and reporter. Configure those existing keys instead of duplicating them.
-- Supplemental definitions for Government, FIB, Defence Service, Bank and Restaurants are in `server/qbox-config/jobs.nexus.merge.lua`.
-- Supplemental fictional crew definitions are in `server/qbox-config/gangs.nexus.merge.lua`.
-- These files are merge snippets, not standalone resources. Copy only their entries into the existing `qbx_core/shared/jobs.lua` and `qbx_core/shared/gangs.lua` returned tables. Keep required default entries such as `unemployed` and `none`.
-- Boss/society banking requires a compatible banking resource and correct boss-grade configuration. The supplemental snippets set `bankAuth = true` on boss grades.
-- Salaries in the supplemental snippets are deliberately zero until the NEXUS economy has been balanced and tested.
-- The organisation directory does not itself create recruitment UI, leader panels, duty systems, salaries, business accounts, roster persistence or player permissions.
-- Organisation leaders must never automatically receive technical server-admin permissions.
+## Implementation truth
 
-## Where the implementation lives
-
-- Directory metadata: `server/resources/[nexus]/nexus_organisations/config.lua`
-- Directory exports: `server/resources/[nexus]/nexus_organisations/server.lua`
-- Supplemental jobs: `server/qbox-config/jobs.nexus.merge.lua`
-- Supplemental gangs: `server/qbox-config/gangs.nexus.merge.lua`
-- Setup and verification: `docs/ORGANISATION-INTEGRATION.md`
-
-## Current implementation truth
-
-- **Catalogue:** 17 organisations defined in NEXUS project configuration.
-- **Qbox job snippets:** Five additional job definitions are supplied as merge entries.
-- **Qbox gang snippets:** Three fictional group definitions are supplied as merge entries.
-- **Existing Qbox jobs:** LSPD, EMS, Mechanic, Taxi, News, Real Estate, Dealership, DOJ-related roles and Civilian are mapped to upstream job keys and need NEXUS-specific review/configuration.
-- **Live status:** None are verified as active in a deployed NEXUS server yet.
+- Allworld already has careers, shifts, civic roles, community groups and a life-simulation economy.
+- The NEXUS organisation catalogue above is a design proposal only.
+- It is not a live list of Allworld organisations.
+- No NEXUS organisation should be described as playable until its server logic, UI, persistence, permissions and tests have been completed.
