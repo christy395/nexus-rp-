@@ -398,7 +398,7 @@ function frame(now: number): void {
   if (accumulator > FIXED_DT) accumulator = FIXED_DT;
 
   const bodyPosition = playerBody.translation();
-  player.position.set(bodyPosition.x, bodyPosition.y - 0.95, bodyPosition.z);
+  player.position.set(bodyPosition.x, bodyPosition.y - 0.275, bodyPosition.z);
   if (movement.x !== 0 || movement.z !== 0) player.rotation.y = cameraYaw;
   nearestPoint = nearestCityPoint(bodyPosition);
   if (nearestPoint) {
