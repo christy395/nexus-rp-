@@ -8,10 +8,28 @@
 <style>
 :root{color-scheme:dark;--bg:#07111f;--panel:#0d1b2c;--panel2:#102238;--line:#203b55;--cyan:#62e6f3;--blue:#8bbcff;--text:#eef6ff;--muted:#a8bbcf;--green:#a8e6c1;--amber:#f5d28a}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:88px}body{margin:0;background:radial-gradient(ellipse at 78% 0%,#123654 0,transparent 34%),radial-gradient(ellipse at 8% 32%,#102b43 0,transparent 26%),var(--bg);color:var(--text);font:16px/1.7 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}.wrap{width:min(1120px,calc(100% - 40px));margin:auto}.nav{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff16;position:sticky;top:0;background:#07111feF;backdrop-filter:blur(14px);z-index:10}.brand{display:flex;gap:11px;align-items:center;font-weight:900;letter-spacing:.17em}.mark{width:38px;height:38px;border:1px solid var(--cyan);border-radius:11px;display:grid;place-items:center;color:var(--cyan);font-weight:900}.links{display:flex;gap:20px;flex-wrap:wrap}.links a{font-size:12px;letter-spacing:.08em;color:var(--muted)}.hero{padding:100px 0 78px;max-width:850px}.eyebrow{color:var(--cyan);font-size:12px;font-weight:850;letter-spacing:.23em;text-transform:uppercase}.hero h1{font-size:clamp(52px,9vw,100px);line-height:.94;letter-spacing:-.07em;margin:20px 0}.hero h1 span{color:var(--cyan)}.lead{font-size:clamp(17px,2.5vw,21px);color:#bdcddd;max-width:760px}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}.btn{display:inline-block;padding:12px 18px;border-radius:10px;font-weight:800;border:1px solid var(--line)}.primary{background:var(--cyan);color:#07111f;border-color:var(--cyan)}.secondary{color:var(--text)}.notice{border:1px solid #725d31;background:#2a2418;color:#f4dfb3;border-radius:12px;padding:14px 17px;margin:20px 0 0;font-size:14px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:0 0 75px}.stat,.card,.org,.step{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:15px;padding:20px}.stat strong{display:block;font-size:25px;color:var(--cyan)}.stat span,.muted{color:var(--muted);font-size:13px}.section{padding:64px 0;border-top:1px solid #ffffff14}.kicker{color:var(--cyan);font-size:11px;letter-spacing:.2em;font-weight:850;text-transform:uppercase}.section h2{font-size:clamp(28px,4vw,42px);letter-spacing:-.04em;margin:8px 0 12px}.intro{color:var(--muted);max-width:780px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:24px}.card h3,.org h3,.step h3{font-size:17px;margin:0 0 6px}.card p,.org p,.step p{color:var(--muted);font-size:14px;margin:0}.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:24px}.panel{background:#0b1929;border:1px solid var(--line);border-radius:15px;padding:22px;overflow:auto}.panel h3{margin:0 0 12px}.panel pre{white-space:pre-wrap;color:#c5d8ea;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;margin:0}.orgs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}.org small{color:var(--cyan);font-weight:800;letter-spacing:.08em}.list{padding-left:20px;color:var(--muted)}.list li{margin:8px 0}.roadmap{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:22px}.status{display:inline-block;font-size:11px;font-weight:850;letter-spacing:.1em;padding:4px 8px;border-radius:6px;background:#263321;color:var(--green);margin-bottom:10px}.status.planned{background:#30291b;color:var(--amber)}.faq details{border-bottom:1px solid var(--line);padding:15px 0}.faq summary{cursor:pointer;font-weight:750}.faq p{color:var(--muted);margin:8px 0 0}.footer{border-top:1px solid #ffffff18;padding:30px 0 45px;color:var(--muted);font-size:13px}.footlinks{display:flex;gap:18px;flex-wrap:wrap;margin:12px 0}@media(max-width:760px){.links{gap:10px}.links a{font-size:10px}.hero{padding:75px 0 55px}.stats,.cards,.orgs,.two,.roadmap{grid-template-columns:1fr}.section{padding:48px 0}.wrap{width:min(100% - 28px,1120px)}}
+
+/* Account portal */
+.auth-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}
+.auth-card{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:15px;padding:20px}
+.auth-card label{display:block;color:var(--muted);font-size:13px;margin:12px 0 5px}
+.auth-card input{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;background:#071321;color:var(--text);font:inherit}
+.auth-card button{margin-top:14px;padding:11px 16px;border:0;border-radius:9px;background:var(--cyan);color:#07111f;font-weight:850;cursor:pointer}
+.auth-card button:disabled{opacity:.55;cursor:wait}
+.auth-status{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.auth-status[data-kind="error"]{border-color:#8a4141;color:#ffc2c2}
+.auth-status[data-kind="success"]{border-color:#386c51;color:#b9f0cf}
+.auth-dashboard{margin-top:16px;padding:20px;border:1px solid var(--line);border-radius:15px;background:#091827}
+.auth-dashboard h3{margin-top:0}
+.auth-hidden{display:none!important}
+.auth-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.auth-actions button.secondary-action{background:transparent;border:1px solid var(--line);color:var(--text)}
+@media(max-width:760px){.auth-grid{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
-<header class="wrap nav"><a class="brand" href="#top" style="color:var(--text)"><span class="mark">N</span><span>NEXUS RP</span></a><nav class="links"><a href="#vision">VISION</a><a href="#world">WORLD</a><a href="#organisations">ORGS</a><a href="#mobile">MOBILE</a><a href="#roadmap">ROADMAP</a><a href="#docs">DOCS</a></nav></header>
+<header class="wrap nav"><a class="brand" href="#top" style="color:var(--text)"><span class="mark">N</span><span>NEXUS RP</span></a><nav class="links"><a href="#vision">VISION</a><a href="#world">WORLD</a><a href="#organisations">ORGS</a><a href="#mobile">MOBILE</a><a href="#roadmap">ROADMAP</a><a href="#docs">DOCS</a><a href="#account">ACCOUNT</a></nav></header>
 <main id="top">
 <section class="wrap hero"><div class="eyebrow">One city · One community · Shared stories</div><h1>YOUR STORY.<br><span>YOUR NEXUS.</span></h1><p class="lead">NEXUS RP is a persistent multiplayer roleplay project focused on a living city, player-led stories, public services, careers, organisations and a connected community. Explore the vision, follow development and review the project openly.</p><div class="actions"><a class="btn primary" href="#vision">EXPLORE NEXUS</a><a class="btn secondary" href="https://github.com/christy395/nexus-rp-" target="_blank" rel="noopener">GITHUB REPOSITORY ↗</a></div><div class="notice"><strong>Development transparency:</strong> NEXUS RP is a work in progress. This portal describes the design and current repository foundation; it is not a game download or a claim that the full game is playable today.</div></section>
 <section class="wrap stats"><div class="stat"><strong>17</strong><span>organisations in the current design catalogue</span></div><div class="stat"><strong>1</strong><span>intended shared roleplay world for PC and mobile remote play</span></div><div class="stat"><strong>In progress</strong><span>foundation and prototypes; live release not verified</span></div></section>
@@ -58,6 +76,175 @@ Touch/controller input to PC</pre></div></div><div class="notice">Mobile remote-
 <section class="section" id="roadmap"><div class="wrap"><div class="kicker">06 / Development roadmap</div><h2>What exists, what comes next.</h2><p class="intro">The checklist below reflects the repository's documented project status, not a promise of delivery dates.</p><div class="roadmap"><article class="step"><span class="status">FOUNDATION STARTED</span><h3>Project foundation</h3><p>Architecture and design specifications, 17-entry organisation catalogue, Qbox configuration snippets, organisation directory resource, read-only API starter and Flutter companion prototype.</p></article><article class="step"><span class="status planned">NOT VERIFIED / NEXT</span><h3>PC server deployment</h3><p>Provision suitable hosting, install FXServer/txAdmin and Qbox, configure database and secrets, merge NEXUS configuration, then privately test resources.</p></article><article class="step"><span class="status planned">PLANNED</span><h3>Shared account services</h3><p>Implement authentication, account-to-character mapping, session expiry, database migrations, backups, monitoring and audit logs.</p></article><article class="step"><span class="status planned">PLANNED</span><h3>Gameplay systems</h3><p>Complete organisation gameplay, recruitment, permissions, jobs, economy, inventory, properties, vehicles and player-facing UI.</p></article><article class="step"><span class="status planned">PLANNED</span><h3>Mobile remote-play proof of concept</h3><p>Validate one authorised Windows session, secure pairing, low-latency stream, touch input and same-world connection before scaling.</p></article><article class="step"><span class="status planned">PLANNED</span><h3>Testing and release</h3><p>Run security, privacy, licensing, moderation, recovery, device/network and separate server/remote-host load tests before public launch.</p></article></div></div></section>
 <section class="section" id="docs"><div class="wrap"><div class="kicker">07 / Project documentation</div><h2>Read the project source.</h2><p class="intro">Technical details and implementation notes are maintained in the public GitHub repository. Documentation is the source of truth for current design and known gaps.</p><div class="cards"><article class="card"><h3>README and setup</h3><p>Project overview, repository layout, platform boundaries and initial server setup.</p><p><a href="https://github.com/christy395/nexus-rp-#readme" target="_blank" rel="noopener">Open README ↗</a></p></article><article class="card"><h3>Game design</h3><p>Product vision, character journey, world, systems and design pillars.</p><p><a href="https://github.com/christy395/nexus-rp-/blob/main/docs/GAME-DESIGN.md" target="_blank" rel="noopener">Read game design ↗</a></p></article><article class="card"><h3>Architecture</h3><p>Shared-world model, PC/mobile connection paths, authority and capacity boundaries.</p><p><a href="https://github.com/christy395/nexus-rp-/blob/main/docs/ARCHITECTURE.md" target="_blank" rel="noopener">Read architecture ↗</a></p></article><article class="card"><h3>Organisation catalogue</h3><p>All 17 planned organisations, Qbox keys and implementation notes.</p><p><a href="https://github.com/christy395/nexus-rp-/blob/main/docs/ORGANISATIONS.md" target="_blank" rel="noopener">Read catalogue ↗</a></p></article><article class="card"><h3>Mobile remote-play</h3><p>Phone session design, stream controls, host requirements and safety boundaries.</p><p><a href="https://github.com/christy395/nexus-rp-/blob/main/docs/MOBILE-REMOTE-PLAY.md" target="_blank" rel="noopener">Read mobile spec ↗</a></p></article><article class="card"><h3>Roadmap and security</h3><p>Development checklist, release gates and public security guidance.</p><p><a href="https://github.com/christy395/nexus-rp-/tree/main/docs" target="_blank" rel="noopener">Browse documentation ↗</a></p></article></div></div></section>
 <section class="section faq" id="faq"><div class="wrap"><div class="kicker">08 / Frequently asked questions</div><h2>Know before you join.</h2><details><summary>Can I download and play NEXUS RP right now?</summary><p>This repository is a starter foundation and design specification, not a finished playable release. No public game download is announced on this portal.</p></details><details><summary>Is NEXUS RP a native Android version of FiveM?</summary><p>No. The documented mobile approach is remote play: a Windows gaming session runs the licensed PC game and official FiveM client, while the phone streams and controls that session. This feature is not implemented yet.</p></details><details><summary>Will mobile and PC players share the same world?</summary><p>That is the intended design. Both paths must join the same NEXUS FXServer/Qbox session. This must be demonstrated in testing before it can be called available.</p></details><details><summary>Are all 17 organisations playable?</summary><p>No. The 17 entries are in the design catalogue and starter configuration. Full department gameplay, permissions, recruitment and persistence still require implementation and testing.</p></details><details><summary>Does the project support 500 simultaneous players?</summary><p>No capacity claim is verified here. Player capacity must be established through realistic load tests of the FXServer, database, network and any separate remote-play hosts.</p></details><details><summary>Where will official updates appear?</summary><p>Project source changes and documentation are visible in the linked GitHub repository. Verified release and community channels can be linked here when they are established.</p></details><details><summary>How does NEXUS protect private information?</summary><p>Public source and this portal must not contain credentials or private player information. Production systems will require access controls, secure secret storage, limited data collection and a documented security-reporting process.</p></details></div></section>
+
+<section class="section" id="account">
+ <div class="wrap">
+  <div class="kicker">09 / Player account</div>
+  <h2>Access the NEXUS account preview.</h2>
+  <p class="intro">The account service connects to the NEXUS API. Create an account or sign in, then create one character. This is an early account preview, not access to a playable game server.</p>
+  <div class="notice">Use a unique password that you do not use on other websites. Passwords must be at least 12 characters. This page keeps your sign-in token only for this browser tab session and clears it when you sign out.</div>
+  <div id="nexus-api-status" class="auth-status" role="status" aria-live="polite">Checking NEXUS account service…</div>
+  <div id="nexus-auth-forms" class="auth-grid">
+   <form class="auth-card" id="nexus-register-form">
+    <h3>Create account</h3>
+    <label for="nexus-register-username">Username</label>
+    <input id="nexus-register-username" name="username" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" autocomplete="username" required>
+    <label for="nexus-register-password">Password</label>
+    <input id="nexus-register-password" name="password" type="password" minlength="12" maxlength="72" autocomplete="new-password" required>
+    <button type="submit">Create NEXUS account</button>
+   </form>
+   <form class="auth-card" id="nexus-login-form">
+    <h3>Sign in</h3>
+    <label for="nexus-login-username">Username</label>
+    <input id="nexus-login-username" name="username" autocomplete="username" required>
+    <label for="nexus-login-password">Password</label>
+    <input id="nexus-login-password" name="password" type="password" maxlength="72" autocomplete="current-password" required>
+    <button type="submit">Sign in</button>
+   </form>
+  </div>
+  <div id="nexus-account-dashboard" class="auth-dashboard auth-hidden" aria-live="polite">
+   <h3 id="nexus-account-heading">Your account</h3>
+   <p id="nexus-account-summary" class="muted"></p>
+   <div id="nexus-character-panel"></div>
+   <form id="nexus-character-form" class="auth-card auth-hidden">
+    <h3>Create your character</h3>
+    <label for="nexus-character-name">Character name</label>
+    <input id="nexus-character-name" name="name" minlength="2" maxlength="24" autocomplete="off" required>
+    <button type="submit">Create character</button>
+   </form>
+   <div class="auth-actions"><button type="button" class="secondary-action" id="nexus-logout">Sign out</button></div>
+  </div>
+  <div id="nexus-auth-message" class="auth-status" role="status" aria-live="polite">Your account and character data are handled by the NEXUS API.</div>
+ </div>
+</section>
+
 </main>
 <footer class="footer"><div class="wrap"><strong style="color:var(--text);letter-spacing:.14em">NEXUS RP</strong><p>Independent roleplay project. Not affiliated with, endorsed by or sponsored by Rockstar Games, Take-Two Interactive or Cfx.re. GTA V and related marks/assets belong to their respective owners.</p><div class="footlinks"><a href="https://github.com/christy395/nexus-rp-" target="_blank" rel="noopener">GitHub repository ↗</a><a href="https://github.com/christy395/nexus-rp-/issues" target="_blank" rel="noopener">Project issues ↗</a><a href="#top">Back to top ↑</a></div><small>© NEXUS RP project. Features and dates are subject to change. Last updated with the public repository.</small></div></footer>
+
+<script>
+(() => {
+  const API = "https://nexus-rp-api.christygijo82.workers.dev";
+  const TOKEN_KEY = "nexus_rp_session_token";
+  const $ = (id) => document.getElementById(id);
+  const status = $("nexus-api-status");
+  const message = $("nexus-auth-message");
+  const forms = $("nexus-auth-forms");
+  const dashboard = $("nexus-account-dashboard");
+  const characterForm = $("nexus-character-form");
+  let busy = false;
+
+  function say(el, text, kind) {
+    el.textContent = text;
+    if (kind) el.dataset.kind = kind;
+    else delete el.dataset.kind;
+  }
+  function token() {
+    try { return sessionStorage.getItem(TOKEN_KEY) || ""; } catch { return ""; }
+  }
+  function saveToken(value) {
+    try { sessionStorage.setItem(TOKEN_KEY, value); return true; } catch { return false; }
+  }
+  function clearToken() {
+    try { sessionStorage.removeItem(TOKEN_KEY); } catch {}
+  }
+  async function request(path, options = {}) {
+    const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
+    if (token()) headers.Authorization = "Bearer " + token();
+    const response = await fetch(API + path, { ...options, headers, cache: "no-store" });
+    let data = {};
+    try { data = await response.json(); } catch {}
+    if (!response.ok) throw new Error(data.error || ("Request failed (" + response.status + ")"));
+    return data;
+  }
+  function setBusy(value) {
+    busy = value;
+    document.querySelectorAll("#nexus-auth-forms button, #nexus-character-form button, #nexus-logout").forEach((button) => { button.disabled = value; });
+  }
+  function showSignedOut() {
+    forms.classList.remove("auth-hidden");
+    dashboard.classList.add("auth-hidden");
+  }
+  function showProfile(profile) {
+    forms.classList.add("auth-hidden");
+    dashboard.classList.remove("auth-hidden");
+    $("nexus-account-heading").textContent = "Welcome, " + profile.user.username;
+    const c = profile.character;
+    $("nexus-account-summary").textContent = profile.user.isAdmin ? "Account role: administrator" : "Account role: player";
+    $("nexus-character-panel").textContent = c
+      ? "Character: " + c.name + " · Level " + c.level + " · Cash $" + c.cash.toLocaleString() + " · Bank $" + c.bank.toLocaleString()
+      : "No character yet. Create one below to continue.";
+    characterForm.classList.toggle("auth-hidden", Boolean(c));
+  }
+  async function loadProfile() {
+    const profile = await request("/api/me", { method: "GET", headers: {} });
+    showProfile(profile);
+    say(message, "Account profile loaded successfully.", "success");
+  }
+  async function authenticate(path, form) {
+    if (busy) return;
+    setBusy(true);
+    const button = form.querySelector("button[type=submit]");
+    const oldText = button.textContent;
+    button.textContent = "Please wait…";
+    try {
+      const data = await request(path, { method: "POST", body: JSON.stringify({
+        username: form.elements.username.value.trim(),
+        password: form.elements.password.value
+      }) , headers: {} });
+      if (!data.token || !saveToken(data.token)) throw new Error("Sign-in could not be saved in this browser session. Check browser privacy settings.");
+      form.reset();
+      await loadProfile();
+    } catch (error) {
+      say(message, error.message || "Could not complete account request.", "error");
+    } finally {
+      button.textContent = oldText;
+      setBusy(false);
+    }
+  }
+  $("nexus-register-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    authenticate("/api/auth/register", event.currentTarget);
+  });
+  $("nexus-login-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    authenticate("/api/auth/login", event.currentTarget);
+  });
+  characterForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    try {
+      const data = await request("/api/characters", { method: "POST", body: JSON.stringify({ name: characterForm.elements.name.value.trim() }) });
+      showProfile(data);
+      characterForm.reset();
+      say(message, "Character created successfully.", "success");
+    } catch (error) {
+      say(message, error.message || "Could not create character.", "error");
+    } finally { setBusy(false); }
+  });
+  $("nexus-logout").addEventListener("click", () => {
+    clearToken();
+    showSignedOut();
+    say(message, "You have been signed out of this browser session.", "success");
+  });
+  async function init() {
+    try {
+      const health = await request("/api/health", { method: "GET", headers: {} });
+      say(status, "Account service reachable · " + health.service + " · online sessions: " + health.onlinePlayers, "success");
+    } catch (error) {
+      say(status, "Account service status could not be verified: " + error.message, "error");
+    }
+    if (token()) {
+      try { await loadProfile(); }
+      catch (error) {
+        clearToken();
+        showSignedOut();
+        say(message, "Your previous session expired. Please sign in again.", "error");
+      }
+    }
+  }
+  init();
+})();
+</script>
+
 </body></html>
