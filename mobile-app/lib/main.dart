@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import 'app_update_card.dart';
 
@@ -75,7 +76,7 @@ class _NexusShellState extends State<NexusShell> {
       appBar: AppBar(
         title: const Row(
           children: [
-            Icon(Icons.blur_on_rounded, color: Color(0xFFA78BFA)),
+            SvgPicture.asset('assets/nexus_logo.svg', width: 34, height: 34),
             SizedBox(width: 9),
             Text('NEXUS RP', style: TextStyle(fontWeight: FontWeight.w800)),
           ],
@@ -128,7 +129,15 @@ class _NexusShellState extends State<NexusShell> {
               end: Alignment.bottomRight,
             ),
           ),
-          child: const Column(
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: Opacity(
+                  opacity: 0.34,
+                  child: SvgPicture.asset('assets/city_backdrop.svg', fit: BoxFit.cover),
+                ),
+              ),
+              const Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('YOUR CITY. YOUR STORY.',
@@ -139,12 +148,16 @@ class _NexusShellState extends State<NexusShell> {
                     fontWeight: FontWeight.w700,
                   )),
               SizedBox(height: 12),
-              Text('Welcome to NEXUS RP',
-                  style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800)),
+              Text('NEXUS RP',
+                  style: TextStyle(fontSize: 29, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
+              SizedBox(height: 5),
+              Text('ENTER A LIVING CITY', style: TextStyle(color: Color(0xFF67E8F9), fontSize: 11, letterSpacing: 2, fontWeight: FontWeight.w800)),
               SizedBox(height: 8),
               Text(
-                'Your NEXUS companion for the shared PC and mobile community.',
+                'One connected roleplay world. Join the NEXUS community from your supported device.',
                 style: TextStyle(color: Colors.white70, height: 1.4),
+              ),
+            ],
               ),
             ],
           ),
@@ -153,43 +166,46 @@ class _NexusShellState extends State<NexusShell> {
         const AppUpdateCard(),
         const SizedBox(height: 14),
         Card(
+          clipBehavior: Clip.antiAlias,
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Row(
-                  children: [
-                    Icon(Icons.sports_esports_rounded,
-                        color: Color(0xFFC4B5FD), size: 27),
-                    SizedBox(width: 10),
-                    Expanded(
-                      child: Text('Play NEXUS RP',
-                          style: TextStyle(
-                              fontSize: 18, fontWeight: FontWeight.w800)),
-                    ),
-                    Chip(
-                      avatar: Icon(Icons.info_outline_rounded, size: 16),
-                      label: Text('Not ready'),
-                    ),
-                  ],
-                ),
+                const Row(children: [
+                  Icon(Icons.download_for_offline_rounded, color: Color(0xFF67E8F9), size: 27),
+                  SizedBox(width: 10),
+                  Expanded(child: Text('DOWNLOAD & PLAY', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 0.5))),
+                  Chip(label: Text('Setup guide')),
+                ]),
                 const SizedBox(height: 8),
                 const Text(
-                  'Mobile remote play is not connected yet. The live FiveM + Qbox game must run on a Windows gaming host and stream to this phone.',
-                  style: TextStyle(color: Colors.white70, height: 1.4),
+                  'Your NEXUS app downloads its own updates and NEXUS-specific files. The PC game and FiveM client are separate requirements and are not bundled inside this app.',
+                  style: TextStyle(color: Colors.white70, height: 1.45),
+                ),
+                const SizedBox(height: 14),
+                _DownloadChoice(
+                  icon: Icons.phone_android_rounded,
+                  title: 'NEXUS RP Mobile App',
+                  subtitle: 'App updates, NEXUS interface and game connection settings',
+                  tag: 'THIS APP',
+                ),
+                const SizedBox(height: 9),
+                _DownloadChoice(
+                  icon: Icons.desktop_windows_rounded,
+                  title: 'PC game environment',
+                  subtitle: 'A compatible Windows gaming PC with a properly licensed GTA V PC installation and the official FiveM client',
+                  tag: 'SEPARATE',
                 ),
                 const SizedBox(height: 12),
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton.icon(
                     onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const RemotePlaySetupPage(),
-                      ),
+                      MaterialPageRoute<void>(builder: (_) => const RemotePlaySetupPage()),
                     ),
-                    icon: const Icon(Icons.checklist_rounded),
-                    label: const Text('View what is needed to play'),
+                    icon: const Icon(Icons.menu_book_rounded),
+                    label: const Text('See download selection & how to play'),
                   ),
                 ),
               ],
@@ -369,6 +385,35 @@ class _NexusShellState extends State<NexusShell> {
   }
 }
 
+class _DownloadChoice extends StatelessWidget {
+  const _DownloadChoice({required this.icon, required this.title, required this.subtitle, required this.tag});
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final String tag;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: const Color(0xFF171A29),
+      borderRadius: BorderRadius.circular(15),
+      border: Border.all(color: const Color(0xFF34334F)),
+    ),
+    child: Row(children: [
+      CircleAvatar(backgroundColor: const Color(0xFF29213F), child: Icon(icon, color: const Color(0xFF67E8F9))),
+      const SizedBox(width: 11),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+        const SizedBox(height: 4),
+        Text(subtitle, style: const TextStyle(color: Colors.white60, height: 1.3, fontSize: 12)),
+      ])),
+      const SizedBox(width: 6),
+      Text(tag, style: const TextStyle(color: Color(0xFFC4B5FD), fontSize: 10, fontWeight: FontWeight.w900)),
+    ]),
+  );
+}
+
 class RemotePlaySetupPage extends StatelessWidget {
   const RemotePlaySetupPage({super.key});
 
@@ -410,10 +455,28 @@ class RemotePlaySetupPage extends StatelessWidget {
             style: TextStyle(fontSize: 23, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(18),
+            child: SvgPicture.asset('assets/city_backdrop.svg', height: 150, width: double.infinity, fit: BoxFit.cover),
+          ),
+          const SizedBox(height: 14),
           const Text(
-            'This APK is currently a companion-app prototype. It cannot run GTA V or FiveM on Android. To play the same live world as PC users, the game must run on a Windows gaming host and be streamed securely to this app.',
+            'NEXUS RP downloads its own app updates and NEXUS game-support files. It does not download or contain GTA V or FiveM. Those are separate PC requirements: the game runs on Windows, and this Android app will receive its live stream once remote play is connected.',
             style: TextStyle(color: Colors.white70, height: 1.45),
           ),
+          const SizedBox(height: 18),
+          const Text('DOWNLOAD SELECTION', style: TextStyle(fontSize: 13, letterSpacing: 1.4, color: Color(0xFF67E8F9), fontWeight: FontWeight.w900)),
+          const SizedBox(height: 8),
+          const _DownloadChoice(icon: Icons.phone_android_rounded, title: 'NEXUS RP app files', subtitle: 'Download app updates from the in-app updater when a release is available.', tag: 'NEXUS'),
+          const SizedBox(height: 8),
+          const _DownloadChoice(icon: Icons.desktop_windows_rounded, title: 'GTA V PC + FiveM', subtitle: 'Separate software that must already be installed on the Windows gaming host. NEXUS does not redistribute either product.', tag: 'PC ONLY'),
+          const SizedBox(height: 18),
+          const Text('HOW TO PLAY', style: TextStyle(fontSize: 13, letterSpacing: 1.4, color: Color(0xFF67E8F9), fontWeight: FontWeight.w900)),
+          const SizedBox(height: 8),
+          const _SetupStep(number: '01', title: 'Update NEXUS RP', detail: 'Install the latest NEXUS app update and let its updater verify NEXUS-owned files.'),
+          const _SetupStep(number: '02', title: 'Prepare the PC host', detail: 'A Windows gaming PC with GPU acceleration must run the separately licensed PC game and official FiveM client. Follow each product’s official requirements and age rating with a parent or guardian.'),
+          const _SetupStep(number: '03', title: 'Connect to NEXUS', detail: 'The PC client connects to the NEXUS FXServer + Qbox world. Mobile streaming and secure pairing still need to be deployed.'),
+          const _SetupStep(number: '04', title: 'Pair your phone', detail: 'When the streaming service is ready, sign in to NEXUS, pair your phone securely, then use touch controls or a supported controller.'),
           const SizedBox(height: 18),
           for (var i = 0; i < requirements.length; i++)
             Card(
@@ -452,6 +515,27 @@ class RemotePlaySetupPage extends StatelessWidget {
       ),
     );
   }
+}
+
+class _SetupStep extends StatelessWidget {
+  const _SetupStep({required this.number, required this.title, required this.detail});
+  final String number;
+  final String title;
+  final String detail;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 10),
+    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Container(width: 38, height: 38, alignment: Alignment.center, decoration: BoxDecoration(color: const Color(0xFF29213F), borderRadius: BorderRadius.circular(12)), child: Text(number, style: const TextStyle(color: Color(0xFF67E8F9), fontWeight: FontWeight.w900))),
+      const SizedBox(width: 11),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+        const SizedBox(height: 3),
+        Text(detail, style: const TextStyle(color: Colors.white60, height: 1.35)),
+      ])),
+    ]),
+  );
 }
 
 class _InfoCard extends StatelessWidget {
