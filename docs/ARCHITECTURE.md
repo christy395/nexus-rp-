@@ -1,89 +1,97 @@
 # NEXUS RP architecture
 
-## One world, two ways to connect
+## Active game architecture
 
-NEXUS must run **one authoritative FiveM/Qbox roleplay world**. PC players connect directly through FiveM. Phone players connect through a remote-play session that runs the official PC FiveM client on a remote Windows gaming PC.
+NEXUS RP uses the upstream Allworld browser game as its current playable foundation. The game is a web application with a Three.js 3D client and a Node.js/WebSocket game server.
 
 ```text
-                         NEXUS identity / account
-                                   |
-                       Secure session and pairing
-                                   |
-                       ONE NEXUS FXServer + Qbox
-                                   |
-                         Shared live game world
-                          /                 \
-                         /                   \
-              PC player's computer       Remote Windows gaming PC
-              GTA V + FiveM client       GTA V + FiveM client
-                         |                   |
-                         |              Video + audio stream
-                         |                   |
-                         |              NEXUS phone app
-                         |              Touch/controller input
-                         |                   |
-                         +------ same Qbox session ------+
+                 NEXUS RP portal / account services
+                              |
+                    Future verified identity adapter
+                              |
+                    Allworld game server + rules
+                              |
+                   Shared persistent life simulation
+                          /           \
+                         /             \
+              Android browser       PC browser
+              touch controls        keyboard / mouse
+              3D scene              3D scene
 ```
 
-## PC player path
+Allworld remains a separately versioned upstream checkout at `game/allworld/`. The pinned revision and setup procedure are in [ALLWORLD-INTEGRATION.md](ALLWORLD-INTEGRATION.md).
 
-- The player owns/uses a supported PC installation of GTA V and installs the FiveM PC client.
-- FiveM connects directly to the NEXUS FXServer.
-- FXServer runs Qbox and NEXUS server resources.
-- Qbox and server-side resources remain authoritative for game state.
+## Client platforms
 
-## Mobile player path: remote play
+### Android
 
-The Android/iOS app is not a native FiveM client and does not embed Qbox. It is a remote-play client.
+- Use the mobile browser / installable web-app experience provided by upstream Allworld.
+- Use the upstream touch joystick, tap-to-move, camera gestures and contextual controls where supported.
+- Adapt layouts to portrait/landscape, safe areas, keyboard entry and small screens.
+- Profile on real low-, mid- and high-tier Android devices before setting graphics defaults.
+- A native Android game APK is not provided by the current Allworld source. The separate Flutter companion prototype is not a gameplay client.
 
-1. The app authenticates with NEXUS and requests a remote-play session.
-2. A session broker authorises and pairs the user with a dedicated remote Windows gaming session.
-3. The remote Windows session runs a properly licensed GTA V PC installation and the official FiveM client.
-4. That FiveM client joins the same NEXUS FXServer/Qbox instance as PC players.
-5. A secure, low-latency stream carries video/audio to the phone; touch/controller input and text input travel back to the remote client.
-6. The phone displays the actual FiveM session, not a recreated mobile map or separate mobile simulation.
+### PC
 
-The remote-play technology, session broker, Windows host pool, input bridge, stream transport and mobile decoder are **not implemented yet**. The streaming stack must be selected and tested rather than assumed.
+- Use a current desktop browser with WebGL support.
+- Keyboard and mouse input are available for the 3D venue scenes and interface.
+- Android and PC connect to the same authoritative Allworld server data when configured for the same deployment.
 
-## Exact world and feature parity
+## Shared game authority
 
-The mobile player must join the same live session and receive the same server content as PC players:
-- Same GTA V / FiveM map, interiors and NEXUS-added locations
-- Same player population and real-time interactions
-- Same characters, organisations, jobs, ranks and roleplay permissions
-- Same vehicles, garages, properties, businesses and inventory
-- Same economy, events, weather, time and server rules
-- Same server-side updates and content releases
+The Allworld server, not the browser, validates life actions and owns the saved game state. NEXUS-specific additions must follow that model:
 
-Do not create a separate Nexus City map, mobile-only jobs, separate mobile economy or second mobile server. The phone app may adapt the controls and interface layout for touch, but it must not remove core gameplay features.
+- The browser may request a job shift, purchase, travel action or social action.
+- The server checks eligibility, balances, limits and action receipts before changing state.
+- The browser must never decide that a player has been paid or granted a property, rank or organisation permission.
+- Use idempotent action identifiers, server-side validation, rate limits and audit records for NEXUS additions.
 
-## Graphics and controls
+## NEXUS portal and identity boundary
 
-The PC game renders locally on the player's PC and can use higher-quality graphics. The mobile session is rendered by the remote Windows PC and streamed to the phone using a lower device-appropriate resolution, bitrate and frame target. When necessary, the remote game instance can use a lower in-game graphics preset.
+The current NEXUS portal/API and Allworld's account/device-session model are separate systems. There is no completed single sign-on, shared character identifier or automatic migration yet.
 
-The phone's GPU primarily decodes and displays the stream; it does not render the full GTA V/FiveM world itself. Mobile settings should therefore control stream quality and remote-session graphics preferences, not claim to tune a native mobile GTA renderer.
+Before connecting them:
 
-Touch layout must cover movement, camera, interaction, vehicle control, menus, communication and other required game actions. Provide adjustable layouts, controller support where feasible, safe-area handling, text entry, accessibility options and clear reconnection states.
+1. Define which service owns the canonical NEXUS account and character identifiers.
+2. Add a server-to-server identity adapter with short-lived signed tokens.
+3. Map a NEXUS account to an Allworld life without accepting a browser-supplied user ID as proof.
+4. Design account deletion, export, recovery, session revocation and conflict handling.
+5. Test that no token, password or service secret appears in browser code or logs.
 
-## Shared authority and data
+Do not duplicate character cash, inventory or progression in both databases. Pick one authoritative owner for each game record.
 
-- Qbox and the FiveM server remain authoritative for live game state.
-- NEXUS account services handle identity, secure mobile pairing, session authorisation, announcements and support.
-- A session broker manages remote Windows session assignment, expiry, isolation and cleanup.
-- Never trust phone-submitted input to grant cash, items, ranks, vehicles or permissions.
-- Use short-lived pairing/session credentials, secure transport, rate limits, audit logs and explicit logout/revocation.
-- Do not expose Cfx.re keys, database credentials, remote desktop credentials or host secrets in the phone app.
+## Performance and graphics
 
-## Capacity and operating constraints
+Allworld renders the city and walkable venues in Three.js. Its upstream implementation documents on-demand rendering, lazy-loaded scenes/content, lower-detail geometry and touch-specific interaction. Those are useful foundations, not proof of a fixed frame rate on a particular phone.
 
-Remote play requires a separate Windows gaming environment with a suitable GPU, CPU, memory, storage, licensed game installation and reliable network connectivity. Each active phone session consumes remote gaming capacity in addition to the shared FXServer capacity. The existing small Linux VPS must not be treated as a GTA V rendering or streaming host.
+NEXUS performance gates:
 
-Before public rollout, test one remote session, then multiple isolated sessions. Measure latency, frame stability, bandwidth, stream recovery, host utilisation, session isolation and cost. Do not publish a supported player count until it has been load-tested.
+- Measure median and 95th-percentile frame time, memory, download size, input latency and battery drain.
+- Test at least one lower-end Android device before choosing the default quality tier.
+- Load city scenes and optional content only when needed.
+- Preserve a reduced-motion option and a lower-quality fallback.
+- Avoid claiming "GTA 6 graphics", guaranteed 60 FPS or low lag until measured on target devices.
+- Keep server latency and client rendering performance as separate measurements.
 
-## Companion app
+## Multiplayer and capacity
 
-The current Flutter app remains a separate companion/account UI prototype. It may later provide sign-in, session launch/pairing, account settings, organisation directory, notices and support. It does not currently stream gameplay.
+Allworld includes a Node server and WebSocket-based multiplayer features. Its reference documents important production limitations, including storage and moderation gaps and unverified public-host load. The current NEXUS API is not a substitute for the authoritative game server.
 
-## Current implementation boundaries
+The long-term 500-player goal is not a supported capacity claim. Before any public capacity statement, run repeatable load tests against the exact chosen deployment and measure action latency, socket stability, persistence, memory, CPU and recovery after restart.
 
-The repository currently contains a read-only API starter and static project specifications. It does not yet contain a live Qbox deployment, production authentication, session broker, remote Windows host manager, video/audio streaming implementation, touch-input bridge or working mobile game session.
+## NEXUS roleplay extensions
+
+Add NEXUS systems as server-validated features compatible with Allworld's life-simulation design:
+
+- Civic departments and elected community roles.
+- Medical and wellbeing service.
+- Fire and rescue service.
+- Transport, taxi, vehicle maintenance and logistics careers.
+- Education, campus clubs, news, housing and hospitality.
+- Player-run shops, businesses, events, properties and progression.
+
+The [organisation catalogue](ORGANISATIONS.md) labels these as planned additions; it does not claim they already exist in upstream Allworld.
+
+## Legacy files
+
+The old `server/`, Qbox configuration, FiveM and remote-play specifications are retained for historical reference only. They are not part of the active NEXUS game architecture.
