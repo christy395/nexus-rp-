@@ -1,0 +1,29 @@
+{
+  "name": "nexus-rp-game-client",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Original NEXUS RP city-life 3D client using a LEONIDA-derived Three.js and Rapier foundation",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.20.0",
+    "three": "^0.185.1"
+  },
+  "devDependencies": {
+    "@types/three": "^0.185.4",
+    "typescript": "~5.9.3",
+    "vite": "^8.2.2",
+    "vitest": "^4.1.11",
+    "@types/node": "^22.12.0",
+    "playwright": "^1.62.1"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}

@@ -1,35 +1,28 @@
 # NEXUS RP mobile and PC game clients
 
-## Goal
+## Selected client technology
 
-Build an original NEXUS 3D city-life game for Android and PC. Both clients are intended to use the same account, character and shared world.
+The 3D client uses TypeScript, Three.js, Rapier physics and Vite, taking selected technical foundations from the MIT-licensed LEONIDA project. NEXUS preserves the required MIT notice and builds original city content, touch controls, UI and life-simulation systems.
 
-## Current status
+## Android
 
-The Flutter project in `mobile-app/` is a companion/launcher prototype with an APK update manager. It is not yet the 3D gameplay client. The game engine and real-time networking stack are still open decisions.
+The initial Android route is a responsive browser client with:
+- Virtual movement joystick.
+- Drag-to-look camera controls.
+- On-screen interaction and jump actions.
+- Safe-area-aware layout and touch-sized menus.
+- Adaptive render resolution for device performance.
 
-## Android requirements
+This is not a native Android gameplay APK yet. The existing Flutter app in `mobile-app/` remains a companion/launcher prototype.
 
-- Touch joystick or accessible tap-based movement.
-- Camera gestures and large contextual interaction targets.
-- Readable portrait and landscape layouts.
-- Safe-area and keyboard handling.
-- Adaptive graphics and texture quality.
-- Asset streaming and careful memory use.
-- Reconnect and background/resume recovery.
-- Clear download size, network and privacy information.
+## PC
 
-## PC requirements
+The browser client supports keyboard movement and pointer camera controls. Android and PC are intended to share accounts, characters and online world state after the backend and multiplayer services are implemented.
 
-- Keyboard and mouse controls.
-- Scalable interface and graphics settings.
-- Same character and persistent world as Android.
-- Reliable account linking and reconnect behavior.
+## Current prototype content
 
-## Technology selection
-
-Before choosing an engine, build a small original scene and compare Android + PC build support, licence, touch controls, networking, profiling tools, asset pipeline, CI and server-authority options. Do not assume a specific engine or copy a third-party game repository without a clear licence.
+See [game-client/README.md](../game-client/README.md). It includes an original city block, a local profile, sample careers, home/business previews, community organisation/event previews and a performance overlay.
 
 ## Acceptance tests
 
-A prototype is ready for expansion only after a real Android phone and desktop PC can both launch it, control a character, connect to the same test service, recover from a dropped connection and save/reload a test profile.
+A prototype is ready for expansion only after a real Android phone and desktop PC can both launch it, control a character, keep stable frame pacing, recover from a lost tab/session and save/reload the local demo profile. Online features require a separate authoritative multiplayer service and persistence tests.

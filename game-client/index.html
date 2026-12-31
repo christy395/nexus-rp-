@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1" />
+    <meta name="theme-color" content="#101b2a" />
+    <meta name="description" content="NEXUS RP — an original city-life roleplay world." />
+    <title>NEXUS RP — City Life</title>
+  </head>
+  <body>
+    <canvas id="game" aria-label="NEXUS RP 3D city"></canvas>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand"><span class="brand-mark">N</span><div><strong>NEXUS RP</strong><small>LIVE CITY SIMULATION · LOCAL PROTOTYPE</small></div></div>
+        <div class="player-stats"><span id="level">LEVEL 1</span><span id="cash">$1,200</span><button id="profile-button" class="icon-button" aria-label="Open profile">◉</button></div>
+      </header>
+      <div class="location-pill"><span class="live-dot"></span><span id="location">NEXUS CITY</span><span id="weather">CLEAR · DAY</span></div>
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+      <div id="interaction-hint" class="interaction-hint">Move near a city marker and tap INTERACT</div>
+      <div class="bottom-nav">
+        <button data-panel="map">MAP</button>
+        <button data-panel="jobs">CAREERS</button>
+        <button data-panel="homes">HOMES</button>
+        <button data-panel="businesses">BUSINESSES</button>
+        <button data-panel="more">MORE</button>
+      </div>
+      <aside id="panel" class="panel hidden" aria-live="polite">
+        <div class="panel-head"><div><small id="panel-eyebrow">NEXUS CITY</small><h2 id="panel-title">City menu</h2></div><button id="close-panel" class="icon-button" aria-label="Close">×</button></div>
+        <div id="panel-content" class="panel-content"></div>
+      </aside>
+      <div id="touch-controls" class="touch-controls">
+        <div id="joystick" class="joystick"><div id="joystick-knob" class="joystick-knob"></div></div>
+        <div class="touch-actions"><button id="jump-button" class="action-button">JUMP</button><button id="interact-button" class="action-button primary">INTERACT</button></div>
+      </div>
+      <div class="controls-hint">WASD / ARROWS · DRAG TO LOOK · E TO INTERACT · SPACE TO JUMP</div>
+      <div id="perf" class="perf">Starting city…</div>
+      <div id="loading" class="loading"><div class="loader-ring"></div><strong>BUILDING NEXUS CITY</strong><span>Preparing the original prototype world</span></div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

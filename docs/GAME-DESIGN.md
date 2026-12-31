@@ -1,68 +1,101 @@
 # NEXUS RP — Game Design Specification
 
-**Status:** Active original-game design v1.0  
+**Status:** Active original-game design v1.1  
 **Platforms:** Android and PC  
-**Reference:** Grand City Mobile RP as a broad genre/design reference only  
-**Implementation status:** Design and prototypes; not a finished playable 3D game
+**3D foundation:** LEONIDA-derived Three.js + Rapier + TypeScript + Vite  
+**Implementation status:** First local city-life prototype; online game services remain planned
 
 ## 1. Product vision
 
-NEXUS RP is a persistent city-life roleplay world where players create an original character, explore a city, choose careers, use transport, build a home, operate a business, meet other players and participate in community events.
+NEXUS RP is an original persistent city-life roleplay world. Players create a character, explore a city, choose careers, use transport, find a home, visit businesses, meet other residents, join community groups and participate in city events.
 
-NEXUS will have its own identity, city, interface, code and assets. No commercial game's source, art, maps, audio, characters or branding may be copied.
+Grand RP is a broad roleplay-genre reference only. NEXUS will use its own code, city, characters, identity, text, UI and assets.
 
-## 2. Core pillars
+## 2. Design pillars
 
-1. **Living city:** districts, public places, housing, shops, transport and events.
-2. **Player progression:** profiles, levels, skills, careers and meaningful milestones.
-3. **Shared world:** Android and PC players are intended to meet in the same persistent online environment.
-4. **Mobile-first quality:** touch controls, readable UI, adaptive graphics and stable performance.
-5. **Fair economy:** server-validated virtual transactions, transparent rewards and no pay-to-win shortcuts.
-6. **Community:** accessible social tools, reporting, moderation and privacy settings.
-7. **Original content:** distinctive NEXUS art, maps, characters, stories and sound.
+1. **A living city:** distinct neighbourhoods, public places, housing, shops, transport and community spaces.
+2. **Player progression:** profiles, levels, skills, careers, reputation and achievements.
+3. **Shared world:** Android and PC users are intended to share accounts, characters and world state.
+4. **Mobile-first controls:** touch movement, camera gestures, large targets and adaptive graphics.
+5. **Fair economy:** server-validated virtual dollars, transparent rewards and receipts.
+6. **Community:** social tools, public services, groups, events, support and moderation.
+7. **Original content:** distinctive NEXUS city design, characters, buildings, names, sound and UI.
 
-## 3. Character journey
+## 3. Current playable prototype
 
-- Create an account and an original character.
-- Complete an introduction and learn movement, map and community rules.
-- Choose a civilian career or community activity.
-- Earn progression through fair, server-validated participation.
-- Explore housing, transport, shops and events.
-- Apply to planned community organisations as eligibility systems are implemented.
-- Keep the same account and character across Android and PC once cross-platform identity is tested.
+The `game-client/` folder currently contains:
 
-## 4. World systems
+- Procedural original city blocks, roads, low-poly buildings, a public square, park trees and service markers.
+- Third-person movement using Rapier physics.
+- Android touch joystick and drag-to-look controls.
+- PC keyboard and pointer controls.
+- Local browser profile with levels, experience and virtual dollars.
+- Civilian career selection and sample shift rewards.
+- Home/property and business directory previews.
+- Map, transport, organisation and event previews.
+- An F3 performance overlay and adaptive render resolution.
 
-Planned world systems include an original 3D city, districts, roads, public buildings, homes, interiors, stores, parks, university/campus areas, public transport, dealerships, community venues and event spaces.
+This is an early local prototype. It is not yet a full online roleplay game. Profile data is local to one browser and cannot be shared across devices.
 
-The first playable prototype should be small: one original city block, a controllable character, camera, touch + desktop controls and one non-player interaction. Expand only after the prototype passes device and stability tests.
+## 4. Feature roadmap
 
-## 5. Careers and community organisations
+### Characters and progression
+- Account registration, login, recovery and character selection.
+- Character creator with original appearance/clothing options.
+- Player profile, levels, skills, achievements and reputation.
+- Tutorial, map orientation, onboarding and roleplay rules.
+- Inventory and saved character preferences.
 
-Initial categories include city administration, medical and wellbeing services, fire and rescue, public transport, taxi, vehicle maintenance, delivery, education, news, housing, retail, restaurants, parks, sports and independent civilian careers.
+### Careers and public services
+- Civilian jobs: courier, retail, hospitality, groundskeeping, logistics and service work.
+- Public service roles: city administration, medical/wellbeing, fire/rescue and community safety.
+- Education, campus clubs, news and recreation.
+- Career applications, eligibility, schedules, training, ranks and audited pay records.
 
-Every organisation system should include applications, roster, rank descriptions, limited permissions, schedules, announcements, pay records and audit history. These are planned features, not implemented gameplay.
+### Homes and businesses
+- Property listings, home rentals, ownership records and furnishings.
+- Shops, restaurants, markets and player-run businesses.
+- Business profiles, employee rosters, stock, customer orders and receipts.
+- Server-validated virtual-dollar transactions.
 
-## 6. Vehicles, homes and businesses
+### Transport and city
+- Vehicle ownership, dealerships, garages, maintenance and customisation.
+- Taxi, bus and public transport routes.
+- City map, navigation, service locations, traffic signals and parking.
+- Districts, interiors, landmarks, events, weather and day/night cycle.
 
-Planned features include original or properly licensed vehicle assets, ownership records, dealerships, garages, maintenance, travel, public transport, property listings, rentals, home customisation, shop inventory, business shifts and receipts.
+### Community and social systems
+- Friends, groups, family-style community circles and invitations.
+- Text chat, notices, contacts and event calendar.
+- Community organisations, public activities, campus and cultural clubs.
+- Reporting, blocking, moderation queues, privacy controls and player support.
 
-All purchases, transfers and rewards must be validated by the server and recorded in a recoverable ledger.
+### Operations and administration
+- Staff roles separate from in-game organisation ranks.
+- Restricted admin dashboard, audit history and moderation tools.
+- Backups, health monitoring, incident handling and patch notes.
+- Server-side account, economy and permission validation.
 
-## 7. Progression and economy
+## 5. Mobile and PC experience
 
-Use a transparent virtual currency and auditable ledger. Career rewards, property prices, vehicle costs, business revenue and recurring expenses need balancing tests. Avoid real-money stakes, gambling-style systems and pressure to play for excessive periods.
+Android uses the responsive browser client during the prototype stage. PC uses a modern browser with WebGL. Both are intended to connect to the same online world once authentication and networking are implemented.
 
-## 8. Social experience and trust
+A native Android gameplay app may be added after the web prototype has passed device tests. The current Flutter app is a companion/launcher, not the 3D client.
 
-Plan friends, party/group activities, text chat, notices, event calendars, player support, reporting, blocking and moderation queues. Voice, if considered later, must be optional with clear controls and moderation safeguards. Collect as little personal data as possible.
+## 6. Economy and progression
 
-## 9. Visual quality and performance
+Use a virtual-dollar ledger with server-generated receipts. Balance career rewards, property rents, business income and vehicle costs using test data. Do not add real-money stakes or gambling-style mechanics. Rewards should be fair and should not depend on excessive playtime.
 
-The target is a polished, detailed 3D city that remains responsive on supported Android devices and desktop PCs. This is a target, not a current quality claim.
+## 7. Graphics and performance
 
-Measure initial download size, time to first playable scene, frame-time percentiles, memory, battery, thermals, touch-to-action delay, network latency and reconnect behavior. Define Low / Balanced / High profiles from physical-device results.
+The target is a detailed and readable city that remains responsive on supported Android phones and PCs. The prototype uses instanced geometry, simple materials, fixed-step physics, distance fog, no real-time shadows by default and adaptive render resolution.
 
-## 10. Release gates
+Measure startup time, frame-time percentiles, draw calls, memory, battery, thermals, touch-to-action latency, network latency and reconnect success. Use Low / Balanced / High quality profiles only after physical-device tests. "No lag" is not a measurable or guaranteed promise.
 
-Do not announce a public launch or player capacity until gameplay, authentication, persistence, moderation, backups, privacy, security, accessibility, licensing and real-device/network tests are complete.
+## 8. Privacy, moderation and safety
+
+Minimise personal data, protect accounts, keep public chat moderated and provide clear reporting, blocking, recovery, data export and account deletion. Community spaces must have clear conduct rules.
+
+## 9. Release gates
+
+No public online launch or player-capacity claim until authentication, persistent server state, moderation, backups, privacy, security, accessibility, licence review and real-device/network tests pass.

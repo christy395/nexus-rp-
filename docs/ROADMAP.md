@@ -1,55 +1,58 @@
 # NEXUS RP roadmap
 
-## Phase 0 — Reset the foundation
+## Phase 1 — LEONIDA-derived 3D foundation
 
-- [x] Retire the Allworld direction.
-- [x] Retire FiveM, Qbox, FXServer and remote-play.
-- [ ] Remove old setup scripts, server resources and obsolete specifications.
-- [ ] Update the portal, backend catalogue and project documentation to the original NEXUS direction.
-- [ ] Verify that the repository no longer contains active Allworld/FiveM/Qbox instructions.
+- [x] Select Three.js, Rapier, TypeScript and Vite using LEONIDA as the technical starting point.
+- [x] Preserve the MIT attribution for adapted LEONIDA helper utilities.
+- [x] Create the first original NEXUS city block and service markers.
+- [x] Add third-person movement, Rapier physics and PC controls.
+- [x] Add an Android touch joystick, camera drag and touch actions.
+- [x] Add local demo profile, starter careers, home/business previews and progression.
+- [x] Add F3 performance overlay and adaptive render resolution.
+- [ ] Pass the dedicated game-client CI build and type-check.
+- [ ] Test the same build on low-, mid- and high-tier Android devices and a desktop browser.
+- [ ] Fix all high-priority crashes, layout problems and movement bugs from device testing.
 
-## Phase 1 — Choose and prove the game technology
+## Phase 2 — Complete the single-player city-life loop
 
-- [ ] Compare engines for Android + PC builds, networking, mobile input, performance and licence terms.
-- [ ] Create one original test scene with a small city block.
-- [ ] Implement character movement, camera, touch controls and keyboard/mouse controls.
-- [ ] Profile the same scene on a real Android phone and a desktop PC.
-- [ ] Select the engine only after the prototype and licence review pass.
+- [ ] Build a character creator and saved local character profiles.
+- [ ] Add complete career tasks with route markers and verifiable objectives.
+- [ ] Implement an original vehicle model and safe city driving/parking prototype.
+- [ ] Add property interiors, rental contracts and home furnishing.
+- [ ] Add shop interiors, business profiles and employee/stock prototypes.
+- [ ] Add NPC residents, pedestrian routing and city traffic.
+- [ ] Add improved map, minimap, navigation and day/night settings.
+- [ ] Add accessible settings and device graphics profiles.
 
-## Phase 2 — Shared-world foundation
+## Phase 3 — Shared online world
 
-- [ ] Define account, session and character data models.
-- [ ] Choose the authoritative real-time server and persistence store.
-- [ ] Implement secure sign-in, session expiry and account recovery.
-- [ ] Add server-validated character state, movement rules and world interactions.
-- [ ] Add reconnect handling, server logs, backups and restore tests.
+- [ ] Design authentication, account recovery and character ownership.
+- [ ] Choose an authoritative real-time server and persistence store.
+- [ ] Connect secure client sessions to the NEXUS backend.
+- [ ] Move balances, career progression, property and business records to server authority.
+- [ ] Add reconnect, session expiry, backups, restore tests and audit logs.
+- [ ] Implement multiplayer presence and moderated social features.
 
-## Phase 3 — First playable city-life systems
+## Phase 4 — City services and community
 
-- [ ] Add a character creator and player profile.
-- [ ] Add one civilian job with a server-validated shift and reward.
-- [ ] Add basic travel and vehicle ownership records.
-- [ ] Add one property and one business prototype.
-- [ ] Add chat, notices, reporting, blocking and moderation tools.
-- [ ] Add a first community event and progression loop.
+- [ ] Implement civilian careers, schedules, training and career progression.
+- [ ] Implement city administration, medical/wellbeing, fire/rescue and community roles.
+- [ ] Implement transport, taxi, delivery, retail and hospitality.
+- [ ] Implement property, vehicle ownership and player businesses.
+- [ ] Implement organisation applications, ranks, permissions, schedules and leader tools.
+- [ ] Implement friends, community circles, text messaging, event calendars and player support.
+- [ ] Implement staff moderation, reports, blocking and appeals.
 
-## Phase 4 — Expand the city
+## Phase 5 — Performance, scale and release
 
-- [ ] Add more city districts, interiors and original assets.
-- [ ] Add transport, taxi, delivery and vehicle-care careers.
-- [ ] Add housing, business ownership and inventory.
-- [ ] Add civic, medical, rescue, education, media and recreation organisations.
-- [ ] Add cross-platform account/character continuity.
-
-## Phase 5 — Quality, operations and launch
-
-- [ ] Establish Low / Balanced / High graphics profiles from device tests.
-- [ ] Test weak networks, background/resume and reconnect behavior.
-- [ ] Run privacy, security, moderation, accessibility and licence reviews.
-- [ ] Load-test the exact game server and database deployment.
-- [ ] Publish player capacity only after reproducible tests.
-- [ ] Prepare support, incident response, patching and recovery processes.
+- [ ] Profile draw calls, frame time, memory, thermal state and battery on physical devices.
+- [ ] Optimise city chunks, instanced geometry, LOD and asset streaming.
+- [ ] Test poor network, reconnect, background/resume and server restarts.
+- [ ] Run repeatable server/database load tests.
+- [ ] Complete security, privacy, moderation, accessibility and licence reviews.
+- [ ] Publish player capacity only after measured tests.
+- [ ] Decide whether a native Android gameplay package is needed after the browser client is stable.
 
 ## Release gates
 
-The 500-player ambition is not a current capacity claim. No public launch, fixed FPS, low-lag guarantee or 24/7 uptime promise should be made until the actual game and hosting stack pass documented tests.
+The current prototype is local-only. No production account, shared multiplayer, 500-player capacity, fixed frame rate, "zero lag" or 24/7 uptime claim is verified.

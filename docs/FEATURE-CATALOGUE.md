@@ -1,52 +1,62 @@
 # NEXUS RP — Feature Catalogue
 
-**Status:** Design catalogue. Features are planned unless marked implemented and verified in a deployed test environment.
+**Status:** The initial local prototype is identified below. All other entries are planned until implemented and verified.
 
-## Player experience
+## Implemented in the first local 3D prototype
 
-- Account registration, sign-in and recovery.
-- Character creation, selection and saved profiles.
-- Introductory tutorial and community rules.
-- Character levels, skills, achievements and reputation.
-- Player support, notices and community events.
+- Original procedural city block, roads, buildings, park trees and public-service markers.
+- Third-person player movement using Rapier physics.
+- Touch joystick, drag-to-look and on-screen action controls.
+- PC keyboard movement and pointer camera controls.
+- Local browser profile, virtual-dollar balance, level and experience.
+- Civilian career catalogue and sample shift reward progression.
+- Home/property and business listing previews.
+- Community organisation, transport, city map and event previews.
+- Adaptive render resolution and F3 performance overlay.
 
-## Shared city
+## Planned player experience
 
-- Original 3D city with districts, interiors and public places.
-- Android and PC clients intended to share accounts and world state.
-- Player presence and server-validated character state.
-- Map, navigation, travel and location markers.
+- Online account registration, login, recovery and character selection.
+- Character creation, clothing options, profiles, levels, skills and achievements.
+- Tutorial, onboarding, roleplay rules, inventory and saved preferences.
+- Friends, groups, community circles, messages, contacts and notices.
+- Player support, reporting, blocking and moderation.
 
-## Careers and community
+## Planned shared city
 
-- Civilian work, public services and community organisations.
-- Transport, taxi, delivery, vehicle maintenance and hospitality.
-- Education, campus clubs, news, parks and cultural events.
-- Applications, membership, schedules and progression.
+- Larger original 3D city with neighbourhoods, landmarks, public places and interiors.
+- Android and PC clients on the same authenticated world.
+- NPC residents, traffic, pedestrian life and service locations.
+- Map, navigation, public transport, taxi and travel services.
+- Day/night cycle and optional weather.
 
-## Economy and property
+## Planned careers and organisations
 
-- Audited virtual-currency ledger.
-- Employment and business activity.
-- Vehicle ownership, dealerships, garages and maintenance.
-- Property listings, rentals and home customisation.
-- Inventory, shops, business stock and transaction receipts.
+- Courier, logistics, retail, hospitality, public space maintenance and service jobs.
+- City administration, community council, medical/wellbeing, fire/rescue and community safety.
+- Education, campus clubs, news, recreation and cultural organisations.
+- Recruitment, ranks, schedules, training, duties, leader tools and audited pay records.
 
-## Social experience and trust
+## Planned property, vehicles and businesses
 
-- Friends, text chat, notices and events.
-- Player support, reports, blocking and moderation.
-- Privacy settings, account export and deletion.
-- Optional voice only after moderation, privacy and safety review.
+- Vehicle ownership, dealerships, garages, maintenance and customisation.
+- Home listings, rentals, ownership records and furnishing.
+- Player-run shops, restaurants and services.
+- Business profiles, employees, stock, orders and receipts.
+- Server-authoritative virtual-dollar balances and transaction history.
 
-## Operations
+## Planned operations
 
-- Staff permissions separated from in-game organisation membership.
-- Audit logging, backups, monitoring and recovery.
-- Secure secret storage and release signing.
-- Accessibility and physical-device testing.
-- Load tests for the chosen multiplayer server and database.
+- Online account and character persistence.
+- Staff dashboard with restricted roles and audit logs.
+- Moderation queues, support, privacy settings and player safety tooling.
+- Backups, monitoring, recovery, patch notes and deployment health.
+- Repeatable server and device load tests.
+
+## Not part of the NEXUS design
+
+The project focuses on civilian and community life systems, not violent gameplay or gambling mechanics.
 
 ## Capacity statement
 
-No concurrent-player capacity is currently verified. Capacity must be measured against the actual client, real-time server, database, network and production configuration before a public number is published.
+There is no online multiplayer capacity verified by the local prototype. Do not publish concurrent-player figures until the production game server, database, network and client mix pass repeatable load tests.
