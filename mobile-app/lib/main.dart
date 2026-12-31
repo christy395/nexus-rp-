@@ -74,7 +74,7 @@ class _NexusShellState extends State<NexusShell> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Row(
+        title: Row(
           children: [
             SvgPicture.asset('assets/nexus_logo.svg', width: 34, height: 34),
             SizedBox(width: 9),
