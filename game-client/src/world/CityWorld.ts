@@ -78,7 +78,7 @@ export function buildCity(scene: THREE.Scene, physics: PhysicsWorld): CityBuild 
     for (let j = -5; j <= 5; j++) {
       const segment = j * 44;
       setInstance(lines, li++, segment, 0.0, offset, 5, 0.025, 0.22, 0xe9dba8);
-      if (li < 180) setInstance(lines, li++, offset, 0.0, segment, 0.22, 0.025, 5, 0xe9dba8);
+      if (li < 242) setInstance(lines, li++, offset, 0.0, segment, 0.22, 0.025, 5, 0xe9dba8);
     }
   }
   lines.count = li;
