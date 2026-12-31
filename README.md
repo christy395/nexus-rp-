@@ -1,77 +1,74 @@
 # NEXUS RP
 
-NEXUS RP is a cross-platform city-life roleplay project. Its selected playable-game foundation is [Allworld](https://github.com/kromate/joinallworld), an open-source browser-based 3D life simulator.
+NEXUS RP is an original cross-platform city-life roleplay game project for Android and PC.
 
-The active direction is **Android-friendly browser gameplay + PC browser gameplay in one shared world**. FiveM/Qbox and remote Windows game streaming are no longer part of the active plan.
+## Current direction
 
-## Game foundation
+The project owner has chosen **Grand City Mobile RP** as a broad design reference for the kind of mobile roleplay experience NEXUS should aim for: a character-driven city, careers, transport, homes, businesses, social features and a persistent economy.
 
-The upstream Allworld source is fetched at a pinned revision into `game/allworld/`:
+That reference is inspiration only. NEXUS is not affiliated with the commercial game and does not copy its source code, maps, characters, artwork, audio, UI assets or branding. The exact public product name is ambiguous across similarly named listings, and no third-party game repository has been cleared for reuse. See [Product direction and IP boundaries](docs/PRODUCT-DIRECTION.md).
 
-- Source: https://github.com/kromate/joinallworld
-- Pinned commit: `aa311b97b84de533efe1b21f7c3a8d134fbc9f8b`
-- Current upstream licence: AGPL-3.0-or-later
-- Runtime: Vue 3, TypeScript, Three.js, Vite, Node.js and WebSockets
-- Node.js 22.18 or newer is required; Node.js 24 is recommended upstream.
+**Allworld, FiveM, Qbox and remote-play are retired.** They are not part of the active project architecture.
 
-### Run the game locally
+## What is in this repository now
 
-From the NEXUS repository root:
+- `mobile-app/`: Flutter Android companion/launcher prototype and APK update manager.
+- `backend/`: small Node.js API starter with a public project catalogue and health endpoint.
+- `index.html`: NEXUS project information portal.
+- `docs/`: architecture, feature design, organisation catalogue, device testing and roadmap.
+- `mobile-game/`: planned mobile gameplay client specifications.
+
+**Important:** There is not yet a complete playable 3D game client or production multiplayer world in this repository. The 3D engine and real-time networking stack are deliberately not selected until a small Android + PC prototype can be tested and the relevant licences can be verified.
+
+## Planned NEXUS experience
+
+- Original character creation, player profiles and progression.
+- A persistent, explorable 3D city with Android touch controls and PC keyboard/mouse support.
+- Civilian careers, public services, transport, delivery and hospitality.
+- Vehicle ownership, vehicle care, travel and dealerships using original or properly licensed assets.
+- Homes, rentals, furniture, property listings and player businesses.
+- Community organisations, education, events, news and social activities.
+- Multiplayer presence, chat, support, reporting, moderation and account safety.
+- Server-validated balances, purchases, careers, properties and progression.
+
+All items above are design goals unless explicitly marked as implemented and verified.
+
+## Development
+
+### Backend API
 
 ```sh
-node scripts/setup-allworld.mjs
-cd game/allworld
+cd backend
 npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite. To run the upstream type, build and test checks, use `npm run check` inside `game/allworld/`.
+The starter API exposes `GET /health` and `GET /v1/organisations`. It is a project catalogue, not a production game server or live player database.
 
-The first setup needs Git, internet access and enough local storage for the upstream source. The script pins a specific commit and will not overwrite an existing checkout.
+### Android companion app
 
-## What the foundation provides
+See [mobile-app/README.md](mobile-app/README.md) for Flutter setup, CI builds and signed APK update requirements.
 
-Allworld is an early-beta 3D life-simulation game. Its documented systems include:
+### Game client
 
-- Walkable 3D city and venue scenes, character creation and touch movement controls.
-- City maps, travel, transport and vehicles.
-- Careers, work shifts, missions, needs, shops and in-game money.
-- Homes, furniture, cooking, property and house visits.
-- Friends, messages, multiplayer presence, public chat and experimental voice.
-- Community government, elections, campus activities, events and casual table games.
-- A phone-style interface, maps, notifications and installable web-app support.
-
-See [Allworld's live feature reference](https://github.com/kromate/joinallworld/blob/main/docs/REFERENCE.md) and the [NEXUS integration notes](docs/ALLWORLD-INTEGRATION.md). Features in the upstream reference are not all equivalent to production-ready Grand RP systems.
-
-## Platforms and current limitations
-
-- **Android:** use a mobile browser / installable web app and the upstream touch controls. Allworld does not currently provide a finished native Android APK.
-- **PC:** use a modern desktop browser.
-- **Graphics:** Allworld uses a 3D Three.js world and performance-conscious scene loading. It is not GTA 6-level realism, and smooth performance on every phone has not been verified.
-- **Multiplayer capacity:** the upstream project's load and storage limits must be tested independently. NEXUS does not claim 500 concurrent players.
-- **Accounts:** the NEXUS account portal/API and the upstream Allworld guest/device identity are not yet connected. Do not assume NEXUS single sign-on or cross-device character transfer works.
-- **Organisations:** NEXUS-specific departments and expanded career systems are planned additions, not features already implemented by Allworld.
-
-## NEXUS-specific services
-
-- `backend/`: NEXUS API starter and service integration work.
-- `docs/`: design, architecture, integration, organisation plans and roadmap.
-- `game/`: Allworld source setup instructions; the actual upstream checkout is kept locally and ignored by Git.
-- `mobile-app/`: Flutter companion-app prototype. It is not yet a native client for Allworld gameplay.
-- `scripts/`: development setup utilities.
-- `server/`: historical FiveM/Qbox files retained for reference only; they are not the active game runtime.
+See [Mobile game client plan](docs/MOBILE-GAME-CLIENT.md). The game engine is still an explicit architecture decision; do not assume Unreal, Unity, FiveM, Allworld or another engine until the prototype and licence review are complete.
 
 ## Important documents
 
-- [Allworld integration and licence notes](docs/ALLWORLD-INTEGRATION.md)
+- [Product direction and IP boundaries](docs/PRODUCT-DIRECTION.md)
 - [Game design](docs/GAME-DESIGN.md)
 - [Architecture](docs/ARCHITECTURE.md)
-- [NEXUS organisations and careers plan](docs/ORGANISATIONS.md)
+- [Feature catalogue](docs/FEATURE-CATALOGUE.md)
+- [Organisations and careers](docs/ORGANISATIONS.md)
+- [Mobile game client plan](docs/MOBILE-GAME-CLIENT.md)
+- [Device test matrix](docs/DEVICE-TEST-MATRIX.md)
 - [Roadmap](docs/ROADMAP.md)
-- [Third-party notices](THIRD_PARTY.md)
+- [Security and privacy](docs/SECURITY-AND-PRIVACY.md)
+
+## Capacity and quality
+
+The long-term ambition is a stable shared world with room to grow. No 500-player capacity, guaranteed frame rate, low-latency region or production uptime has been proven. Publish those claims only after repeatable tests against the actual game client, networking stack, database and hosting environment.
 
 ## Licensing
 
-The NEXUS root [MIT licence](LICENSE) applies to NEXUS-authored files only. The separately fetched Allworld source is licensed under **AGPL-3.0-or-later** and keeps its own `LICENSE`, `NOTICE.md`, copyright notices and third-party asset attributions. If NEXUS operates a modified Allworld version as a network service, AGPL section 13 requires offering users the complete corresponding source of that modified version under the same licence. Read [the integration licence notes](docs/ALLWORLD-INTEGRATION.md#licence-obligations) before deploying or distributing it.
-
-The old FiveM/Qbox documents are historical references only. They are not active setup instructions for NEXUS RP.
+The root MIT licence applies to NEXUS-authored files in this repository. Every future engine, library, sound, model, texture, font and map asset must be checked against its own licence and recorded in [THIRD_PARTY.md](THIRD_PARTY.md). Do not add proprietary game files or assets without explicit permission.
