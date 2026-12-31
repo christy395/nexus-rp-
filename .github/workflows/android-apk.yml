@@ -64,7 +64,6 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import re
 
           manifest = Path("android/app/src/main/AndroidManifest.xml")
           text = manifest.read_text()
@@ -74,7 +73,7 @@ jobs:
           ]
           for permission in permissions:
               if permission.split('"')[1] not in text:
-                  text = text.replace("<application", permission + "\n    <application", 1)
+                  text = text.replace("<application", permission + "\\n    <application", 1)
           manifest.write_text(text)
 
           settings = Path("android/settings.gradle.kts")
@@ -90,7 +89,7 @@ jobs:
                   changed = True
           if not changed and not any("2.3.20" in line for line in lines):
               raise SystemExit("Could not update the Kotlin Android plugin version.")
-          settings.write_text("\n".join(lines) + "\n")
+          settings.write_text("\\n".join(lines) + "\\n")
           PY
 
       - name: Configure stable signing for tagged mobile releases
@@ -118,7 +117,7 @@ jobs:
           path = Path("android/app/build.gradle.kts")
           text = path.read_text()
           if "val nexusSigningFile" not in text:
-              text = "import java.util.Properties\n\n" + text
+              text = "import java.util.Properties\\n\\n" + text
               text = text.replace(
                   "android {",
                   """val nexusSigningProperties = Properties()
@@ -182,7 +181,7 @@ jobs:
       - name: Download APK artifact
         uses: actions/download-artifact@v4
         with:
-          name: nexus-rp-android-companion
+          name: nexus-rp-android-game
           path: release-assets
 
       - name: Prepare release assets and checksum
