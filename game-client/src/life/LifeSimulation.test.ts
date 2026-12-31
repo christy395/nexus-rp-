@@ -41,9 +41,9 @@ describe('NEXUS local career progression', () => {
 
 describe('NEXUS local vehicle and community previews', () => {
   it('purchases a catalogue vehicle in the local demo profile', () => {
-    const updated = purchaseVehicle(createProfile(), 'compact');
+    const updated = purchaseVehicle({ ...createProfile(), dollars: 10000 }, 'compact');
     expect(updated.ownedVehicleIds).toContain('compact');
-    expect(updated.dollars).toBe(1200 - 4200);
+    expect(updated.dollars).toBe(10000 - 4200);
   });
 
   it('does not charge twice for an already-owned demo vehicle', () => {
