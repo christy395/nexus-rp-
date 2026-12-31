@@ -158,7 +158,7 @@ class _NexusShellState extends State<NexusShell> {
         const _InfoCard(
           icon: Icons.phone_android_rounded,
           title: 'Mobile game',
-          subtitle: 'Remote play will stream the same FiveM + Qbox world from a Windows gaming session.'
+          subtitle: 'Remote play will stream the same FiveM + Qbox world from a Windows gaming session.',
           status: 'Remote play not built yet',
         ),
         const SizedBox(height: 10),
@@ -226,7 +226,7 @@ class _NexusShellState extends State<NexusShell> {
             style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
         const SizedBox(height: 6),
         const Text(
-          'These are prototype mobile remote-play preferences. They will tune stream quality and the remote PC graphics profile; the game itself runs in FiveM on a Windows gaming session. Streaming is not connected yet.'
+          'These are prototype mobile remote-play preferences. They will tune stream quality and the remote PC graphics profile; the game itself runs in FiveM on a Windows gaming session. Streaming is not connected yet.',
           style: TextStyle(color: Colors.white60, height: 1.4),
         ),
         const SizedBox(height: 18),
