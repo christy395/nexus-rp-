@@ -283,9 +283,7 @@ class _OnlineServerCardState extends State<_OnlineServerCard> {
               IconButton(
                 tooltip: 'Refresh online status',
                 onPressed: _refreshing ? null : () => unawaited(_refreshStatus()),
-                icon: _refreshing
-                    ? const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Icon(Icons.refresh_rounded),
+                icon: Icon(_refreshing ? Icons.sync_rounded : Icons.refresh_rounded),
                 color: const Color(0xFFE7D5FF),
               ),
             ],
