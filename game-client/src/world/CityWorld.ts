@@ -162,7 +162,7 @@ export async function buildCity(
       if (Math.abs(gx) < 1 && Math.abs(gz) < 1) continue;
       if (rng.chance(0.18)) continue;
       const x = gx * 44 + 22 + rng.range(-3, 3);
-      const z = gz * 44 + 22 + rng.range(-4, 4);
+      const z = gz * 44 + 22 + rng.range(-3, 3);
       if (Math.abs(x) < 18 && Math.abs(z) < 18) continue;
       const width = rng.range(12, 20);
       const depth = rng.range(11, 19);
