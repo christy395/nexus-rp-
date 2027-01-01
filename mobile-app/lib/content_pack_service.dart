@@ -138,6 +138,17 @@ class NexusContentPackService {
 
     final safeVersion =
         pack.version.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '-');
+    var notificationPermission = await downloader.permissions
+        .status(PermissionType.notifications);
+    if (notificationPermission != PermissionStatus.granted) {
+      notificationPermission = await downloader.permissions
+          .request(PermissionType.notifications);
+    }
+    final hints = <TransferHint>{TransferHint.largeFile};
+    if (notificationPermission == PermissionStatus.granted) {
+      hints.add(TransferHint.userInitiated);
+    }
+
     final task = DownloadTask(
       url: pack.downloadUrl,
       filename: 'nexus-city-' + safeVersion + '.zip',
@@ -146,7 +157,7 @@ class NexusContentPackService {
       updates: Updates.statusAndProgress,
       allowPause: true,
       retries: 4,
-      transferHints: {TransferHint.largeFile, TransferHint.userInitiated},
+      transferHints: hints,
       taskId: 'nexus-city-' + safeVersion,
     );
 
