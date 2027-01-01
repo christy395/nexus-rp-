@@ -165,7 +165,7 @@ jobs:
         run: flutter test
 
       - name: Build release APK
-        run: flutter build apk --release
+        run: flutter build apk --release --build-number="$GITHUB_RUN_NUMBER"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
