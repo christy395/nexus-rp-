@@ -8,7 +8,9 @@ import 'launcher_screens.dart';
 void main() => runApp(const NexusApp());
 
 class NexusApp extends StatelessWidget {
-  const NexusApp({super.key});
+  const NexusApp({super.key, this.enableStartupUpdateCheck = true});
+
+  final bool enableStartupUpdateCheck;
 
   @override
   Widget build(BuildContext context) {
@@ -25,13 +27,15 @@ class NexusApp extends StatelessWidget {
         scaffoldBackgroundColor: const Color(0xFF090A10),
         useMaterial3: true,
       ),
-      home: const NexusShell(),
+      home: NexusShell(enableStartupUpdateCheck: enableStartupUpdateCheck),
     );
   }
 }
 
 class NexusShell extends StatefulWidget {
-  const NexusShell({super.key});
+  const NexusShell({super.key, this.enableStartupUpdateCheck = true});
+
+  final bool enableStartupUpdateCheck;
 
   @override
   State<NexusShell> createState() => _NexusShellState();
@@ -39,6 +43,47 @@ class NexusShell extends StatefulWidget {
 
 class _NexusShellState extends State<NexusShell> {
   int _tab = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.enableStartupUpdateCheck) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _checkForUpdateOnLaunch();
+      });
+    }
+  }
+
+  Future<void> _checkForUpdateOnLaunch() async {
+    try {
+      final release = await AppUpdateService.checkForUpdate();
+      if (!mounted || release == null) return;
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('NEXUS RP update available'),
+          content: Text(
+            'Version ${release.version} is ready. Open Settings to download and verify the update.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('LATER'),
+            ),
+            FilledButton(
+              onPressed: () {
+                Navigator.of(dialogContext).pop();
+                if (mounted) setState(() => _tab = 2);
+              },
+              child: const Text('OPEN UPDATES'),
+            ),
+          ],
+        ),
+      );
+    } catch (_) {
+      // Keep offline launches quiet. The Settings updater shows a retryable error.
+    }
+  }
 
   static const organisations = <Map<String, String>>[
     {'name': 'NEXUS City Hall', 'category': 'Public services'},
