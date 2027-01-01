@@ -1,12 +1,16 @@
 {
   "name": "nexus-rp-api",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "NEXUS RP shared API starter",
+  "description": "NEXUS RP account and community API",
   "type": "module",
   "scripts": {
     "start": "node src/index.js",
-    "dev": "node --watch src/index.js"
+    "dev": "node --watch src/index.js",
+    "check": "node --check src/index.js"
+  },
+  "dependencies": {
+    "pg": "^8.16.3"
   },
   "engines": {
     "node": ">=20"
