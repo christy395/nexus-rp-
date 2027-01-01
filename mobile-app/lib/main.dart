@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import 'app_update_card.dart';
 import 'account_screen.dart';
+import 'account_service.dart';
 import 'content_pack_card.dart';
 import 'game_screen.dart';
 import 'launcher_screens.dart';
@@ -335,9 +336,39 @@ class _NexusShellState extends State<NexusShell> {
             Navigator.of(context).pop();
             _openGame();
           },
+          onJoinOnlineCity: () {
+            _joinOnlineCity();
+          },
         ),
       ),
     );
+  }
+
+  Future<void> _joinOnlineCity() async {
+    final account = NexusAccountService();
+    try {
+      final token = await account.readAccessToken();
+      if (!mounted) return;
+      if (token == null || token.isEmpty) {
+        _notice('Sign in and create a character to join NEXUS Online.');
+        _openAccount();
+        return;
+      }
+
+      final user = await account.restoreSession();
+      if (!mounted) return;
+      if (user == null || user.character == null) {
+        _notice('Create your NEXUS character before joining the online city.');
+        _openAccount();
+        return;
+      }
+
+      Navigator.of(context).pop();
+      _openGame(onlineRequested: true);
+    } catch (error) {
+      if (!mounted) return;
+      _notice('Could not verify your NEXUS account: $error');
+    }
   }
 
   void _openStore() {
@@ -411,8 +442,12 @@ class _NexusShellState extends State<NexusShell> {
     );
   }
 
-  void _openGame() {
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const GameScreen()));
+  void _openGame({bool onlineRequested = false}) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => GameScreen(onlineRequested: onlineRequested),
+      ),
+    );
   }
 
     void _notice(String message) {
