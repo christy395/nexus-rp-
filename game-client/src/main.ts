@@ -468,7 +468,7 @@ function handlePanelAction(event: Event): void {
   } else if (action === 'review-family' && id) {
     const applicationId = button.dataset.application;
     const decision = button.dataset.decision;
-    if (!applicationId || !['approve','reject'].includes(decision ?? '')) return;
+    if (!applicationId || (decision !== 'approve' && decision !== 'reject')) return;
     button.disabled = true;
     void onlineJobAction('/api/families/' + encodeURIComponent(id) + '/applications/' + encodeURIComponent(applicationId) + '/review', {decision})
       .then(() => { toast(decision === 'approve' ? 'Family request approved.' : 'Family request rejected.'); void loadServerFamilies(); })
