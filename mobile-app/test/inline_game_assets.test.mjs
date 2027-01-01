@@ -18,7 +18,11 @@ test('inliner preserves dollar replacement tokens in CSS and JavaScript', async 
     const assets = path.join(root, 'assets');
     await mkdir(assets);
     const css = "/* literal CSS tokens: $$ $& $' */\nbody { --literal: \"$& $$ $'\"; }\n";
-    const js = "/* literal JS tokens: $     const js = "/* literal JS tokens: $$ $& $' */\nconst marker = \"$$ $& $'\";\nconsole.log(marker);\n";
+    const js = String.raw`/* literal JS tokens: $$ $& $' */
+const marker = "$$ $& $'";
+console.log(marker);
+void import('./assets/physics.js');
+`;
     const cssPath  = path.join(assets, 'app.css');
     const jsPath = path.join(assets, 'app.js');
     const physicsPath = path.join(assets, 'physics.js');
