@@ -32,21 +32,32 @@ function addFixedBox(world: PhysicsWorld, x: number, y: number, z: number, hx: n
   world.createCollider(RAPIER.ColliderDesc.cuboid(hx, hy, hz).setFriction(0.9), body);
 }
 
-function setInstance(mesh: THREE.InstancedMesh, index: number, x: number, y: number, z: number, sx: number, sy: number, sz: number, color: number, yaw = 0): void {
-  const matrix = new THREE.Matrix4();
-  const position = new THREE.Vector3(x, y, z);
-  const rotation = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, 0));
-  const scale = new THREE.Vector3(sx, sy, sz);
-  matrix.compose(position, rotation, scale);
-  mesh.setMatrixAt(index, matrix);
-  mesh.setColorAt(index, new THREE.Color(color));
+const instanceMatrix = new THREE.Matrix4();
+const instancePosition = new THREE.Vector3();
+const instanceRotation = new THREE.Quaternion();
+const instanceEuler = new THREE.Euler();
+const instanceScale = new THREE.Vector3();
+const instanceColor = new THREE.Color();
+
+function nextCityFrame(): Promise<void> {
+  return new Promise((resolve) => requestAnimationFrame(() => resolve()));
 }
 
-export function buildCity(
+function setInstance(mesh: THREE.InstancedMesh, index: number, x: number, y: number, z: number, sx: number, sy: number, sz: number, color: number, yaw = 0): void {
+  instanceMatrix.compose(
+    instancePosition.set(x, y, z),
+    instanceRotation.setFromEuler(instanceEuler.set(0, yaw, 0)),
+    instanceScale.set(sx, sy, sz),
+  );
+  mesh.setMatrixAt(index, instanceMatrix);
+  mesh.setColorAt(index, instanceColor.set(color));
+}
+
+export async function buildCity(
   scene: THREE.Scene,
   physics: PhysicsWorld,
-  options: { mobile?: boolean } = {},
-): CityBuild {
+  options: { mobile?: boolean; onProgress?: (stage: string) => void } = {},
+): Promise<CityBuild> {
   const mobile = options.mobile === true;
   const rng = Random.fromString('nexus-city-block-v1');
   const ground = new THREE.Mesh(
@@ -107,11 +118,14 @@ export function buildCity(
   sidewalks.instanceMatrix.setUsage(THREE.StaticDrawUsage);
   sidewalks.instanceMatrix.needsUpdate = true;
   scene.add(sidewalks);
+  options.onProgress?.('Roads and neighbourhood streets ready');
+  await nextCityFrame();
 
   // Decorative streetlights mark the main junctions. Emissive heads avoid costly real-time point lights.
   const lampPositions: Array<[number, number]> = [];
-  for (let gx = -4; gx <= 4; gx += 2) {
-    for (let gz = -4; gz <= 4; gz += 2) lampPositions.push([gx * 44 + 8.6, gz * 44 + 8.6]);
+  const lampGridStep = mobile ? 4 : 2;
+  for (let gx = -4; gx <= 4; gx += lampGridStep) {
+    for (let gz = -4; gz <= 4; gz += lampGridStep) lampPositions.push([gx * 44 + 8.6, gz * 44 + 8.6]);
   }
   const lampPosts = new THREE.InstancedMesh(
     new THREE.CylinderGeometry(0.09, 0.15, 5.4, 6),
@@ -132,9 +146,11 @@ export function buildCity(
   lampPosts.instanceMatrix.needsUpdate = true;
   lampHeads.instanceMatrix.needsUpdate = true;
   scene.add(lampPosts, lampHeads);
+  options.onProgress?.('Street lighting ready · generating buildings');
+  await nextCityFrame();
 
   // Original generated city blocks: low-poly buildings, varied heights and a small material palette.
-  const buildingCount = mobile ? 38 : 54;
+  const buildingCount = mobile ? 28 : 54;
   const buildingMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.86, metalness: 0.04 });
   const buildings = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), buildingMaterial, buildingCount);
   buildings.instanceMatrix.setUsage(THREE.StaticDrawUsage);
@@ -155,7 +171,7 @@ export function buildCity(
       const yaw = rng.range(-0.04, 0.04);
       setInstance(buildings, bi, x, height / 2, z, width, height, depth, color, yaw);
       buildingRecords.push({ x, z, width, depth, height, yaw });
-      if (bi < 30) addFixedBox(physics, x, height / 2, z, width / 2, height / 2, depth / 2);
+      if (bi < (mobile ? 16 : 30)) addFixedBox(physics, x, height / 2, z, width / 2, height / 2, depth / 2);
       bi++;
     }
   }
@@ -166,7 +182,7 @@ export function buildCity(
   // One instanced window batch adds facade depth without creating thousands of scene objects.
   const windowSpecs: Array<{ x: number; y: number; z: number; yaw: number; color: number }> = [];
   const addWindow = (building: typeof buildingRecords[number], localX: number, localZ: number, y: number, yaw: number): void => {
-    if (windowSpecs.length >= (mobile ? 900 : 2600)) return;
+    if (windowSpecs.length >= (mobile ? 420 : 2600)) return;
     const c = Math.cos(building.yaw);
     const s = Math.sin(building.yaw);
     windowSpecs.push({
@@ -217,10 +233,12 @@ export function buildCity(
   roofCaps.instanceMatrix.setUsage(THREE.StaticDrawUsage);
   roofCaps.instanceMatrix.needsUpdate = true;
   scene.add(roofCaps);
+  options.onProgress?.(`${bi} buildings generated · adding city details`);
+  await nextCityFrame();
 
   // Park trees are also instanced; they have no per-frame update work.
   const treePositions: Array<[number, number, number]> = [];
-  for (let i = 0; i < (mobile ? 16 : 24); i++) treePositions.push([rng.range(-21, 21), 0, rng.range(-98, -58)]);
+  for (let i = 0; i < (mobile ? 12 : 24); i++) treePositions.push([rng.range(-21, 21), 0, rng.range(-98, -58)]);
   const trunks = new THREE.InstancedMesh(
     new THREE.CylinderGeometry(0.55, 0.7, 4, 6),
     new THREE.MeshStandardMaterial({ color: 0x74513d, roughness: 1 }),
@@ -238,6 +256,8 @@ export function buildCity(
   trunks.instanceMatrix.needsUpdate = true;
   crowns.instanceMatrix.needsUpdate = true;
   scene.add(trunks, crowns);
+  options.onProgress?.('Parks and green spaces ready');
+  await nextCityFrame();
 
   // A simple public square and a few benches.
   const plaza = new THREE.Mesh(
@@ -287,5 +307,7 @@ export function buildCity(
     return point;
   });
 
+  options.onProgress?.('City services and landmarks ready');
+  await nextCityFrame();
   return { points, buildingCount: bi };
 }
