@@ -1,8 +1,15 @@
+declare global {
+  interface Window {
+    __NEXUS_AUTH_TOKEN?: string;
+  }
+}
+
 import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { buildCity, type CityPoint } from './world/CityWorld';
 import { PlayerInput } from './engine/PlayerInput';
 import { PerformanceCounters } from './engine/PerformanceCounters';
+import { CityConnection, type CityPlayerState, type CityConnectionStatus } from './online/CityConnection';
 import {
   applyShift,
   BUSINESSES,
@@ -32,9 +39,10 @@ const interactionHint = document.querySelector<HTMLElement>('#interaction-hint')
 const perfElement = document.querySelector<HTMLElement>('#perf');
 const toastElement = document.querySelector<HTMLElement>('#toast');
 const joystick = document.querySelector<HTMLElement>('#joystick');
+const onlineStatusElement = document.querySelector<HTMLElement>('#online-status');
 const loadingMessage = loading?.querySelector<HTMLElement>('span');
 
-if (!canvas || !loading || !loadingMessage || !panel || !panelTitle || !panelEyebrow || !panelContent || !interactionHint || !perfElement || !toastElement || !joystick) {
+if (!canvas || !loading || !loadingMessage || !panel || !panelTitle || !panelEyebrow || !panelContent || !interactionHint || !perfElement || !toastElement || !joystick || !onlineStatusElement) {
   throw new Error('NEXUS RP game client is missing required page elements.');
 }
 
@@ -58,6 +66,7 @@ let nearestPoint: CityPoint | null = null;
 let activePanel = '';
 let lastHudUpdate = 0;
 let fpsVisible = false;
+let remoteOnlineCount = 0;
 
 function nextFrame(): Promise<void> {
   return new Promise((resolve) => requestAnimationFrame(() => resolve()));
@@ -432,6 +441,85 @@ function interactWithPoint(point: CityPoint | null): void {
   else openPanel('more');
 }
 
+type RemotePlayerVisual = {
+  group: THREE.Group;
+  target: THREE.Vector3;
+  targetHeading: number;
+};
+
+const remotePlayers = new Map<string, RemotePlayerVisual>();
+const remoteBodyGeometry = new THREE.CapsuleGeometry(0.34, 0.82, 4, 8);
+const remoteHeadGeometry = new THREE.SphereGeometry(0.24, 10, 8);
+const remoteBodyMaterial = new THREE.MeshStandardMaterial({ color: 0x4a78a8, roughness: 0.88 });
+const remoteHeadMaterial = new THREE.MeshStandardMaterial({ color: 0xd3aa86, roughness: 0.95 });
+
+function setOnlineStatus(status: CityConnectionStatus, message?: string): void {
+  if (status === 'online') {
+    onlineStatusElement!.textContent = `ONLINE · ${remoteOnlineCount}`;
+    onlineStatusElement!.dataset.state = 'online';
+  } else if (status === 'connecting') {
+    onlineStatusElement!.textContent = 'CONNECTING';
+    onlineStatusElement!.dataset.state = 'connecting';
+  } else if (status === 'error') {
+    onlineStatusElement!.textContent = 'SIGN-IN NEEDED';
+    onlineStatusElement!.dataset.state = 'error';
+    if (message) toast(message);
+  } else {
+    onlineStatusElement!.textContent = 'OFFLINE DEMO';
+    onlineStatusElement!.dataset.state = 'offline';
+  }
+}
+
+function updateRemotePlayers(players: CityPlayerState[], online: number): void {
+  remoteOnlineCount = online;
+  if (onlineStatusElement!.dataset.state === 'online') {
+    onlineStatusElement!.textContent = `ONLINE · ${online}`;
+  }
+  const seen = new Set<string>();
+  for (const state of players) {
+    if (state.id === profile.displayName || !Number.isFinite(state.x) || !Number.isFinite(state.z)) continue;
+    seen.add(state.id);
+    let remote = remotePlayers.get(state.id);
+    if (!remote) {
+      const group = new THREE.Group();
+      const body = new THREE.Mesh(remoteBodyGeometry, remoteBodyMaterial);
+      body.position.y = 0.12;
+      const head = new THREE.Mesh(remoteHeadGeometry, remoteHeadMaterial);
+      head.position.y = 0.9;
+      group.add(body, head);
+      scene.add(group);
+      remote = {
+        group,
+        target: new THREE.Vector3(state.x, 1.075, state.z),
+        targetHeading: state.heading,
+      };
+      remotePlayers.set(state.id, remote);
+    }
+    remote.target.set(state.x, 1.075, state.z);
+    remote.targetHeading = state.heading;
+  }
+  for (const [id, remote] of remotePlayers) {
+    if (seen.has(id)) continue;
+    scene.remove(remote.group);
+    remotePlayers.delete(id);
+  }
+}
+
+const cityConnection = new CityConnection({
+  onStatus: setOnlineStatus,
+  onSnapshot: updateRemotePlayers,
+  onWelcome: (character) => {
+    toast(`Welcome to NEXUS City, ${character.name}.`);
+  },
+});
+
+function connectFromAndroidBridge(): void {
+  const token = window.__NEXUS_AUTH_TOKEN;
+  if (token) void cityConnection.connect(token);
+}
+
+window.addEventListener('nexus-auth-ready', connectFromAndroidBridge);
+
 function updateQuality(realDt: number): void {
   if (counters.fps > 0 && counters.fps < 45) {
     lowFpsSeconds += realDt;
@@ -505,6 +593,19 @@ function frame(now: number): void {
   leftArm.rotation.x = -walkCycle * 0.6;
   rightArm.rotation.x = walkCycle * 0.6;
   nearestPoint = nearestCityPoint(bodyPosition);
+  const playerVelocity = playerBody.linvel();
+  cityConnection.sendPosition({
+    x: bodyPosition.x,
+    z: bodyPosition.z,
+    heading: cameraYaw,
+    speed: Math.hypot(playerVelocity.x, playerVelocity.z),
+    mode: 'walk',
+    running: movement.x !== 0 || movement.z !== 0,
+  });
+  for (const remote of remotePlayers.values()) {
+    remote.group.position.lerp(remote.target, 1 - Math.exp(-10 * realDt));
+    remote.group.rotation.y = remote.targetHeading;
+  }
   if (nearestPoint) {
     interactionHint!.textContent = `${nearestPoint.name.toUpperCase()} · TAP INTERACT`;
     interactionHint!.classList.add('visible');
@@ -561,12 +662,14 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight, false);
 });
 updateHud();
+connectFromAndroidBridge();
 loadingMessage.textContent = 'Ready · entering NEXUS City';
 loading.classList.add('loaded');
 toast(`NEXUS City ready · ${city.buildingCount} original buildings generated`);
 requestAnimationFrame(frame);
 
 window.addEventListener('beforeunload', () => {
+  cityConnection.disconnect();
   saveProfile(profile);
   physics.free();
   renderer.dispose();
