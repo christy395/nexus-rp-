@@ -110,7 +110,8 @@ let onlineCharacter: { level: number; cash: number } | null = null;
 let rafId = 0;
 
 function nextFrame(): Promise<void> {
-  return new Promise((resolve) => requestAnimationFrame(() => resolve()));
+  // Startup must not depend on WebView's animation-frame scheduler being active.
+  return new Promise((resolve) => window.setTimeout(resolve, 16));
 }
 
 function toast(message: string): void {
