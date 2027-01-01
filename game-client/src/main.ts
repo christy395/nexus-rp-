@@ -529,6 +529,7 @@ const shoeMaterial = new THREE.MeshStandardMaterial({ color: 0x17202b, roughness
 
 function applyResidentStyle(cosmeticId = profile.equippedCosmeticId): void {
   const style = RESIDENT_COSMETICS.find((item) => item.id === cosmeticId) ?? RESIDENT_COSMETICS[0];
+  if (!style) return;
   jacketMaterial.color.setHex(style.jacketColor);
   trouserMaterial.color.setHex(style.trouserColor);
   shoeMaterial.color.setHex(style.shoeColor);
