@@ -122,8 +122,7 @@ function toast(message: string): void {
 
 function updateHud(): void {
   document.querySelector('#level')!.textContent = `LEVEL ${onlineCharacter?.level ?? profile.level}`;
-  document.querySelector('#cash')!.textContent = `$${(onlineCharacter?.cash ?? profile.dollars).toLocaleString('en-US')}`;
-}
+  document.querySelector('#cash')!.textContent = `${(onlineCharacter?.cash ?? profile.dollars).toLocaleString('en-US')}`;
 }
 
 function openPanel(kind: string): void {
@@ -627,7 +626,7 @@ const cityConnection = new CityConnection({
     onlineCharacter = { level: character.level, cash: character.cash };
     updateHud();
     toast('Welcome to NEXUS City, ' + character.name + '.');
-  },  },
+  },
 });
 
 function connectFromAndroidBridge(): void {
