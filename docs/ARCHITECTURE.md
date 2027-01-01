@@ -1,55 +1,43 @@
 # NEXUS RP architecture
 
-## Selected 3D client foundation
+## Client foundation
 
-NEXUS uses a **LEONIDA-inspired technical foundation** with TypeScript, Three.js, Rapier physics and Vite. The project adapts selected MIT-licensed seeded-random and performance-counter utilities from LEONIDA and preserves its MIT notice in game-client/THIRD_PARTY_LEONIDA_LICENSE.txt.
+NEXUS uses a LEONIDA-inspired TypeScript + Three.js + Rapier + Vite foundation. Selected helper patterns are MIT-licensed and their notice is preserved in `game-client/THIRD_PARTY_LEONIDA_LICENSE.txt`. NEXUS's city, gameplay, controls and user interface are original.
 
-The NEXUS game world, city layout, player-life logic, UI, touch controls and content are original NEXUS work. The implementation does not import LEONIDA's full game systems or its setting/characters.
+## Current components
 
-## Current repository components
+- `game-client/`: browser 3D city prototype, touch and PC input, local demo profile and city-life preview systems.
+- `mobile-app/`: Flutter Android launcher, account sign-in, character creation, secure token storage, background content download and APK updater. It bundles the web client; it is not a native 3D engine build.
+- `cloudflare/nexus-rp-api/index.js`: source snapshot of the deployed Cloudflare Worker.
+- `backend/`: separate Node.js/PostgreSQL API starter; not the default production endpoint for the Android APK.
+- `docs/`: design, feature inventory, testing and deployment notes.
 
-- game-client/: original browser 3D client. The first vertical slice contains a generated city block, third-person movement, Android touch controls, local demo profile, starter careers, home/business previews, city markers and adaptive render scaling.
-- mobile-app/: Flutter companion/launcher prototype with APK update support. It is not yet the 3D gameplay client.
-- backend/: Node.js API starter and a planned boundary for accounts, community data and authoritative game services.
-- index.html: project information portal.
-- docs/: game design, feature inventory, architecture, device matrix and roadmap.
+## Cloudflare services
 
-The current game client is a local browser prototype. It does not yet provide online accounts, shared multiplayer, a persistent online character database or a production game server.
+The active API URL is `https://nexus-rp-api.christygijo82.workers.dev`. The deployed Worker is named `nexus-rp-api` and binds:
+- D1 database `nexus-rp-db` for users, characters, progress, job runs, virtual-dollar ledger, organisations/factions, families, and admin audit records.
+- Durable Object class `CityRoom` via `CITY_ROOMS` for authenticated WebSocket sessions, player presence, position snapshots and chat.
 
-## Intended online architecture
+The Worker supports API routes for account registration/login, profile, character creation, career shifts, faction applications, families, organisation shifts, leaderboard and protected staff actions. Check the Worker source and [Cloudflare deployment notes](CLOUDFLARE-DEPLOYMENT.md) for exact routes/configuration.
 
-Android touch client and PC keyboard/mouse client are intended to connect to an authenticated NEXUS game session, authoritative game services, persistent account/character data, economy and world state, with monitoring and moderation.
+## Integration boundary
 
-This is the target architecture, not a live deployment. The browser must request an action; the server will validate it before changing a character, balance, career, home, business or organisation record.
+The Android account screen now calls the deployed Worker. The browser 3D game client still uses local demo profile and career/property/vehicle state. Its online login flow, secure-token bridge, authoritative character loading and realtime WebSocket movement integration remain future work. Do not treat the current local UI as online persistent gameplay.
 
-## Engine and performance design
+## Authority and trust
 
-- Use Three.js for rendering and Rapier for collision/physics.
-- Keep scene geometry instanced and use chunking as the city grows.
-- Reuse objects in update loops; avoid repeated allocations and scene-wide traversals in hot paths.
-- Keep real-time shadows disabled on the initial mobile profile; add optional quality settings only after device testing.
-- Use distance fog, adaptive render resolution, simple materials and streamed city content.
-- Keep physics on a fixed timestep with a bounded number of catch-up steps.
-- Measure median and 95th-percentile frame time, memory, draw calls, input delay, battery and thermal behavior.
+The Worker validates bearer sessions, account creation, character names, job durations and reward claims on the server. Wallet changes, XP and faction/family actions are server-owned. Do not trust browser-supplied balances, IDs, ranks or permissions. Staff access is based on explicit Worker environment allow-lists and auditable actions; do not hard-code staff usernames into source.
 
-The aim is responsive play on supported phones and desktop PCs. Zero lag, universal compatibility and fixed FPS cannot be guaranteed. A practical first gate is a stable, measurable 30 FPS low-quality profile on the defined baseline phone, then higher profiles where the hardware supports them.
+Before a public launch, add and test account recovery, email/contact verification if required, account deletion/data export, moderation/report flows, operational backups and disaster recovery. Use HTTPS only and never commit secrets.
 
-## Android and PC
+## Networking and capacity
 
-Android currently uses the browser client with an on-screen joystick, drag-to-look and touch actions. PC uses keyboard movement and pointer camera controls. Both clients are intended to use the same authenticated world when online services are implemented.
+The current city Durable Object is a useful initial realtime room. Its configured online cap defaults to 200 unless overridden. A single Durable Object city room and the current implementation are not evidence of 200 or 500 player performance. Load-test the actual service and redesign/shard rooms if required; measure reconnects, update frequency, CPU, memory, persistence, network latency and failure recovery.
 
-A native Android gameplay APK is not provided by the current 3D client. The existing Flutter app remains a companion/launcher prototype.
+## Performance
 
-## Shared game authority and security
+Use instancing, chunking, reusable objects, simple materials, disabled real-time shadows on the mobile profile, adaptive render resolution, distance fog and fixed-step physics with bounded catch-up. Measure device startup, median/p95 frame time, memory, draw calls, input latency, battery and thermal behavior. Do not promise zero lag or fixed FPS.
 
-The future server must own canonical character identity, progression, virtual dollars, careers, homes, business records and organisation permissions. Use short-lived sessions, server-side validation, idempotent transactions, audit records, rate limits, backups, recovery, account deletion and data export.
+## Content delivery
 
-Do not trust browser-supplied balances, user IDs, ranks or permissions. Keep staff/admin access separate from in-game community membership.
-
-## Scale and multiplayer
-
-The 500-player goal remains an ambition, not a supported capacity claim. The local prototype has no multiplayer networking. Before publishing capacity, load-test the exact production server, database and network, and measure action latency, socket stability, persistence, CPU, memory and recovery.
-
-## Content boundary
-
-NEXUS focuses on original city-life systems: civilian careers, transport, homes, businesses, public services, education, social features and community events. The project does not build violent gameplay or gambling systems.
+The Android launcher can download a city pack in the background, resume transfers, check SHA-256 and install it into app-private storage. The current procedural prototype pack is small; a true multi-GB world requires authored and licensed content, modular packs and a suitable CDN. Cloudflare R2 is not enabled in the connected account, so current release delivery is via GitHub Releases.
