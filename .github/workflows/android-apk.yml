@@ -54,6 +54,13 @@ jobs:
       - name: Inline game assets for Android WebView
         run: node inline-game-assets.mjs assets/game/index.html
 
+      - name: Build downloadable city content pack
+        run: |
+          cd assets/game
+          zip -qr ../../nexus-city-pack.zip .
+          cd ../..
+          sha256sum nexus-city-pack.zip > nexus-city-pack.zip.sha256
+
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -165,13 +172,23 @@ jobs:
         run: flutter test
 
       - name: Build release APK
-        run: flutter build apk --release --build-number="$GITHUB_RUN_NUMBER"
+        run: flutter build apk --release --build-number="$GITHUB_RUN_NUMBER" --dart-define=NEXUS_API_BASE_URL="${{ vars.NEXUS_API_BASE_URL }}"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: nexus-rp-android-game
           path: mobile-app/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload downloadable city content pack
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexus-rp-city-content
+          path: |
+            mobile-app/nexus-city-pack.zip
+            mobile-app/nexus-city-pack.zip.sha256
           if-no-files-found: error
           retention-days: 14
 
@@ -195,12 +212,20 @@ jobs:
           cd release-assets
           sha256sum nexus-rp.apk > nexus-rp.apk.sha256
 
+      - name: Download city content artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: nexus-rp-city-content
+          path: release-assets
+
       - name: Publish GitHub mobile release
         uses: softprops/action-gh-release@v2
         with:
           files: |
             release-assets/nexus-rp.apk
             release-assets/nexus-rp.apk.sha256
+            release-assets/nexus-city-pack.zip
+            release-assets/nexus-city-pack.zip.sha256
           tag_name: ${{ startsWith(github.ref, 'refs/tags/mobile-v') && github.ref_name || format('mobile-preview-{0}', github.run_number) }}
           prerelease: ${{ !startsWith(github.ref, 'refs/tags/mobile-v') }}
           generate_release_notes: true
