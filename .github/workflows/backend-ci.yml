@@ -28,6 +28,9 @@ jobs:
       - name: Install backend dependencies
         run: npm install --prefix backend
 
+      - name: Check backend syntax
+        run: npm --prefix backend run check
+
       - name: Start API and verify endpoints
         shell: bash
         run: |
@@ -60,6 +63,16 @@ jobs:
           const health = await (await fetch('http://127.0.0.1:8080/health')).json();
           assert.equal(health.ok, true);
           assert.equal(health.service, 'nexus-rp-api');
+          assert.equal(health.accountsConfigured, false);
+
+          const registration = await fetch('http://127.0.0.1:8080/v1/auth/register', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ username: 'test_user', displayName: 'Test User', email: 'test@example.com', password: 'a-safe-test-password' }),
+          });
+          assert.equal(registration.status, 503);
+          const accountStatus = await registration.json();
+          assert.equal(accountStatus.error, 'auth_not_configured');
 
           const catalogue = await (await fetch('http://127.0.0.1:8080/v1/organisations')).json();
           assert.equal(catalogue.count, 17);
