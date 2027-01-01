@@ -46,6 +46,45 @@ if (!canvas || !loading || !loadingMessage || !panel || !panelTitle || !panelEye
   throw new Error('NEXUS RP game client is missing required page elements.');
 }
 
+performance.mark('nexus:module-start');
+let startupFinished = false;
+let startupFailed = false;
+function showStartupFailure(message: string): void {
+  if (startupFinished || startupFailed) return;
+  startupFailed = true;
+  loading!.classList.remove('loaded');
+  loading!.style.pointerEvents = 'auto';
+  loading!.querySelector('.loader-ring')?.remove();
+  const heading = loading!.querySelector('strong');
+  if (heading) heading.textContent = 'CITY STARTUP FAILED';
+  loadingMessage!.textContent = message + ' · Check device support and retry.';
+  let retry = loading!.querySelector<HTMLButtonElement>('[data-startup-retry]');
+  if (!retry) {
+    retry = document.createElement('button');
+    retry.type = 'button';
+    retry.dataset.startupRetry = 'true';
+    retry.textContent = 'RETRY CITY';
+    Object.assign(retry.style, {
+      pointerEvents: 'auto', padding: '12px 20px', borderRadius: '10px',
+      border: '1px solid #79d9e6', background: '#1b5268', color: '#ffffff',
+      fontWeight: '800', letterSpacing: '0.08em',
+    });
+    retry.addEventListener('click', () => window.location.reload());
+    loading!.append(retry);
+  }
+}
+const startupWatchdog = window.setTimeout(
+  () => showStartupFailure('NEXUS City did not become playable within 45 seconds'),
+  45000,
+);
+window.addEventListener('error', (event) => {
+  showStartupFailure(event.message || 'An unexpected startup error occurred');
+});
+window.addEventListener('unhandledrejection', (event) => {
+  const reason = event.reason;
+  showStartupFailure(reason instanceof Error ? reason.message : 'A startup task failed');
+});
+
 const profile: PlayerProfile = loadProfile();
 const counters = new PerformanceCounters();
 const isMobile = matchMedia('(pointer: coarse)').matches;
