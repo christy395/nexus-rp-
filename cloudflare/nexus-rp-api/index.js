@@ -178,10 +178,14 @@ async function bodyJson(req){
 }
 async function rateLimit(req,env,key){
   const ip=req.headers.get("cf-connecting-ip")||"unknown",now=Date.now(),until=now+600000;
-  const row=await env.DB.prepare(
+  const record=async(rateKey)=>env.DB.prepare(
     "INSERT INTO nexus_auth_attempts(rate_key,hits,reset_at) VALUES(?,?,?) ON CONFLICT(rate_key) DO UPDATE SET hits=CASE WHEN reset_at<=? THEN 1 ELSE hits+1 END,reset_at=CASE WHEN reset_at<=? THEN ? ELSE reset_at END RETURNING hits"
-  ).bind(ip+":"+key,1,until,now,now,until).first();
-  return Number(row?.hits||0)<=12;
+  ).bind(rateKey,1,until,now,now,until).first();
+  const [ipRow,userRow]=await Promise.all([
+    record("ip:"+ip),
+    record("user:"+ip+":"+String(key).slice(0,64))
+  ]);
+  return Number(ipRow?.hits||0)<=60&&Number(userRow?.hits||0)<=12;
 }
 async function profile(env,id){
   const r=await env.DB.prepare(
@@ -608,7 +612,7 @@ export class CityRoom extends DurableObject {
       const next=normalizePos(m.state);
       if(!next||Math.abs(next.speed)>movementLimit(next.mode))return;
       if(a.lastPositionAt){
-        const elapsed=Math.min(1.5,Math.max(.05,(now-a.lastPositionAt)/1000));
+        const elapsed=Math.min(10,Math.max(.05,(now-a.lastPositionAt)/1000));
         const max=movementLimit(next.mode)*elapsed+1.5;
         if(Math.hypot(next.x-a.player.x,next.z-a.player.z)>max)return;
       }
