@@ -175,7 +175,7 @@ async function loadServerOrganisations(): Promise<void> {
     let work: { activeWork?: { elapsedSeconds: number; minSeconds: number } | null; reward?: number; xp?: number } | null = null;
     let workError = '';
     if (membership) {
-      try { work = await onlineJobAction('/api/organization-work') as typeof work; }
+      try { work = await onlineJobAction('/api/organization-work') as unknown as { activeWork?: { elapsedSeconds: number; minSeconds: number } | null; reward?: number; xp?: number }; }
       catch (error) { workError = error instanceof Error ? error.message : 'Organization duty is unavailable.'; }
     }
     if (activePanel !== 'organisations') return;
