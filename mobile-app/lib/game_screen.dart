@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import 'account_service.dart';
 import 'content_pack_service.dart';
 
 class GameScreen extends StatefulWidget {
@@ -18,6 +20,7 @@ class _GameScreenState extends State<GameScreen> {
   int _progress = 0;
   String? _error;
   bool _slowLoading = false;
+  String? _accessToken;
   Timer? _slowLoadingTimer;
 
   @override
@@ -32,6 +35,7 @@ class _GameScreenState extends State<GameScreen> {
             if (mounted) setState(() => _progress = progress);
           },
           onPageFinished: (_) {
+            unawaited(_provideSessionToGame());
             if (mounted) {
               setState(() {
                 _loaded = true;
@@ -58,6 +62,7 @@ class _GameScreenState extends State<GameScreen> {
 
   Future<void> _loadGame() async {
     try {
+      _accessToken = await NexusAccountService().readAccessToken();
       final downloadedIndex = await NexusContentPackService.installedIndexPath();
       if (downloadedIndex != null) {
         await _controller.loadFile(downloadedIndex);
@@ -66,6 +71,20 @@ class _GameScreenState extends State<GameScreen> {
       }
     } catch (error) {
       if (mounted) setState(() => _error = 'The bundled game files could not be opened: $error');
+    }
+  }
+
+  Future<void> _provideSessionToGame() async {
+    final token = _accessToken;
+    if (token == null || token.isEmpty) return;
+    try {
+      final encodedToken = jsonEncode(token);
+      await _controller.runJavaScript(
+        'window.__NEXUS_AUTH_TOKEN = $encodedToken; '
+        'window.dispatchEvent(new Event("nexus-auth-ready"));',
+      );
+    } catch (_) {
+      // The page may be reloading. onPageFinished sends the token again.
     }
   }
 
