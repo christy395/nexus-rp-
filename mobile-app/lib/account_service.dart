@@ -4,27 +4,68 @@ import 'dart:io';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+class NexusCharacter {
+  const NexusCharacter({
+    required this.id,
+    required this.name,
+    required this.cash,
+    required this.bank,
+    required this.level,
+    required this.xp,
+  });
+
+  final String id;
+  final String name;
+  final int cash;
+  final int bank;
+  final int level;
+  final int xp;
+
+  factory NexusCharacter.fromJson(Map<String, dynamic> json) {
+    return NexusCharacter(
+      id: json['id']?.toString() ?? '',
+      name: json['name']?.toString() ?? '',
+      cash: _asInt(json['cash'] ?? json['dollars']),
+      bank: _asInt(json['bank']),
+      level: _asInt(json['level'], fallback: 1),
+      xp: _asInt(json['xp']),
+    );
+  }
+}
+
 class NexusAccountUser {
   const NexusAccountUser({
     required this.id,
     required this.username,
-    required this.displayName,
-    required this.email,
+    required this.isAdmin,
+    required this.isMainAdmin,
+    this.character,
   });
 
   final String id;
   final String username;
-  final String displayName;
-  final String email;
+  final bool isAdmin;
+  final bool isMainAdmin;
+  final NexusCharacter? character;
 
   factory NexusAccountUser.fromJson(Map<String, dynamic> json) {
+    final rawCharacter = json['character'];
     return NexusAccountUser(
       id: json['id']?.toString() ?? '',
       username: json['username']?.toString() ?? '',
-      displayName: json['displayName']?.toString() ?? '',
-      email: json['email']?.toString() ?? '',
+      isAdmin: json['isAdmin'] == true,
+      isMainAdmin: json['isMainAdmin'] == true,
+      character: rawCharacter is Map
+          ? NexusCharacter.fromJson(Map<String, dynamic>.from(rawCharacter))
+          : null,
     );
   }
+}
+
+int _asInt(dynamic value, {int fallback = 0}) {
+  if (value is int) return value;
+  if (value is num) return value.toInt();
+  return int.tryParse(value?.toString() ?? '') ?? fallback;
 }
 
 class NexusAccountException implements Exception {
@@ -35,11 +76,14 @@ class NexusAccountException implements Exception {
 }
 
 class NexusAccountService {
-  static const apiBaseUrl = String.fromEnvironment('NEXUS_API_BASE_URL');
+  static const apiBaseUrl = String.fromEnvironment(
+    'NEXUS_API_BASE_URL',
+    defaultValue: 'https://nexus-rp-api.christygijo82.workers.dev',
+  );
   static const _tokenKey = 'nexus-rp-access-token';
   static const _storage = FlutterSecureStorage();
 
-  static bool get isConfigured => apiBaseUrl.trim().isNotEmpty;
+  static bool get isConfigured => apiBaseUrl.trim().startsWith('https://');
 
   Uri _uri(String path) {
     final base = apiBaseUrl.endsWith('/') ? apiBaseUrl : '$apiBaseUrl/';
@@ -54,7 +98,7 @@ class NexusAccountService {
   }) async {
     if (!isConfigured) {
       throw const NexusAccountException(
-        'The account server is not connected to this APK yet. Set NEXUS_API_BASE_URL in the Android build and deploy the NEXUS API first.',
+        'The NEXUS account service URL is not configured with HTTPS.',
       );
     }
 
@@ -78,100 +122,116 @@ class NexusAccountService {
       }
 
       final response = await request.close().timeout(
-            const Duration(seconds: 20),
-          );
+        const Duration(seconds: 20),
+      );
       final raw = await response.transform(utf8.decoder).join();
       Map<String, dynamic> data;
       try {
         data = Map<String, dynamic>.from(jsonDecode(raw) as Map);
       } catch (_) {
         throw const NexusAccountException(
-          'The account server returned an unreadable response.',
+          'The NEXUS account service returned an unreadable response.',
         );
       }
       if (response.statusCode < 200 || response.statusCode >= 300) {
         throw NexusAccountException(
-          data['message']?.toString() ??
+          data['error']?.toString() ??
+              data['message']?.toString() ??
               'Account request failed (${response.statusCode}).',
         );
       }
       return data;
     } on SocketException {
       throw const NexusAccountException(
-        'Could not reach the NEXUS account server. Check your connection and try again.',
+        'Could not reach the NEXUS account service. Check your connection and try again.',
       );
     } on TimeoutException {
       throw const NexusAccountException(
-        'The NEXUS account server took too long to respond. Try again.',
+        'The NEXUS account service took too long to respond. Try again.',
       );
     } on HttpException {
       throw const NexusAccountException(
-        'The NEXUS account server could not complete the request.',
+        'The NEXUS account service could not complete the request.',
       );
     } finally {
       client.close(force: true);
     }
   }
 
+  Future<NexusAccountUser> _profile(String token) async {
+    final data = await _request('api/me', token: token);
+    final userJson = data['user'];
+    if (userJson is! Map) {
+      throw const NexusAccountException(
+        'The NEXUS account service did not return a valid player profile.',
+      );
+    }
+    final user = Map<String, dynamic>.from(userJson);
+    user['character'] = data['character'];
+    return NexusAccountUser.fromJson(user);
+  }
+
   Future<NexusAccountUser> register({
     required String username,
-    required String displayName,
-    required String email,
     required String password,
   }) async {
     final data = await _request(
-      'v1/auth/register',
+      'api/auth/register',
       method: 'POST',
-      body: {
-        'username': username,
-        'displayName': displayName,
-        'email': email,
-        'password': password,
-      },
+      body: {'username': username.trim(), 'password': password},
     );
     final token = data['token']?.toString();
-    final userJson = data['user'];
-    if (token == null || userJson is! Map) {
+    if (token == null || token.isEmpty) {
       throw const NexusAccountException(
-        'The account server did not return a valid session.',
+        'The NEXUS account service did not return a valid session.',
       );
     }
     await _storage.write(key: _tokenKey, value: token);
-    return NexusAccountUser.fromJson(Map<String, dynamic>.from(userJson));
+    return _profile(token);
   }
 
   Future<NexusAccountUser> login({
-    required String identifier,
+    required String username,
     required String password,
   }) async {
     final data = await _request(
-      'v1/auth/login',
+      'api/auth/login',
       method: 'POST',
-      body: {'identifier': identifier, 'password': password},
+      body: {'username': username.trim(), 'password': password},
     );
     final token = data['token']?.toString();
-    final userJson = data['user'];
-    if (token == null || userJson is! Map) {
+    if (token == null || token.isEmpty) {
       throw const NexusAccountException(
-        'The account server did not return a valid session.',
+        'The NEXUS account service did not return a valid session.',
       );
     }
     await _storage.write(key: _tokenKey, value: token);
-    return NexusAccountUser.fromJson(Map<String, dynamic>.from(userJson));
+    return _profile(token);
+  }
+
+  Future<NexusAccountUser> createCharacter({
+    required String name,
+  }) async {
+    final token = await _storage.read(key: _tokenKey);
+    if (token == null || token.isEmpty) {
+      throw const NexusAccountException('Please sign in before creating a character.');
+    }
+    await _request(
+      'api/characters',
+      method: 'POST',
+      body: {'name': name.trim()},
+      token: token,
+    );
+    return _profile(token);
   }
 
   Future<NexusAccountUser?> restoreSession() async {
     final token = await _storage.read(key: _tokenKey);
     if (token == null || token.isEmpty || !isConfigured) return null;
     try {
-      final data = await _request('v1/auth/me', token: token);
-      final userJson = data['user'];
-      if (userJson is! Map) return null;
-      return NexusAccountUser.fromJson(Map<String, dynamic>.from(userJson));
+      return await _profile(token);
     } on NexusAccountException catch (error) {
-      if (error.message.contains('session') ||
-          error.message.contains('Sign in') ||
-          error.message.contains('account no longer exists')) {
+      if (error.message.toLowerCase().contains('sign in')) {
         await _storage.delete(key: _tokenKey);
       }
       rethrow;
