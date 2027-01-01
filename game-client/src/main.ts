@@ -1,11 +1,11 @@
 declare global {
   interface Window {
     __NEXUS_AUTH_TOKEN?: string;
+    __NEXUS_ONLINE_MODE?: boolean;
   }
 }
 
 import * as THREE from 'three';
-import RAPIER from '@dimforge/rapier3d-compat';
 import { buildCity, type CityPoint } from './world/CityWorld';
 import { PlayerInput } from './engine/PlayerInput';
 import { PerformanceCounters } from './engine/PerformanceCounters';
@@ -74,8 +74,8 @@ function showStartupFailure(message: string): void {
   }
 }
 const startupWatchdog = window.setTimeout(
-  () => showStartupFailure('NEXUS City did not become playable within 45 seconds'),
-  45000,
+  () => showStartupFailure('NEXUS City did not become playable within 30 seconds'),
+  30000,
 );
 window.addEventListener('error', (event) => {
   showStartupFailure(event.message || 'An unexpected startup error occurred');
@@ -431,6 +431,11 @@ loadingMessage.textContent = 'Preparing physics engine…';
 await nextFrame();
 await nextFrame();
 performance.mark('nexus:loading-painted');
+loadingMessage.textContent = 'Loading physics module…';
+await nextFrame();
+const { default: RAPIER } = await import('@dimforge/rapier3d-compat');
+performance.mark('nexus:physics-module-loaded');
+loadingMessage.textContent = 'Starting physics engine…';
 await RAPIER.init();
 performance.mark('nexus:physics-ready');
 
@@ -464,7 +469,7 @@ const physics = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
 physics.timestep = FIXED_DT;
 loadingMessage.textContent = 'Preparing the first neighbourhood…';
 await nextFrame();
-const city = await buildCity(scene, physics, {
+const city = await buildCity(scene, physics, RAPIER, {
   mobile: isMobile,
   onProgress: (stage) => {
     loadingMessage.textContent = stage;
@@ -630,8 +635,13 @@ const cityConnection = new CityConnection({
 });
 
 function connectFromAndroidBridge(): void {
+  if (!window.__NEXUS_ONLINE_MODE) {
+    cityConnection.disconnect();
+    return;
+  }
   const token = window.__NEXUS_AUTH_TOKEN;
   if (token) void cityConnection.connect(token);
+  else setOnlineStatus('error', 'Sign in and create a character to join NEXUS Online.');
 }
 
 window.addEventListener('nexus-auth-ready', connectFromAndroidBridge);
@@ -788,7 +798,8 @@ if (!startupFailed) {
   const startupMeasures: Array<[string, string, string]> = [
     ['html-to-module', 'nexus:html-ready', 'nexus:module-start'],
     ['module-to-loading-paint', 'nexus:module-start', 'nexus:loading-painted'],
-    ['loading-to-physics', 'nexus:loading-painted', 'nexus:physics-ready'],
+    ['loading-to-physics-module', 'nexus:loading-painted', 'nexus:physics-module-loaded'],
+    ['physics-module-init', 'nexus:physics-module-loaded', 'nexus:physics-ready'],
     ['physics-to-webgl', 'nexus:physics-ready', 'nexus:webgl-ready'],
     ['city-build', 'nexus:webgl-ready', 'nexus:city-ready'],
     ['total-to-playable', 'nexus:module-start', 'nexus:playable'],
