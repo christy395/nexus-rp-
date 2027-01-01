@@ -432,7 +432,7 @@ class _NexusShellState extends State<NexusShell> {
             status: 'Developer tool',
           ),
           const SizedBox(height: 16),
-          const Text('This build is a local prototype, not the finished online RP world. Multiplayer and capacity claims require server-side implementation and testing.', style: TextStyle(color: Colors.white54, height: 1.45)),
+          const Text('Online mode supports live character presence and movement sync. Larger roleplay systems and player capacity still need real-device and server-load testing.', style: TextStyle(color: Colors.white54, height: 1.45)),
         ],
       );
 
