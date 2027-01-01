@@ -9,7 +9,9 @@ import 'account_service.dart';
 import 'content_pack_service.dart';
 
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  const GameScreen({super.key, this.onlineRequested = false});
+
+  final bool onlineRequested;
 
   @override
   State<GameScreen> createState() => _GameScreenState();
@@ -108,11 +110,11 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   Future<void> _provideSessionToGame() async {
-    final token = _accessToken;
-    if (token == null || token.isEmpty) return;
     try {
-      final encodedToken = jsonEncode(token);
+      final encodedToken = jsonEncode(_accessToken);
+      final onlineMode = widget.onlineRequested ? 'true' : 'false';
       await _controller.runJavaScript(
+        'window.__NEXUS_ONLINE_MODE = $onlineMode; '
         'window.__NEXUS_AUTH_TOKEN = $encodedToken; '
         'window.dispatchEvent(new Event("nexus-auth-ready"));',
       );
@@ -146,10 +148,10 @@ class _GameScreenState extends State<GameScreen> {
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: const Color(0xFF080B12),
         appBar: AppBar(
-          title: const Text('NEXUS CITY'),
+          title: Text(widget.onlineRequested ? 'NEXUS ONLINE' : 'NEXUS CITY'),
           actions: [
             IconButton(
-              tooltip: 'Restart city preview',
+              tooltip: widget.onlineRequested ? 'Reconnect to NEXUS Online' : 'Restart city preview',
               onPressed: _reloadGame,
               icon: const Icon(Icons.refresh_rounded),
             ),
