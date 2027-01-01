@@ -42,7 +42,12 @@ function setInstance(mesh: THREE.InstancedMesh, index: number, x: number, y: num
   mesh.setColorAt(index, new THREE.Color(color));
 }
 
-export function buildCity(scene: THREE.Scene, physics: PhysicsWorld): CityBuild {
+export function buildCity(
+  scene: THREE.Scene,
+  physics: PhysicsWorld,
+  options: { mobile?: boolean } = {},
+): CityBuild {
+  const mobile = options.mobile === true;
   const rng = Random.fromString('nexus-city-block-v1');
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(520, 520),
@@ -129,7 +134,7 @@ export function buildCity(scene: THREE.Scene, physics: PhysicsWorld): CityBuild 
   scene.add(lampPosts, lampHeads);
 
   // Original generated city blocks: low-poly buildings, varied heights and a small material palette.
-  const buildingCount = 54;
+  const buildingCount = mobile ? 38 : 54;
   const buildingMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.86, metalness: 0.04 });
   const buildings = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), buildingMaterial, buildingCount);
   buildings.instanceMatrix.setUsage(THREE.StaticDrawUsage);
@@ -161,7 +166,7 @@ export function buildCity(scene: THREE.Scene, physics: PhysicsWorld): CityBuild 
   // One instanced window batch adds facade depth without creating thousands of scene objects.
   const windowSpecs: Array<{ x: number; y: number; z: number; yaw: number; color: number }> = [];
   const addWindow = (building: typeof buildingRecords[number], localX: number, localZ: number, y: number, yaw: number): void => {
-    if (windowSpecs.length >= 2600) return;
+    if (windowSpecs.length >= (mobile ? 900 : 2600)) return;
     const c = Math.cos(building.yaw);
     const s = Math.sin(building.yaw);
     windowSpecs.push({
@@ -215,7 +220,7 @@ export function buildCity(scene: THREE.Scene, physics: PhysicsWorld): CityBuild 
 
   // Park trees are also instanced; they have no per-frame update work.
   const treePositions: Array<[number, number, number]> = [];
-  for (let i = 0; i < 24; i++) treePositions.push([rng.range(-21, 21), 0, rng.range(-98, -58)]);
+  for (let i = 0; i < (mobile ? 16 : 24); i++) treePositions.push([rng.range(-21, 21), 0, rng.range(-98, -58)]);
   const trunks = new THREE.InstancedMesh(
     new THREE.CylinderGeometry(0.55, 0.7, 4, 6),
     new THREE.MeshStandardMaterial({ color: 0x74513d, roughness: 1 }),
