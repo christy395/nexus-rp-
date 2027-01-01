@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import 'app_update_card.dart';
 import 'game_screen.dart';
+import 'launcher_screens.dart';
 
 void main() => runApp(const NexusApp());
 
@@ -59,20 +60,29 @@ class _NexusShellState extends State<NexusShell> {
 
   @override
   Widget build(BuildContext context) {
+    if (_tab == 0) {
+      return Scaffold(
+        backgroundColor: const Color(0xFF10091B),
+        body: SafeArea(child: _homePage()),
+      );
+    }
+
     final pages = [_homePage(), _organisationsPage(), _settingsPage()];
     return Scaffold(
+      backgroundColor: const Color(0xFF10091B),
       appBar: AppBar(
+        backgroundColor: const Color(0xFF171027),
         title: Row(
           children: [
             SvgPicture.asset('assets/nexus_logo.svg', width: 34, height: 34),
             const SizedBox(width: 9),
-            const Text('NEXUS RP', style: TextStyle(fontWeight: FontWeight.w800)),
+            const Text('NEXUS RP', style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: 1.1)),
           ],
         ),
         actions: [
           IconButton(
             tooltip: 'Announcements',
-            onPressed: () => _notice('Announcements will appear here when online services are connected.'),
+            onPressed: () => _notice('NEXUS announcements will appear here when community services are connected.'),
             icon: const Icon(Icons.notifications_none_rounded),
           ),
         ],
@@ -83,119 +93,210 @@ class _NexusShellState extends State<NexusShell> {
         onDestinationSelected: (value) => setState(() => _tab = value),
         destinations: const [
           NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: 'Home'),
-          NavigationDestination(icon: Icon(Icons.groups_2_outlined), selectedIcon: Icon(Icons.groups_2_rounded), label: 'Organisations'),
+          NavigationDestination(icon: Icon(Icons.groups_2_outlined), selectedIcon: Icon(Icons.groups_2_rounded), label: 'Community'),
           NavigationDestination(icon: Icon(Icons.tune_rounded), label: 'Settings'),
         ],
       ),
     );
   }
 
-  Widget _homePage() => ListView(
-        padding: const EdgeInsets.all(18),
-        children: [
-          Container(
-            padding: const EdgeInsets.all(22),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(22),
-              gradient: const LinearGradient(
-                colors: [Color(0xFF33215C), Color(0xFF151A32), Color(0xFF102B3A)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              border: Border.all(color: const Color(0xFF51427D)),
-            ),
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: Opacity(
-                    opacity: 0.28,
-                    child: SvgPicture.asset('assets/city_backdrop.svg', fit: BoxFit.cover),
+  Widget _homePage() => LayoutBuilder(
+        builder: (context, constraints) {
+          final compact = constraints.maxHeight < 560;
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              SvgPicture.asset('assets/city_backdrop.svg', fit: BoxFit.cover),
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Color(0xC910071B),
+                      Color(0x55200D39),
+                      Color(0x9910081B),
+                      Color(0xF010081A),
+                    ],
+                    stops: [0, .34, .68, 1],
                   ),
                 ),
-                const Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              ),
+              Padding(
+                padding: EdgeInsets.fromLTRB(16, compact ? 8 : 14, 16, compact ? 8 : 14),
+                child: Column(
                   children: [
-                    Text('YOUR CITY. YOUR STORY.', style: TextStyle(color: Color(0xFFD8CCFF), fontSize: 12, letterSpacing: 1.5, fontWeight: FontWeight.w800)),
-                    SizedBox(height: 12),
-                    Text('Build your life in NEXUS City', style: TextStyle(fontSize: 25, height: 1.12, fontWeight: FontWeight.w900)),
-                    SizedBox(height: 8),
-                    Text('Explore an original 3D city, discover civilian careers and make your own local story.', style: TextStyle(color: Colors.white70, height: 1.45)),
+                    Row(
+                      children: [
+                        SvgPicture.asset('assets/nexus_logo.svg', width: 42, height: 42),
+                        const SizedBox(width: 10),
+                        const Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('NEXUS RP', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
+                              SizedBox(height: 2),
+                              Text('CITY ROLEPLAY', style: TextStyle(fontSize: 9, color: Color(0xFFD2B9FF), letterSpacing: 2.2, fontWeight: FontWeight.w800)),
+                            ],
+                          ),
+                        ),
+                        _LauncherIconButton(
+                          icon: Icons.groups_2_outlined,
+                          label: 'Community',
+                          onPressed: () => setState(() => _tab = 1),
+                        ),
+                        const SizedBox(width: 7),
+                        _LauncherIconButton(
+                          icon: Icons.settings_outlined,
+                          label: 'Settings',
+                          onPressed: () => setState(() => _tab = 2),
+                        ),
+                      ],
+                    ),
+                    Expanded(
+                      child: Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (!compact) ...[
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                decoration: BoxDecoration(
+                                  color: const Color(0x55271943),
+                                  borderRadius: BorderRadius.circular(30),
+                                  border: Border.all(color: const Color(0x66C5A4FF)),
+                                ),
+                                child: const Text(
+                                  'ONE CITY  ·  YOUR STORY',
+                                  style: TextStyle(fontSize: 9, color: Color(0xFFE8D9FF), letterSpacing: 2.1, fontWeight: FontWeight.w800),
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                            ],
+                            SvgPicture.asset('assets/nexus_logo.svg', width: compact ? 70 : 104, height: compact ? 70 : 104),
+                            SizedBox(height: compact ? 4 : 10),
+                            Text(
+                              'NEXUS CITY',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(fontSize: compact ? 32 : 42, height: 1, fontWeight: FontWeight.w900, letterSpacing: compact ? 2.5 : 4.5, shadows: const [Shadow(color: Color(0xAA000000), blurRadius: 22, offset: Offset(0, 4))]),
+                            ),
+                            const SizedBox(height: 9),
+                            Text(
+                              'YOUR CITY. YOUR STORY.',
+                              style: TextStyle(fontSize: compact ? 9 : 11, color: const Color(0xFFE2D4FF), letterSpacing: 3.0, fontWeight: FontWeight.w700),
+                            ),
+                            if (!compact) ...[
+                              const SizedBox(height: 12),
+                              const Text(
+                                'Build a life in an original open-world city.',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(fontSize: 13, color: Colors.white70, height: 1.4),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: SizedBox(
+                            height: compact ? 54 : 62,
+                            child: FilledButton.icon(
+                              onPressed: _openServerSelect,
+                              icon: const Icon(Icons.play_arrow_rounded, size: 25),
+                              label: const Text('PLAY', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: 1.4)),
+                              style: FilledButton.styleFrom(
+                                backgroundColor: const Color(0xFFFFCA3A),
+                                foregroundColor: const Color(0xFF24162A),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                elevation: 8,
+                                shadowColor: const Color(0x884E2D11),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: SizedBox(
+                            height: compact ? 54 : 62,
+                            child: FilledButton.icon(
+                              onPressed: _openStore,
+                              icon: const Icon(Icons.shopping_bag_outlined, size: 21),
+                              label: const Text('STORE', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: 1.4)),
+                              style: FilledButton.styleFrom(
+                                backgroundColor: const Color(0xFFB76AF0),
+                                foregroundColor: const Color(0xFF24122F),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                elevation: 8,
+                                shadowColor: const Color(0x884E2D77),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 11),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: const Color(0xB3110C20),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: const Color(0x55D7B7FF)),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(width: 8, height: 8, decoration: const BoxDecoration(color: Color(0xFF73E6A8), shape: BoxShape.circle)),
+                          const SizedBox(width: 9),
+                          const Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('NEXUS CITY', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.1)),
+                                SizedBox(height: 2),
+                                Text('LOCAL PREVIEW  ·  SINGLE PLAYER', style: TextStyle(fontSize: 8, color: Colors.white60, letterSpacing: 1.0)),
+                              ],
+                            ),
+                          ),
+                          const Text('ANDROID', style: TextStyle(fontSize: 9, color: Color(0xFFE8CB73), fontWeight: FontWeight.w900, letterSpacing: 1.2)),
+                        ],
+                      ),
+                    ),
+                    SizedBox(height: compact ? 8 : 12),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        _LauncherTextButton(icon: Icons.groups_2_outlined, label: 'COMMUNITY', onPressed: () => setState(() => _tab = 1)),
+                        _LauncherTextButton(icon: Icons.system_update_alt_rounded, label: 'UPDATES', onPressed: () => setState(() => _tab = 2)),
+                        _LauncherTextButton(icon: Icons.tune_rounded, label: 'SETTINGS', onPressed: () => setState(() => _tab = 2)),
+                      ],
+                    ),
                   ],
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          const AppUpdateCard(),
-          const SizedBox(height: 14),
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Row(
-                    children: [
-                      Icon(Icons.videogame_asset_rounded, color: Color(0xFF67E8F9), size: 28),
-                      SizedBox(width: 10),
-                      Expanded(child: Text('NEXUS CITY · 3D PREVIEW', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: 0.35))),
-                      Chip(label: Text('Playable')),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  const Text('The original 3D city preview is bundled inside this Android app. It runs locally on your phone; online multiplayer and shared accounts are future work.', style: TextStyle(color: Colors.white70, height: 1.45)),
-                  const SizedBox(height: 14),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      onPressed: _openGame,
-                      icon: const Icon(Icons.play_arrow_rounded),
-                      label: const Text('Play NEXUS RP'),
-                    ),
-                  ),
-                  const SizedBox(height: 7),
-                  const Text('Single-player local prototype · Touch controls · Adaptive resolution', style: TextStyle(color: Colors.white54, fontSize: 11)),
-                ],
               ),
-            ),
-          ),
-          const SizedBox(height: 10),
-          const _InfoCard(
-            icon: Icons.location_city_rounded,
-            title: 'Original NEXUS City',
-            subtitle: 'Generated roads, buildings, community spaces, service points and a third-person resident.',
-            status: 'In APK',
-          ),
-          const SizedBox(height: 10),
-          const _InfoCard(
-            icon: Icons.work_outline_rounded,
-            title: 'Civilian city life',
-            subtitle: 'Career samples, homes, business directory, community circles and city events.',
-            status: 'Local demo',
-          ),
-          const SizedBox(height: 10),
-          const _InfoCard(
-            icon: Icons.cloud_outlined,
-            title: 'Online world',
-            subtitle: 'Accounts, shared multiplayer, live organisations and server-backed progression are not connected yet.',
-            status: 'In development',
-          ),
-          const SizedBox(height: 18),
-          const Text('Quick actions', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 8),
-          OutlinedButton.icon(
-            onPressed: () => setState(() => _tab = 1),
-            icon: const Icon(Icons.groups_2_outlined),
-            label: const Text('Browse organisations'),
-          ),
-          OutlinedButton.icon(
-            onPressed: () => setState(() => _tab = 2),
-            icon: const Icon(Icons.settings_outlined),
-            label: const Text('Device and game notes'),
-          ),
-        ],
+            ],
+          );
+        },
       );
+
+  void _openServerSelect() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => NexusServerSelectScreen(
+          onEnterCity: () {
+            Navigator.of(context).pop();
+            _openGame();
+          },
+        ),
+      ),
+    );
+  }
+
+  void _openStore() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const NexusStoreScreen()),
+    );
+  }
 
   Widget _organisationsPage() => ListView(
         padding: const EdgeInsets.all(18),
@@ -223,8 +324,12 @@ class _NexusShellState extends State<NexusShell> {
   Widget _settingsPage() => ListView(
         padding: const EdgeInsets.all(18),
         children: [
-          const Text('Device & game notes', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+          const Text('Device & game settings', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
           const SizedBox(height: 8),
+          const Text('Keep your client updated and tune the city preview for your device.', style: TextStyle(color: Colors.white60, height: 1.4)),
+          const SizedBox(height: 14),
+          const AppUpdateCard(),
+          const SizedBox(height: 14),
           const _InfoCard(
             icon: Icons.auto_awesome_rounded,
             title: 'Adaptive graphics',
@@ -240,20 +345,13 @@ class _NexusShellState extends State<NexusShell> {
           ),
           const SizedBox(height: 10),
           const _InfoCard(
-            icon: Icons.desktop_windows_rounded,
-            title: 'PC controls',
-            subtitle: 'The browser prototype supports WASD or arrow keys, pointer drag, E to interact and Space to jump.',
-            status: 'Prototype',
-          ),
-          const SizedBox(height: 10),
-          const _InfoCard(
             icon: Icons.speed_rounded,
             title: 'Performance overlay',
             subtitle: 'The PC prototype shows FPS, frame time, draw calls and render scale with F3. Android profiling still needs real-device measurements.',
             status: 'Developer tool',
           ),
           const SizedBox(height: 16),
-          const Text('This build is a playable local prototype, not the finished online RP world. No zero-lag or player-capacity promise is made until device and server tests are completed.', style: TextStyle(color: Colors.white54, height: 1.45)),
+          const Text('This build is a local prototype, not the finished online RP world. Multiplayer and capacity claims require server-side implementation and testing.', style: TextStyle(color: Colors.white54, height: 1.45)),
         ],
       );
 
@@ -261,9 +359,46 @@ class _NexusShellState extends State<NexusShell> {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const GameScreen()));
   }
 
-  void _notice(String message) {
+    void _notice(String message) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
+}
+
+
+class _LauncherIconButton extends StatelessWidget {
+  const _LauncherIconButton({required this.icon, required this.label, required this.onPressed});
+  final IconData icon;
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+        tooltip: label,
+        onPressed: onPressed,
+        icon: Icon(icon, size: 21),
+        style: IconButton.styleFrom(
+          foregroundColor: Colors.white,
+          backgroundColor: const Color(0x55311E4D),
+          side: const BorderSide(color: Color(0x66D4B6F5)),
+          fixedSize: const Size(42, 42),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+      );
+}
+
+class _LauncherTextButton extends StatelessWidget {
+  const _LauncherTextButton({required this.icon, required this.label, required this.onPressed});
+  final IconData icon;
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => TextButton.icon(
+        onPressed: onPressed,
+        icon: Icon(icon, size: 15, color: const Color(0xFFD8BFFF)),
+        label: Text(label, style: const TextStyle(fontSize: 8, fontWeight: FontWeight.w900, color: Colors.white70, letterSpacing: 1)),
+        style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5)),
+      );
 }
 
 class _InfoCard extends StatelessWidget {
