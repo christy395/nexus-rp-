@@ -1,9 +1,48 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nexus_rp_app/app_update_card.dart';
 import 'package:nexus_rp_app/main.dart';
 
 void main() {
+  test('preview releases are compared with the installed Android build number', () {
+    expect(
+      AppUpdateService.newerVersionLabel(
+        tag: 'mobile-preview-36',
+        installedVersion: '0.3.0',
+        installedBuildNumber: '3',
+      ),
+      'Preview 36',
+    );
+    expect(
+      AppUpdateService.newerVersionLabel(
+        tag: 'mobile-preview-3',
+        installedVersion: '0.3.0',
+        installedBuildNumber: '3',
+      ),
+      isNull,
+    );
+  });
+
+  test('stable releases are compared with the installed app version', () {
+    expect(
+      AppUpdateService.newerVersionLabel(
+        tag: 'mobile-v0.4.0',
+        installedVersion: '0.3.0',
+        installedBuildNumber: '36',
+      ),
+      '0.4.0',
+    );
+    expect(
+      AppUpdateService.newerVersionLabel(
+        tag: 'mobile-v0.2.9',
+        installedVersion: '0.3.0',
+        installedBuildNumber: '36',
+      ),
+      isNull,
+    );
+  });
+
   testWidgets('NEXUS RP launcher shows primary city actions', (tester) async {
-    await tester.pumpWidget(const NexusApp());
+    await tester.pumpWidget(const NexusApp(enableStartupUpdateCheck: false));
     await tester.pumpAndSettle();
 
     expect(find.text('NEXUS RP'), findsOneWidget);
@@ -14,7 +53,7 @@ void main() {
   });
 
   testWidgets('PLAY opens the city selection screen', (tester) async {
-    await tester.pumpWidget(const NexusApp());
+    await tester.pumpWidget(const NexusApp(enableStartupUpdateCheck: false));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('PLAY'));
@@ -26,7 +65,7 @@ void main() {
   });
 
   testWidgets('settings keeps the app update controls available', (tester) async {
-    await tester.pumpWidget(const NexusApp());
+    await tester.pumpWidget(const NexusApp(enableStartupUpdateCheck: false));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byTooltip('Settings').first);
