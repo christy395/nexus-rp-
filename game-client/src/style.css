@@ -36,3 +36,5 @@
   .bottom-nav{border-radius:16px}
   .panel{border-radius:18px}
 }
+
+.online-status{color:#b9c8d5;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}.online-status[data-state=online]{color:#8bf0b5;background:rgba(70,220,145,.13);border-color:rgba(70,220,145,.28)}.online-status[data-state=connecting]{color:#f3cf87;background:rgba(243,207,135,.12)}.online-status[data-state=error]{color:#ffb5b5;background:rgba(255,100,100,.12)}
