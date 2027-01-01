@@ -1,58 +1,64 @@
 # NEXUS RP
 
-NEXUS RP is an original Android + PC city-life roleplay game project.
+NEXUS RP is an original Android + PC city-life roleplay project.
 
-## Current game foundation
+## Technical foundation
 
-The selected technical direction is a **LEONIDA-inspired Three.js + Rapier + TypeScript + Vite client**. NEXUS adapts selected MIT-licensed utility patterns from [bridge-mind/LEONIDA](https://github.com/bridge-mind/leonida), while keeping the actual NEXUS gameplay client, city, UI, touch controls and life-simulation systems original. The upstream MIT notice is preserved in game-client/THIRD_PARTY_LEONIDA_LICENSE.txt.
+The 3D prototype uses a LEONIDA-inspired technical foundation: TypeScript, Three.js, Rapier physics and Vite. NEXUS uses selected MIT-licensed helper patterns and keeps its game world, city layout, UI, touch controls and life-simulation systems original. The upstream MIT notice is preserved at `game-client/THIRD_PARTY_LEONIDA_LICENSE.txt`.
 
-NEXUS does not import LEONIDA's full fan-game source or its commercial-game setting, characters, story, maps, branding or assets. Grand RP is a broad genre reference only; NEXUS creates original code and content.
+Grand RP is a broad city-roleplay genre reference only. NEXUS does not import another game's maps, characters, story, branding or commercial assets.
 
-## First 3D prototype
+## What is in the repository now
 
-The game-client/ folder contains the first NEXUS gameplay vertical slice:
+### 3D city prototype (`game-client/`)
+- Procedurally generated streets, city blocks, buildings, a community park and service markers.
+- Third-person movement with Rapier physics.
+- Android touch joystick and drag-to-look, plus PC keyboard and pointer controls.
+- A local demo profile, sample level/XP/dollar progression, career catalogue, home and business listings, vehicle catalogue, community circles, map and event previews.
+- Adaptive render scale and a performance overlay.
 
-- Original procedural city blocks, roads, buildings, a community park and service markers.
-- Third-person character movement using Rapier physics.
-- Android touch joystick and drag-to-look controls, plus PC keyboard and pointer input.
-- Local player profile, levels, experience and virtual-dollar balance.
-- Expanded 21-career catalogue with sample shifts and progression.
-- Eight home listings and ten business directory entries.
-- Six-vehicle catalogue with local-demo purchase records (no 3D driving yet).
-- Six community circles with local-demo membership selection.
-- Community organisation, seven event, city map and transport previews.
-- Adaptive render resolution and performance overlay.
+The 3D prototype's career, home, vehicle and profile UI is still local demo data. The browser game client is **not yet connected to the online account or multiplayer service**.
 
-### Run it
+### Android launcher (`mobile-app/`)
+- Flutter Android launcher with NEXUS branding.
+- Securely stored account session token.
+- Username registration and sign-in against the deployed NEXUS Cloudflare API.
+- Character creation and display of character level, cash, bank and XP.
+- Background city-pack download, checksum verification, installation and APK update flow.
 
-Requires Node.js 22.12 or newer:
+The current launcher embeds the built web 3D prototype. It is not a native game engine build.
 
-1. cd game-client
-2. npm install
-3. npm run dev
+### Cloudflare services (`cloudflare/nexus-rp-api/`)
+The deployed Worker source is tracked in this repository. The existing Cloudflare deployment uses D1 for account/character and city-life data, and a Durable Object city room for authenticated WebSocket sessions, presence snapshots and chat. See [Cloudflare deployment notes](docs/CLOUDFLARE-DEPLOYMENT.md).
 
-The game profile is local demo data only. This prototype does not yet have online accounts, shared multiplayer, server-backed economy or production persistence.
+The API includes account registration/login, character creation, career shifts, organisation applications/work, family features, leaderboard/admin endpoints and a realtime room. Only features exposed by the service are present there; the 3D client still needs its online integration.
 
-## Broader NEXUS feature target
+### Node backend (`backend/`)
+A separate Node.js/PostgreSQL API starter is retained for local development or an alternate hosting path. The shipped Android app defaults to the deployed Cloudflare Worker, not this PostgreSQL service.
 
-NEXUS is designed to grow toward character creation and progression, civilian careers, transport and vehicle ownership, homes and businesses, community organisations, social features, events, city services, a virtual economy, staff tools, support and moderation. These features are planned unless the repository marks them as implemented and tested.
+## Build and test
 
-The focus is a city-life experience. The project will not implement violent gameplay or gambling mechanics.
+Game client (Node.js 22.12+):
+```sh
+cd game-client
+npm ci
+npm test
+npm run typecheck
+npm run build
+```
 
-## Repository components
+Android:
+- GitHub Actions builds and tests the Flutter application.
+- The latest successful build and APK download are available from the [GitHub Actions runs](https://github.com/christy395/nexus-rp-/actions).
 
-- game-client/: original Three.js/Rapier game prototype and local life-simulation demo.
-- mobile-app/: Flutter Android launcher, account sign-in, background city-pack downloader and APK updater.
-- backend/: Node.js API starter and planned account/community service boundary.
-- index.html: NEXUS project information portal.
-- docs/: game design, feature catalogue, architecture, device testing and roadmap.
+## City content size
 
-## Performance and capacity
+The downloader currently publishes the real production build as a compact city pack (the latest verified CI artifact was about 2.46 MB). This is a procedural prototype, **not a finished 2–3 GB city world**. We do not pad files to fabricate a larger map. A future multi-gigabyte world should be split into independently verified regional/quality modules. GitHub release assets have a per-asset size limit; R2 is not enabled on the connected Cloudflare account, so the current release path remains GitHub Releases.
 
-The game client uses instanced geometry, simple materials, disabled real-time shadows, distance fog, fixed-step physics and adaptive render scaling. These are optimisation measures, not a promise of zero lag or a fixed frame rate.
+## Capacity and launch readiness
 
-No online multiplayer or 500-player capacity is verified yet. Profile the client on real devices and load-test the eventual game server before making performance or capacity claims.
+The Cloudflare city room is a first realtime service, not proof of a production-scale game server. Its configured limit currently defaults to 200 online sessions unless changed with the Worker setting. **No 200- or 500-player capacity is verified.** Test real devices, database persistence, reconnects, network latency and repeatable load before publishing concurrency figures.
 
-## Licensing
+## Project boundaries
 
-The root MIT licence applies to NEXUS-authored files. Selected helper code adapted from LEONIDA remains under its upstream MIT notice; see game-client/THIRD_PARTY_LEONIDA_LICENSE.txt. All future engine, library, model, texture, font, sound and map dependencies must be reviewed and recorded in THIRD_PARTY.md. Do not add unlicensed commercial game files or assets.
+NEXUS focuses on civilian careers, mobility, housing, businesses, public services, community groups and city events. The design does not include violent gameplay or gambling mechanics. All third-party models, textures, fonts, sounds and code must be licensed and recorded in `THIRD_PARTY.md`.
