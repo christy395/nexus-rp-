@@ -1,10 +1,19 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import 'online_server_service.dart';
+
 class NexusServerSelectScreen extends StatelessWidget {
-  const NexusServerSelectScreen({super.key, required this.onEnterCity});
+  const NexusServerSelectScreen({
+    super.key,
+    required this.onEnterCity,
+    required this.onJoinOnlineCity,
+  });
 
   final VoidCallback onEnterCity;
+  final VoidCallback onJoinOnlineCity;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -51,7 +60,7 @@ class NexusServerSelectScreen extends StatelessWidget {
                     const SizedBox(height: 7),
                     const Text('Welcome to NEXUS', style: TextStyle(fontSize: 27, fontWeight: FontWeight.w900)),
                     const SizedBox(height: 7),
-                    const Text('Select a city preview to continue. Online roleplay servers are being prepared.', style: TextStyle(color: Colors.white70, height: 1.4)),
+                    const Text('Choose a local preview or join NEXUS residents online.', style: TextStyle(color: Colors.white70, height: 1.4)),
                     const SizedBox(height: 20),
                     Expanded(
                       child: ListView(
@@ -132,32 +141,7 @@ class NexusServerSelectScreen extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 14),
-                          Container(
-                            padding: const EdgeInsets.all(15),
-                            decoration: BoxDecoration(
-                              color: const Color(0x7720162A),
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: const Color(0x55BBA0D8)),
-                            ),
-                            child: const Row(
-                              children: [
-                                Icon(Icons.cloud_off_rounded, color: Color(0xFFD4B4FF)),
-                                SizedBox(width: 11),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text('ONLINE ROLEPLAY SERVERS', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: .8)),
-                                      SizedBox(height: 4),
-                                      Text('Multiplayer sessions and live player counts are not connected in this build.', style: TextStyle(fontSize: 11, color: Colors.white60, height: 1.35)),
-                                    ],
-                                  ),
-                                ),
-                                Text('IN DEV', style: TextStyle(fontSize: 9, color: Color(0xFFE7CF84), fontWeight: FontWeight.w900)),
-                              ],
-                            ),
-                          ),
-                        ],
+                          _OnlineServerCard(onJoin: onJoinOnlineCity),                        ],
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -169,6 +153,152 @@ class NexusServerSelectScreen extends StatelessWidget {
           ],
         ),
       );
+}
+
+class _OnlineServerCard extends StatefulWidget {
+  const _OnlineServerCard({required this.onJoin});
+
+  final VoidCallback onJoin;
+
+  @override
+  State<_OnlineServerCard> createState() => _OnlineServerCardState();
+}
+
+class _OnlineServerCardState extends State<_OnlineServerCard> {
+  final NexusOnlineService _service = const NexusOnlineService();
+  NexusCityStatus? _status;
+  String? _error;
+  bool _refreshing = false;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_refreshStatus());
+    _timer = Timer.periodic(
+      const Duration(seconds: 25),
+      (_) => unawaited(_refreshStatus(silent: true)),
+    );
+  }
+
+  Future<void> _refreshStatus({bool silent = false}) async {
+    if (_refreshing) return;
+    if (mounted) {
+      setState(() {
+        _refreshing = true;
+        if (!silent) _error = null;
+      });
+    }
+    try {
+      final status = await _service.fetchStatus();
+      if (!mounted) return;
+      setState(() {
+        _status = status;
+        _error = null;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _status = null;
+        _error = 'Server status is unavailable. You can still try joining.';
+      });
+    } finally {
+      if (mounted) setState(() => _refreshing = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ready = _status != null;
+    return Container(
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: const Color(0x9920162A),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0x887D68B7)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                ready ? Icons.cloud_done_rounded : Icons.cloud_sync_rounded,
+                color: ready ? const Color(0xFF8DE9B0) : const Color(0xFFD4B4FF),
+              ),
+              const SizedBox(width: 11),
+              const Expanded(
+                child: Text(
+                  'NEXUS CITY ONLINE',
+                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: .8),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                decoration: BoxDecoration(
+                  color: ready ? const Color(0x3336B875) : const Color(0x334D4263),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  ready ? 'API ONLINE' : (_refreshing ? 'CHECKING' : 'STATUS UNKNOWN'),
+                  style: TextStyle(
+                    fontSize: 8,
+                    color: ready ? const Color(0xFF8DE9B0) : const Color(0xFFE7CF84),
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 7),
+          Text(
+            ready
+                ? '${_status!.onlinePlayers} residents online · capacity ${_status!.playerLimit}'
+                : (_error ?? 'Checking NEXUS Online server…'),
+            style: const TextStyle(fontSize: 11, color: Colors.white60, height: 1.4),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: widget.onJoin,
+                  icon: const Icon(Icons.login_rounded, size: 18),
+                  label: const Text('JOIN ONLINE CITY', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: .5)),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFF8E5ADD),
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+              IconButton(
+                tooltip: 'Refresh online status',
+                onPressed: _refreshing ? null : () => unawaited(_refreshStatus()),
+                icon: _refreshing
+                    ? const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(Icons.refresh_rounded),
+                color: const Color(0xFFE7D5FF),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'A NEXUS account and character are required. Your local preview remains available offline.',
+            style: TextStyle(fontSize: 9, color: Colors.white54, height: 1.4),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class NexusStoreScreen extends StatelessWidget {
