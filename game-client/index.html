@@ -36,7 +36,38 @@
       <div id="perf" class="perf">Starting city…</div>
       <div id="loading" class="loading"><div class="loader-ring"></div><strong>BUILDING NEXUS CITY</strong><span>Preparing the first neighbourhood · city sections load in stages</span></div>
     </div>
-    <script>performance.mark("nexus:html-ready")</script>
+    <script>
+      performance.mark("nexus:html-ready");
+      (() => {
+        const showStartupFailure = (message) => {
+          const panel = document.getElementById('loading');
+          if (!panel || panel.classList.contains('loaded')) return;
+          panel.classList.remove('loaded');
+          panel.style.pointerEvents = 'auto';
+          panel.querySelector('.loader-ring')?.remove();
+          const heading = panel.querySelector('strong');
+          const description = panel.querySelector('span');
+          if (heading) heading.textContent = 'CITY STARTUP FAILED';
+          if (description) description.textContent = message + ' · Check device support and retry.';
+          let retry = panel.querySelector('[data-startup-retry]');
+          if (!retry) {
+            retry = document.createElement('button');
+            retry.type = 'button';
+            retry.dataset.startupRetry = 'true';
+            retry.textContent = 'RETRY CITY';
+            retry.style.cssText = 'pointer-events:auto;padding:12px 20px;border-radius:10px;border:1px solid #79d9e6;background:#1b5268;color:#fff;font-weight:800;letter-spacing:.08em';
+            retry.addEventListener('click', () => window.location.reload());
+            panel.append(retry);
+          }
+        };
+        window.addEventListener('error', (event) => showStartupFailure(event.message || 'The game engine could not start'));
+        window.addEventListener('unhandledrejection', (event) => {
+          const reason = event.reason;
+          showStartupFailure(reason instanceof Error ? reason.message : 'A game startup task failed');
+        });
+        window.setTimeout(() => showStartupFailure('NEXUS City did not become playable within 45 seconds'), 45000);
+      })();
+    </script>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
