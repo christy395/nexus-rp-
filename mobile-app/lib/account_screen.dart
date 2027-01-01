@@ -135,7 +135,7 @@ class _NexusAccountScreenState extends State<NexusAccountScreen> {
                           const SizedBox(height: 12),
                           Text(user.displayName, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
                           const SizedBox(height: 3),
-                          Text('@\${user.username}', style: const TextStyle(color: Color(0xFFC4B5FD), fontSize: 14)),
+                          Text('@${user.username}', style: const TextStyle(color: Color(0xFFC4B5FD), fontSize: 14)),
                           const SizedBox(height: 8),
                           Text(user.email, style: const TextStyle(color: Colors.white60)),
                           const SizedBox(height: 16),
