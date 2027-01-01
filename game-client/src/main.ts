@@ -332,7 +332,7 @@ scene.add(hemisphere, sunlight);
 
 const physics = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
 physics.timestep = FIXED_DT;
-const city = buildCity(scene, physics);
+const city = buildCity(scene, physics, { mobile: isMobile });
 
 const playerBody = physics.createRigidBody(
   RAPIER.RigidBodyDesc.dynamic()
