@@ -182,11 +182,13 @@ class NexusContentPackService {
     await root.create(recursive: true);
     if (await staging.exists()) await staging.delete(recursive: true);
 
+    final downloadPath = downloadedFile.path;
+    final stagingPath = staging.path;
     await Isolate.run(() async {
-      final input = InputFileStream(downloadedFile.path);
+      final input = InputFileStream(downloadPath);
       try {
         final archive = ZipDecoder().decodeStream(input);
-        await extractArchiveToDisk(archive, staging.path);
+        await extractArchiveToDisk(archive, stagingPath);
       } finally {
         input.close();
       }
