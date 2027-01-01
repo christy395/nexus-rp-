@@ -299,8 +299,13 @@ function handlePanelAction(event: Event): void {
     void onlineJobAction('/api/jobs/complete', {}).then(data => {
       const profileData = data.profile as {character?:{cash?:number;level?:number;xp?:number}} | undefined;
       if (profileData?.character) {
+        changeProfile({
+          ...profile,
+          dollars: Number(profileData.character.cash ?? profile.dollars),
+          level: Number(profileData.character.level ?? profile.level),
+          experience: Number(profileData.character.xp ?? profile.experience),
+        });
         toast(`Shift paid · ${Number((data.payout)||0).toLocaleString('en-US')} · +${Number(data.xp)||0} XP`);
-        updateHud();
       }
       void loadServerJobs();
     }).catch(error => toast(error instanceof Error ? error.message : 'Could not complete shift.'));
