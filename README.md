@@ -31,7 +31,7 @@ The current launcher embeds the built web 3D prototype. It is not a native game 
 ### Cloudflare services (`cloudflare/nexus-rp-api/`)
 The deployed Worker source is tracked in this repository. The existing Cloudflare deployment uses D1 for account/character and city-life data, and a Durable Object city room for authenticated WebSocket sessions, presence snapshots and chat. See [Cloudflare deployment notes](docs/CLOUDFLARE-DEPLOYMENT.md).
 
-The API includes account registration/login, character creation, career shifts, organisation applications/work, family features, leaderboard/admin endpoints and a realtime room. Only features exposed by the service are present there; the 3D client still needs its online integration.
+The API includes account registration/login, character creation, career shifts, organisation applications/work, family features, leaderboard/admin endpoints and a realtime room. The 3D client now connects to that room for authenticated movement and nearby-player snapshots; local careers, homes and vehicles still need server-backed UI integration.
 
 ### Node backend (`backend/`)
 A separate Node.js/PostgreSQL API starter is retained for local development or an alternate hosting path. The shipped Android app defaults to the deployed Cloudflare Worker, not this PostgreSQL service.
