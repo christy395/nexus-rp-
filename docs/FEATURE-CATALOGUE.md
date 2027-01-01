@@ -1,64 +1,47 @@
 # NEXUS RP — Feature Catalogue
 
-**Status:** The initial local prototype is identified below. All other entries are planned until implemented and verified.
+**Status key:** “Live service” means an API or Cloudflare service exists. “Local prototype” means the feature is shown with local demo data. It does not mean that the browser game client is already connected to that service.
 
-## Implemented in the first local 3D prototype
+## 3D prototype — local
+- Original procedural city block, roads, buildings, park and service markers.
+- Third-person movement with Rapier physics.
+- Touch joystick, drag-to-look and action controls; PC keyboard and pointer controls.
+- Local browser profile, level, XP and virtual-dollar balance.
+- 21-entry civilian career catalogue and sample shifts.
+- Eight home listings and ten business directory entries.
+- Six-vehicle catalogue with local-demo purchase records; no online vehicle ownership or 3D driving.
+- Six community circles, organisation and event previews.
+- City map/transport preview, adaptive render scale and performance overlay.
 
-- Original procedural city block, roads, buildings, park trees and public-service markers.
-- Third-person player movement using Rapier physics.
-- Touch joystick, drag-to-look and on-screen action controls.
-- PC keyboard movement and pointer camera controls.
-- Local browser profile, virtual-dollar balance, level and experience.
-- 21-entry civilian career catalogue and sample shift reward progression.
-- Eight home/property listings and ten business directory entries.
-- Six-vehicle catalogue with local-demo purchase records; no 3D driving yet.
-- Six community circles with local-demo membership selection.
-- Community organisation, transport, city map and seven sample event previews.
-- Adaptive render resolution and F3 performance overlay.
+## Cloudflare service — deployed and source-tracked
+- Username registration and sign-in with signed bearer sessions.
+- Character creation and server-backed character/profile data.
+- Civilian job catalogue, active-shift tracking and server-validated shift rewards.
+- Faction/organisation directory, applications and level requirements.
+- Organisation work sessions and reward ledger.
+- Family directory, creation/application/membership flows.
+- Leaderboard and protected staff endpoints for account/family administration and audited balance adjustments.
+- Realtime WebSocket city room with authenticated sessions, presence snapshots, rate-limited chat and bounded movement updates.
 
-## Planned player experience
+## Android launcher — code and build
+- NEXUS launcher UI and game WebView.
+- Account screen connected to the Cloudflare API.
+- Character creation and profile display.
+- Secure token storage.
+- Background city-pack download, resume/progress, checksum verification and install.
+- APK updater and GitHub Actions Android build/release workflow.
 
-- Online account registration, login, recovery and character selection.
-- Character creation, clothing options, profiles, levels, skills and achievements.
-- Tutorial, onboarding, roleplay rules, inventory and saved preferences.
-- Friends, groups, community circles, messages, contacts and notices.
-- Player support, reporting, blocking and moderation.
+## Still needed before a full online roleplay launch
+- Connect the 3D game screen to the authenticated account/character API.
+- Securely bridge Android token storage into the game session without placing tokens in URLs or logs.
+- Integrate the realtime WebSocket room with Three.js player movement and remote-player rendering.
+- Move the local careers, wallets, homes, vehicles and organisations UI onto authoritative API data.
+- Build out authored world regions, interiors, traffic, pedestrians and licensed vehicle/character assets.
+- Add account recovery, contact verification if required, deletion/data export, reporting, player support and full moderation workflow.
+- Add production observability, database backup/restore drills, reconnect tests, device compatibility testing and server load tests.
 
-## Planned shared city
-
-- Larger original 3D city with neighbourhoods, landmarks, public places and interiors.
-- Android and PC clients on the same authenticated world.
-- NPC residents, traffic, pedestrian life and service locations.
-- Map, navigation, public transport, taxi and travel services.
-- Day/night cycle and optional weather.
-
-## Planned careers and organisations
-
-- Courier, logistics, retail, hospitality, public space maintenance and service jobs.
-- City administration, community council, medical/wellbeing, fire/rescue and community safety.
-- Education, campus clubs, news, recreation and cultural organisations.
-- Recruitment, ranks, schedules, training, duties, leader tools and audited pay records.
-
-## Planned property, vehicles and businesses
-
-- Vehicle ownership, dealerships, garages, maintenance and customisation.
-- Home listings, rentals, ownership records and furnishing.
-- Player-run shops, restaurants and services.
-- Business profiles, employees, stock, orders and receipts.
-- Server-authoritative virtual-dollar balances and transaction history.
-
-## Planned operations
-
-- Online account and character persistence.
-- Staff dashboard with restricted roles and audit logs.
-- Moderation queues, support, privacy settings and player safety tooling.
-- Backups, monitoring, recovery, patch notes and deployment health.
-- Repeatable server and device load tests.
-
-## Not part of the NEXUS design
-
-The project focuses on civilian and community life systems, not violent gameplay or gambling mechanics.
+## Not in the NEXUS design
+The project focuses on civilian and community-life roleplay, not violent gameplay or gambling mechanics.
 
 ## Capacity statement
-
-There is no online multiplayer capacity verified by the local prototype. Do not publish concurrent-player figures until the production game server, database, network and client mix pass repeatable load tests.
+The Cloudflare Worker has a default configured online cap of 200 sessions, but this is only an admission limit. It is not measured throughput. No 200- or 500-concurrent-player capacity is verified.
