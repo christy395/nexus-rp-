@@ -98,6 +98,52 @@ function closePanel(): void {
   activePanel = '';
 }
 
+async function loadServerJobs(): Promise<void> {
+  const token = window.__NEXUS_AUTH_TOKEN;
+  if (!token || activePanel !== 'jobs') return;
+  panelContent!.innerHTML = '<p class="panel-copy">Loading your online career catalogue…</p>';
+  try {
+    const response = await fetch('https://nexus-rp-api.christygijo82.workers.dev/api/jobs', {
+      headers: { authorization: `Bearer ${token}`, accept: 'application/json' },
+      cache: 'no-store',
+    });
+    const data = await response.json() as {
+      error?: string;
+      jobs?: Array<{key:string;label:string;description:string;reward:number;xp:number;minSeconds:number}>;
+      activeJob?: {id:string;key:string;label:string;startedAt:string;minSeconds:number} | null;
+    };
+    if (!response.ok) throw new Error(data.error || 'Could not load online careers.');
+    if (activePanel !== 'jobs') return;
+    const active = data.activeJob;
+    panelContent!.innerHTML = `
+      <div class="profile-strip"><div><small>ONLINE CAREER SERVICE</small><strong>${active ? active.label + ' · shift active' : 'Choose a civilian career'}</strong></div><span class="tag">SERVER SAVED</span></div>
+      <p class="panel-copy">Career shifts, eligibility time and rewards are verified by the NEXUS server.</p>
+      ${active ? `<article class="data-card"><h3>${active.label}</h3><p>Your shift is running. The server will allow completion after ${active.minSeconds} seconds.</p><div class="card-bottom"><span>Server timer</span><button class="small-button" data-action="online-complete-shift">COMPLETE SHIFT</button></div><button class="small-button" data-action="online-cancel-shift">CANCEL SHIFT</button></article>` : ''}
+      <div class="card-list">${(data.jobs || []).map(job => `
+        <article class="data-card"><div class="card-top"><div><small>CIVILIAN CAREER</small><h3>${job.label}</h3></div><span class="reward">+${Number(job.reward).toLocaleString('en-US')}</span></div>
+          <p>${job.description}</p><div class="card-bottom"><span>+${job.xp} XP · ${job.minSeconds}s minimum</span><button class="small-button" data-action="online-start-job" data-id="${job.key}" ${active ? 'disabled' : ''}>START SHIFT</button></div>
+        </article>`).join('')}</div>
+      <p class="muted-note">Your cash and XP are updated by the server after a valid completed shift.</p>`;
+  } catch (error) {
+    if (activePanel !== 'jobs') return;
+    panelContent!.innerHTML = `<p class="panel-copy">${error instanceof Error ? error.message : 'Online careers are unavailable.'}</p><button class="wide-button" data-action="retry-online-jobs">RETRY ONLINE CAREERS</button><p class="muted-note">Offline preview careers remain available when you are not signed in.</p>`;
+  }
+}
+
+async function onlineJobAction(path: string, body?: Record<string, string>): Promise<Record<string, unknown>> {
+  const token = window.__NEXUS_AUTH_TOKEN;
+  if (!token) throw new Error('Sign in through the NEXUS launcher to use online careers.');
+  const response = await fetch('https://nexus-rp-api.christygijo82.workers.dev' + path, {
+    method: body ? 'POST' : 'GET',
+    headers: { authorization: `Bearer ${token}`, accept: 'application/json', ...(body ? {'content-type':'application/json'} : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+    cache: 'no-store',
+  });
+  const data = await response.json() as Record<string, unknown>;
+  if (!response.ok) throw new Error(String(data.error || 'The online career request failed.'));
+  return data;
+}
+
 function renderPanel(): void {
   const currentCareer = CAREERS.find((job) => job.id === profile.careerId);
   const currentHome = HOMES.find((home) => home.id === profile.homeId);
@@ -115,7 +161,8 @@ function renderPanel(): void {
           <div class="card-bottom"><span>+ ${job.experienceReward} XP · ${job.location}</span><button data-action="apply-job" data-id="${job.id}" class="small-button">${profile.careerId === job.id ? 'SELECTED' : 'SELECT JOB'}</button></div>
         </article>`).join('')}</div>
       ${currentCareer ? '<button class="wide-button primary" data-action="complete-shift">Complete sample shift · earn career rewards</button>' : '<p class="muted-note">Select a career to unlock its sample shift.</p>'}
-      <p class="muted-note">Prototype note: rewards are stored only in this browser profile. An online server-authoritative economy is a later development phase.</p>`;
+      <p class="muted-note">Offline preview only. Sign in through the NEXUS launcher to use server-backed careers.</p>`;
+    if (window.__NEXUS_AUTH_TOKEN) void loadServerJobs();
   } else if (activePanel === 'homes') {
     panelTitle!.textContent = 'Homes & properties';
     panelContent!.innerHTML = `
@@ -246,7 +293,22 @@ function handlePanelAction(event: Event): void {
   if (!button) return;
   const action = button.dataset.action;
   const id = button.dataset.id;
-  if (action === 'apply-job' && id) {
+  if (action === 'online-start-job' && id) {
+    void onlineJobAction('/api/jobs/start', {jobKey:id}).then(() => loadServerJobs()).catch(error => toast(error instanceof Error ? error.message : 'Could not start shift.'));
+  } else if (action === 'online-complete-shift') {
+    void onlineJobAction('/api/jobs/complete', {}).then(data => {
+      const profileData = data.profile as {character?:{cash?:number;level?:number;xp?:number}} | undefined;
+      if (profileData?.character) {
+        toast(`Shift paid · ${Number((data.payout)||0).toLocaleString('en-US')} · +${Number(data.xp)||0} XP`);
+        updateHud();
+      }
+      void loadServerJobs();
+    }).catch(error => toast(error instanceof Error ? error.message : 'Could not complete shift.'));
+  } else if (action === 'online-cancel-shift') {
+    void onlineJobAction('/api/jobs/cancel', {}).then(() => { toast('Shift cancelled.'); void loadServerJobs(); }).catch(error => toast(error instanceof Error ? error.message : 'Could not cancel shift.'));
+  } else if (action === 'retry-online-jobs') {
+    void loadServerJobs();
+  } else if (action === 'apply-job' && id) {
     const job = CAREERS.find((item) => item.id === id);
     if (job) {
       changeProfile({ ...profile, careerId: job.id });
