@@ -373,7 +373,9 @@ class _NexusShellState extends State<NexusShell> {
 
   void _openStore() {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const NexusStoreScreen()),
+      MaterialPageRoute<void>(
+        builder: (_) => const GameScreen(initialPanel: 'style'),
+      ),
     );
   }
 
