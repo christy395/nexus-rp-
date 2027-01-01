@@ -43,7 +43,7 @@ const instanceColor = new THREE.Color();
 
 function nextCityFrame(): Promise<void> {
   // Yield to let progress text paint even when WebView throttles requestAnimationFrame.
-  return new Promise((resolve) => window.setTimeout(resolve, 16));
+  return new Promise((resolve) => window.setTimeout(resolve, 0));
 }
 
 function setInstance(mesh: THREE.InstancedMesh, index: number, x: number, y: number, z: number, sx: number, sy: number, sz: number, color: number, yaw = 0): void {
@@ -64,6 +64,8 @@ export async function buildCity(
 ): Promise<CityBuild> {
   const mobile = options.mobile === true;
   const rng = Random.fromString('nexus-city-block-v1');
+  options.onProgress?.('Preparing the city ground and road grid');
+  await nextCityFrame();
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(520, 520),
     new THREE.MeshStandardMaterial({ color: 0x526653, roughness: 1 }),
@@ -177,16 +179,23 @@ export async function buildCity(
       buildingRecords.push({ x, z, width, depth, height, yaw });
       addFixedBox(physics, rapier, x, height / 2, z, width / 2, height / 2, depth / 2);
       bi++;
+      if (mobile && bi % 5 === 0) {
+        options.onProgress?.(`Placing buildings · ${bi}/${buildingCount}`);
+        await nextCityFrame();
+      }
     }
   }
   buildings.count = bi;
   buildings.instanceMatrix.needsUpdate = true;
   scene.add(buildings);
 
+  options.onProgress?.(`${bi} building shells ready · preparing windows`);
+  await nextCityFrame();
+
   // One instanced window batch adds facade depth without creating thousands of scene objects.
   const windowSpecs: Array<{ x: number; y: number; z: number; yaw: number; color: number }> = [];
   const addWindow = (building: typeof buildingRecords[number], localX: number, localZ: number, y: number, yaw: number): void => {
-    if (windowSpecs.length >= (mobile ? 1600 : 3100)) return;
+    if (windowSpecs.length >= (mobile ? 720 : 2600)) return;
     const c = Math.cos(building.yaw);
     const s = Math.sin(building.yaw);
     windowSpecs.push({
@@ -197,7 +206,8 @@ export async function buildCity(
       color: rng.pick([0x8ab7ca, 0x5e8399, 0xb7c7ca, 0xe7c18a]),
     });
   };
-  for (const building of buildingRecords) {
+  for (let buildingIndex = 0; buildingIndex < buildingRecords.length; buildingIndex++) {
+    const building = buildingRecords[buildingIndex];
     const rows = Math.min(4, Math.max(2, Math.floor(building.height / 6)));
     const frontColumns = Math.min(4, Math.max(2, Math.floor(building.width / 5)));
     const sideColumns = Math.min(3, Math.max(2, Math.floor(building.depth / 6)));
@@ -214,6 +224,10 @@ export async function buildCity(
         addWindow(building, -building.width / 2 - 0.08, localZ, y, building.yaw + Math.PI / 2);
         addWindow(building, building.width / 2 + 0.08, localZ, y, building.yaw + Math.PI / 2);
       }
+    }
+    if (mobile && (buildingIndex + 1) % 4 === 0) {
+      options.onProgress?.(`Adding building windows · ${buildingIndex + 1}/${buildingRecords.length}`);
+      await nextCityFrame();
     }
   }
   const windows = new THREE.InstancedMesh(
@@ -237,9 +251,10 @@ export async function buildCity(
   roofCaps.instanceMatrix.setUsage(THREE.StaticDrawUsage);
   roofCaps.instanceMatrix.needsUpdate = true;
   scene.add(roofCaps);
-  options.onProgress?.(`${bi} buildings generated · adding city details`);
+  options.onProgress?.(`${bi} buildings and ${windowSpecs.length} windows ready · adding city details`);
   await nextCityFrame();
 
+  options.onProgress?.('Adding parks and greenery');
   // Park trees are also instanced; they have no per-frame update work.
   const treePositions: Array<[number, number, number]> = [];
   for (let i = 0; i < (mobile ? 12 : 24); i++) treePositions.push([rng.range(-21, 21), 0, rng.range(-98, -58)]);
