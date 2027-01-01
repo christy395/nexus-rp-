@@ -70,6 +70,19 @@ jobs:
       - name: Generate Android project files
         run: flutter create --platforms=android --org com.nexusrp .
 
+      - name: Set Android app display name
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          text = manifest.read_text()
+          text = text.replace('android:label="nexus_rp_app"', 'android:label="Nexus RP"')
+          if 'android:label="Nexus RP"' not in text:
+              text = text.replace("<application", '<application android:label="Nexus RP"', 1)
+          manifest.write_text(text)
+          PY
+
       - name: Configure Android background-download support
         run: |
           python3 - <<'PY'
