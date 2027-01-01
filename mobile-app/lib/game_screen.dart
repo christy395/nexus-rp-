@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import 'content_pack_service.dart';
+
 class GameScreen extends StatefulWidget {
   const GameScreen({super.key});
 
@@ -15,6 +17,8 @@ class _GameScreenState extends State<GameScreen> {
   bool _loaded = false;
   int _progress = 0;
   String? _error;
+  bool _slowLoading = false;
+  Timer? _slowLoadingTimer;
 
   @override
   void initState() {
@@ -31,6 +35,8 @@ class _GameScreenState extends State<GameScreen> {
             if (mounted) {
               setState(() {
                 _loaded = true;
+                _slowLoading = false;
+                _slowLoadingTimer?.cancel();
                 _error = null;
               });
             }
@@ -42,12 +48,22 @@ class _GameScreenState extends State<GameScreen> {
           },
         ),
       );
+    _slowLoadingTimer = Timer(const Duration(seconds: 12), () {
+      if (mounted && !_loaded && _error == null) {
+        setState(() => _slowLoading = true);
+      }
+    });
     unawaited(_loadGame());
   }
 
   Future<void> _loadGame() async {
     try {
-      await _controller.loadFlutterAsset('assets/game/index.html');
+      final downloadedIndex = await NexusContentPackService.installedIndexPath();
+      if (downloadedIndex != null) {
+        await _controller.loadFile(downloadedIndex);
+      } else {
+        await _controller.loadFlutterAsset('assets/game/index.html');
+      }
     } catch (error) {
       if (mounted) setState(() => _error = 'The bundled game files could not be opened: $error');
     }
@@ -56,13 +72,25 @@ class _GameScreenState extends State<GameScreen> {
   Future<void> _reloadGame() async {
     setState(() {
       _loaded = false;
+      _slowLoading = false;
       _progress = 0;
       _error = null;
+    });
+    _slowLoadingTimer?.cancel();
+    _slowLoadingTimer = Timer(const Duration(seconds: 12), () {
+      if (mounted && !_loaded && _error == null) {
+        setState(() => _slowLoading = true);
+      }
     });
     await _controller.reload();
   }
 
   @override
+  void dispose() {
+    _slowLoadingTimer?.cancel();
+    super.dispose();
+  }
+
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: const Color(0xFF080B12),
         appBar: AppBar(
@@ -88,9 +116,18 @@ class _GameScreenState extends State<GameScreen> {
                       children: [
                         const CircularProgressIndicator(color: Color(0xFF67E8F9)),
                         const SizedBox(height: 16),
-                        const Text('BUILDING NEXUS CITY', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.2)),
+                        Text(
+                          _slowLoading ? 'STARTING NEXUS CITY' : 'BUILDING NEXUS CITY',
+                          style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.2),
+                        ),
                         const SizedBox(height: 7),
-                        Text('Loading game files · $_progress%', style: const TextStyle(color: Colors.white60)),
+                        Text(
+                          _slowLoading
+                              ? 'First launch can take longer while this phone prepares the 3D scene.'
+                              : 'Loading local game files · $_progress%',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: Colors.white60),
+                        ),
                       ],
                     ),
                   ),
