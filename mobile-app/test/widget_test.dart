@@ -31,7 +31,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.byTooltip('Settings').first);
-    await tester.pumpAndSettle();
+    await tester.pump();
 
     expect(find.text('App updates'), findsOneWidget);
     expect(find.text('Device & game settings'), findsOneWidget);
