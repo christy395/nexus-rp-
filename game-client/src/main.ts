@@ -2,6 +2,7 @@ declare global {
   interface Window {
     __NEXUS_AUTH_TOKEN?: string;
     __NEXUS_ONLINE_MODE?: boolean;
+    __NEXUS_INITIAL_PANEL?: string;
   }
 }
 
@@ -22,6 +23,8 @@ import {
   loadProfile,
   ORGANISATIONS,
   purchaseVehicle,
+  equipResidentCosmetic,
+  RESIDENT_COSMETICS,
   joinCommunityCircle,
   VEHICLES,
   saveProfile,
@@ -244,6 +247,25 @@ function renderPanel(): void {
           </article>`;
       }).join('')}</div>
       <p class="muted-note">This does not spawn or drive a 3D vehicle yet. Online ownership, dealerships, garages and driving are separate milestones.</p>`;
+  } else if (activePanel === 'style') {
+    panelTitle!.textContent = 'Resident style shop';
+    const ownedCosmetics = new Set(profile.ownedCosmeticIds ?? ['nexus-classic']);
+    panelContent!.innerHTML = `
+      <div class="profile-strip"><div><small>FREE COSMETIC COLLECTION</small><strong>${ownedCosmetics.size} / ${RESIDENT_COSMETICS.length} styles unlocked</strong></div><span class="tag">NO PAYMENTS</span></div>
+      <p class="panel-copy">Unlock original resident outfits by completing civilian career shifts. Styles are free, saved to this local game profile and never use real money or virtual dollars.</p>
+      <div class="card-list">${RESIDENT_COSMETICS.map((cosmetic) => {
+        const owned = ownedCosmetics.has(cosmetic.id);
+        const equipped = profile.equippedCosmeticId === cosmetic.id;
+        const swatch = `#${cosmetic.jacketColor.toString(16).padStart(6, '0')}`;
+        const secondSwatch = `#${cosmetic.trouserColor.toString(16).padStart(6, '0')}`;
+        return `<article class="data-card">
+          <div class="card-top"><div><small>RESIDENT OUTFIT</small><h3>${cosmetic.name}</h3></div><span class="tag">${equipped ? 'EQUIPPED' : owned ? 'UNLOCKED' : `${cosmetic.unlockShifts} SHIFTS`}</span></div>
+          <div style="display:flex;align-items:center;gap:9px;margin:10px 0"><span style="display:inline-block;width:26px;height:26px;border-radius:50%;background:${swatch};border:2px solid #ffffff55"></span><span style="display:inline-block;width:26px;height:26px;border-radius:50%;background:${secondSwatch};border:2px solid #ffffff55"></span><span class="muted-note">Jacket · Trousers</span></div>
+          <p>${cosmetic.description}</p>
+          <div class="card-bottom"><span>${owned ? 'FREE · OWNED' : `Complete ${cosmetic.unlockShifts} shifts`}</span><button data-action="equip-cosmetic" data-id="${cosmetic.id}" class="small-button" ${!owned || equipped ? 'disabled' : ''}>${equipped ? 'EQUIPPED' : owned ? 'EQUIP' : 'LOCKED'}</button></div>
+        </article>`;
+      }).join('')}</div>
+      <p class="muted-note">Progress unlocks are saved on this device. Online account-wide wardrobe sync is not enabled yet.</p>`;
   } else if (activePanel === 'profile') {
     panelTitle!.textContent = 'Player profile';
     panelContent!.innerHTML = `
@@ -276,6 +298,7 @@ function renderPanel(): void {
         <button data-action="open" data-id="organisations"><strong>Community groups</strong><small>Public services and clubs</small></button>
         <button data-action="open" data-id="events"><strong>Events calendar</strong><small>City activities and meetups</small></button>
         <button data-action="open" data-id="vehicles"><strong>Vehicle catalogue</strong><small>Browse local demo vehicles</small></button>
+        <button data-action="open" data-id="style"><strong>Resident style shop</strong><small>Free outfits unlocked by career progress</small></button>
         <button data-action="open" data-id="community"><strong>Community circles</strong><small>Join an interest group</small></button>
         <button data-action="open" data-id="profile"><strong>My profile</strong><small>Progression and player stats</small></button>
         <button data-action="show-social"><strong>Friends & messages</strong><small>Social features preview</small></button>
@@ -389,6 +412,16 @@ function handlePanelAction(event: Event): void {
     } catch (error) {
       toast(error instanceof Error ? error.message : 'Vehicle purchase failed.');
     }
+  } else if (action === 'equip-cosmetic' && id) {
+    try {
+      const updated = equipResidentCosmetic(profile, id);
+      changeProfile(updated);
+      applyResidentStyle(updated.equippedCosmeticId);
+      const item = RESIDENT_COSMETICS.find((cosmetic) => cosmetic.id === id);
+      toast(item ? `${item.name} equipped.` : 'Resident style equipped.');
+    } catch (error) {
+      toast(error instanceof Error ? error.message : 'Could not equip resident style.');
+    }
   } else if (action === 'join-circle' && id) {
     try {
       const updated = joinCommunityCircle(profile, id);
@@ -493,6 +526,13 @@ const jacketMaterial = new THREE.MeshStandardMaterial({ color: 0x284d75, roughne
 const trouserMaterial = new THREE.MeshStandardMaterial({ color: 0x26313d, roughness: 0.92 });
 const skinMaterial = new THREE.MeshStandardMaterial({ color: 0xd7ae8b, roughness: 0.95 });
 const shoeMaterial = new THREE.MeshStandardMaterial({ color: 0x17202b, roughness: 0.8 });
+
+function applyResidentStyle(cosmeticId = profile.equippedCosmeticId): void {
+  const style = RESIDENT_COSMETICS.find((item) => item.id === cosmeticId) ?? RESIDENT_COSMETICS[0];
+  jacketMaterial.color.setHex(style.jacketColor);
+  trouserMaterial.color.setHex(style.trouserColor);
+  shoeMaterial.color.setHex(style.shoeColor);
+}
 const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.34, 0.82, 4, 8), jacketMaterial);
 torso.position.y = 0.12;
 const collar = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.16, 0.32), new THREE.MeshStandardMaterial({ color: 0x8bc4d6, roughness: 0.7 }));
@@ -529,6 +569,7 @@ characterShadow.rotation.x = -Math.PI / 2;
 characterShadow.position.y = -0.89;
 player.add(torso, collar, head, hair, leftEye, rightEye, leftArm, rightArm, leftLeg, rightLeg, leftShoe, rightShoe, characterShadow);
 scene.add(player);
+applyResidentStyle();
 
 const cameraTarget = new THREE.Vector3();
 const desiredCamera = new THREE.Vector3();
@@ -813,6 +854,8 @@ if (!startupFailed) {
     .map((entry) => ({ stage: entry.name, ms: Math.round(entry.duration) })));
   updateHud();
   connectFromAndroidBridge();
+  const requestedPanel = window.__NEXUS_INITIAL_PANEL;
+  if (requestedPanel === 'style') openPanel('style');
   loadingMessage.textContent = 'Ready · entering NEXUS City';
   loading.classList.add('loaded');
   toast(`NEXUS City ready · ${city.buildingCount} original buildings generated`);
