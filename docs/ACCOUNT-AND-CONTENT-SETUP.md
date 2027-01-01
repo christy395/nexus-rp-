@@ -33,7 +33,7 @@ The Android workflow builds the content ZIP from the actual game-client producti
 
 **Current content size is not 2–3 GB.** The repository currently contains a compact procedural city prototype and does not include a finished multi-gigabyte city map, high-resolution textures, building interiors, vehicles or audio library. The workflow does not fabricate or pad assets to reach a target size. The download system can deliver a future larger pack, but the world content must be created, optimized, licensed and uploaded first.
 
-A multi-gigabyte download requires sufficient free storage for both the ZIP and extracted files, a stable connection, a CDN/release host that supports large files and range requests, and testing on real Android devices. Keep the pack split into regional/quality modules as the world grows rather than forcing every player to download optional high-resolution assets.
+A multi-gigabyte download requires sufficient free storage for both the ZIP and extracted files, a stable connection, a CDN/release host that supports large files and range requests, and testing on real Android devices. GitHub release assets must each be under 2 GiB, so a 2–3 GB world pack must be split into separately verified modules (each below that limit) or delivered from a different content host; a single 2–3 GB ZIP cannot be published as one GitHub release asset. See GitHub's [release storage and bandwidth quotas](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases#storage-and-bandwidth-quotas). Keep the pack split into regional/quality modules as the world grows rather than forcing every player to download optional high-resolution assets.
 
 ## Mobile startup and performance
 
