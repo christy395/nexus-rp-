@@ -238,5 +238,7 @@ class NexusAccountService {
     }
   }
 
+  Future<String?> readAccessToken() => _storage.read(key: _tokenKey);
+
   Future<void> logout() => _storage.delete(key: _tokenKey);
 }
