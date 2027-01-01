@@ -786,6 +786,7 @@ if (!startupFailed) {
   window.clearTimeout(startupWatchdog);
   performance.mark('nexus:playable');
   const startupMeasures: Array<[string, string, string]> = [
+    ['html-to-module', 'nexus:html-ready', 'nexus:module-start'],
     ['module-to-loading-paint', 'nexus:module-start', 'nexus:loading-painted'],
     ['loading-to-physics', 'nexus:loading-painted', 'nexus:physics-ready'],
     ['physics-to-webgl', 'nexus:physics-ready', 'nexus:webgl-ready'],
