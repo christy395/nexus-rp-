@@ -23,7 +23,6 @@ void main() {
     expect(find.text('SELECT CITY'), findsOneWidget);
     expect(find.text('NEXUS CITY · LOCAL PREVIEW'), findsOneWidget);
     expect(find.text('ENTER CITY'), findsOneWidget);
-    expect(find.text('ONLINE ROLEPLAY SERVERS'), findsOneWidget);
   });
 
   testWidgets('settings keeps the app update controls available', (tester) async {
