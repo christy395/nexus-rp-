@@ -174,7 +174,7 @@ export async function buildCity(
       const yaw = rng.range(-0.04, 0.04);
       setInstance(buildings, bi, x, height / 2, z, width, height, depth, color, yaw);
       buildingRecords.push({ x, z, width, depth, height, yaw });
-      addFixedBox(physics, x, height / 2, z, width / 2, height / 2, depth / 2);
+      addFixedBox(physics, rapier, x, height / 2, z, width / 2, height / 2, depth / 2);
       bi++;
     }
   }
