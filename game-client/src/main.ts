@@ -67,6 +67,8 @@ let activePanel = '';
 let lastHudUpdate = 0;
 let fpsVisible = false;
 let remoteOnlineCount = 0;
+let onlineCharacter: { level: number; cash: number } | null = null;
+let rafId = 0;
 
 function nextFrame(): Promise<void> {
   return new Promise((resolve) => requestAnimationFrame(() => resolve()));
@@ -80,8 +82,9 @@ function toast(message: string): void {
 }
 
 function updateHud(): void {
-  document.querySelector('#level')!.textContent = `LEVEL ${profile.level}`;
-  document.querySelector('#cash')!.textContent = `$${profile.dollars.toLocaleString('en-US')}`;
+  document.querySelector('#level')!.textContent = `LEVEL ${onlineCharacter?.level ?? profile.level}`;
+  document.querySelector('#cash')!.textContent = `$${(onlineCharacter?.cash ?? profile.dollars).toLocaleString('en-US')}`;
+}
 }
 
 function openPanel(kind: string): void {
@@ -106,6 +109,7 @@ async function loadServerJobs(): Promise<void> {
     const response = await fetch('https://nexus-rp-api.christygijo82.workers.dev/api/jobs', {
       headers: { authorization: `Bearer ${token}`, accept: 'application/json' },
       cache: 'no-store',
+      signal: AbortSignal.timeout(12000),
     });
     const data = await response.json() as {
       error?: string;
@@ -120,7 +124,7 @@ async function loadServerJobs(): Promise<void> {
       <p class="panel-copy">Career shifts, eligibility time and rewards are verified by the NEXUS server.</p>
       ${active ? `<article class="data-card"><h3>${active.label}</h3><p>Your shift is running. The server will allow completion after ${active.minSeconds} seconds.</p><div class="card-bottom"><span>Server timer</span><button class="small-button" data-action="online-complete-shift">COMPLETE SHIFT</button></div><button class="small-button" data-action="online-cancel-shift">CANCEL SHIFT</button></article>` : ''}
       <div class="card-list">${(data.jobs || []).map(job => `
-        <article class="data-card"><div class="card-top"><div><small>CIVILIAN CAREER</small><h3>${job.label}</h3></div><span class="reward">+${Number(job.reward).toLocaleString('en-US')}</span></div>
+        <article class="data-card"><div class="card-top"><div><small>CIVILIAN CAREER</small><h3>${job.label}</h3></div><span class="reward">+$${Number(job.reward).toLocaleString('en-US')}</span></div>
           <p>${job.description}</p><div class="card-bottom"><span>+${job.xp} XP · ${job.minSeconds}s minimum</span><button class="small-button" data-action="online-start-job" data-id="${job.key}" ${active ? 'disabled' : ''}>START SHIFT</button></div>
         </article>`).join('')}</div>
       <p class="muted-note">Your cash and XP are updated by the server after a valid completed shift.</p>`;
@@ -138,6 +142,7 @@ async function onlineJobAction(path: string, body?: Record<string, string>): Pro
     headers: { authorization: `Bearer ${token}`, accept: 'application/json', ...(body ? {'content-type':'application/json'} : {}) },
     body: body ? JSON.stringify(body) : undefined,
     cache: 'no-store',
+    signal: AbortSignal.timeout(12000),
   });
   const data = await response.json() as Record<string, unknown>;
   if (!response.ok) throw new Error(String(data.error || 'The online career request failed.'));
@@ -296,19 +301,19 @@ function handlePanelAction(event: Event): void {
   if (action === 'online-start-job' && id) {
     void onlineJobAction('/api/jobs/start', {jobKey:id}).then(() => loadServerJobs()).catch(error => toast(error instanceof Error ? error.message : 'Could not start shift.'));
   } else if (action === 'online-complete-shift') {
-    void onlineJobAction('/api/jobs/complete', {}).then(data => {
-      const profileData = data.profile as {character?:{cash?:number;level?:number;xp?:number}} | undefined;
-      if (profileData?.character) {
-        changeProfile({
-          ...profile,
-          dollars: Number(profileData.character.cash ?? profile.dollars),
-          level: Number(profileData.character.level ?? profile.level),
-          experience: Number(profileData.character.xp ?? profile.experience),
-        });
-        toast(`Shift paid · ${Number((data.payout)||0).toLocaleString('en-US')} · +${Number(data.xp)||0} XP`);
+    void onlineJobAction('/api/jobs/complete', {}).then((data) => {
+      const c = (data.profile as { character?: { cash?: number; level?: number } } | undefined)?.character;
+      if (c) {
+        const cash = Number(c.cash);
+        const level = Number(c.level);
+        if (Number.isFinite(cash) && Number.isFinite(level)) {
+          onlineCharacter = { cash, level };
+          updateHud();
+        }
       }
+      toast('Shift paid · $' + Number(data.payout || 0).toLocaleString('en-US') + ' · +' + (Number(data.xp) || 0) + ' XP');
       void loadServerJobs();
-    }).catch(error => toast(error instanceof Error ? error.message : 'Could not complete shift.'));
+    }).catch((error) => toast(error instanceof Error ? error.message : 'Could not complete shift.'));
   } else if (action === 'online-cancel-shift') {
     void onlineJobAction('/api/jobs/cancel', {}).then(() => { toast('Shift cancelled.'); void loadServerJobs(); }).catch(error => toast(error instanceof Error ? error.message : 'Could not cancel shift.'));
   } else if (action === 'retry-online-jobs') {
@@ -473,7 +478,7 @@ const characterShadow = new THREE.Mesh(
   new THREE.MeshBasicMaterial({ color: 0x0a1118, transparent: true, opacity: 0.2, depthWrite: false }),
 );
 characterShadow.rotation.x = -Math.PI / 2;
-characterShadow.position.y = -0.02;
+characterShadow.position.y = -0.89;
 player.add(torso, collar, head, hair, leftEye, rightEye, leftArm, rightArm, leftLeg, rightLeg, leftShoe, rightShoe, characterShadow);
 scene.add(player);
 
@@ -528,7 +533,7 @@ function setOnlineStatus(status: CityConnectionStatus, message?: string): void {
     onlineStatusElement!.textContent = 'CONNECTING';
     onlineStatusElement!.dataset.state = 'connecting';
   } else if (status === 'error') {
-    onlineStatusElement!.textContent = 'SIGN-IN NEEDED';
+    onlineStatusElement!.textContent = 'ONLINE UNAVAILABLE';
     onlineStatusElement!.dataset.state = 'error';
     if (message) toast(message);
   } else {
@@ -557,12 +562,12 @@ function updateRemotePlayers(players: CityPlayerState[], online: number): void {
       scene.add(group);
       remote = {
         group,
-        target: new THREE.Vector3(state.x, 1.075, state.z),
+        target: new THREE.Vector3(state.x, 0.63, state.z),
         targetHeading: state.heading,
       };
       remotePlayers.set(state.id, remote);
     }
-    remote.target.set(state.x, 1.075, state.z);
+    remote.target.set(state.x, 0.63, state.z);
     remote.targetHeading = state.heading;
   }
   for (const [id, remote] of remotePlayers) {
@@ -576,8 +581,10 @@ const cityConnection = new CityConnection({
   onStatus: setOnlineStatus,
   onSnapshot: updateRemotePlayers,
   onWelcome: (character) => {
-    toast(`Welcome to NEXUS City, ${character.name}.`);
-  },
+    onlineCharacter = { level: character.level, cash: character.cash };
+    updateHud();
+    toast('Welcome to NEXUS City, ' + character.name + '.');
+  },  },
 });
 
 function connectFromAndroidBridge(): void {
