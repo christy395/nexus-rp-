@@ -1,0 +1,32 @@
+name: NEXUS Cloudflare Worker source CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "cloudflare/nexus-rp-api/**"
+      - ".github/workflows/cloudflare-worker-ci.yml"
+  pull_request:
+    paths:
+      - "cloudflare/nexus-rp-api/**"
+      - ".github/workflows/cloudflare-worker-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  worker-source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check Worker JavaScript syntax
+        run: node --input-type=module --check < cloudflare/nexus-rp-api/index.js
+      - name: Confirm important service modules are present
+        run: |
+          grep -q 'export class CityRoom' cloudflare/nexus-rp-api/index.js
+          grep -q 'export default' cloudflare/nexus-rp-api/index.js
+          grep -q 'nexus_characters' cloudflare/nexus-rp-api/index.js
+          grep -q '/api/auth/register' cloudflare/nexus-rp-api/index.js
