@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'app_update_card.dart';
+import 'account_screen.dart';
+import 'content_pack_card.dart';
 import 'game_screen.dart';
 import 'launcher_screens.dart';
 
@@ -311,6 +313,7 @@ class _NexusShellState extends State<NexusShell> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
+                        _LauncherTextButton(icon: Icons.person_outline_rounded, label: 'ACCOUNT', onPressed: _openAccount),
                         _LauncherTextButton(icon: Icons.groups_2_outlined, label: 'COMMUNITY', onPressed: () => setState(() => _tab = 1)),
                         _LauncherTextButton(icon: Icons.system_update_alt_rounded, label: 'UPDATES', onPressed: () => setState(() => _tab = 2)),
                         _LauncherTextButton(icon: Icons.tune_rounded, label: 'SETTINGS', onPressed: () => setState(() => _tab = 2)),
@@ -375,6 +378,8 @@ class _NexusShellState extends State<NexusShell> {
           const SizedBox(height: 14),
           const AppUpdateCard(),
           const SizedBox(height: 14),
+          const NexusContentPackCard(),
+          const SizedBox(height: 14),
           const _InfoCard(
             icon: Icons.auto_awesome_rounded,
             title: 'Adaptive graphics',
@@ -399,6 +404,12 @@ class _NexusShellState extends State<NexusShell> {
           const Text('This build is a local prototype, not the finished online RP world. Multiplayer and capacity claims require server-side implementation and testing.', style: TextStyle(color: Colors.white54, height: 1.45)),
         ],
       );
+
+  void _openAccount() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const NexusAccountScreen()),
+    );
+  }
 
   void _openGame() {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const GameScreen()));
