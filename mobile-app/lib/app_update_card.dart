@@ -21,105 +21,156 @@ class MobileRelease {
 }
 
 class AppUpdateService {
-  static const _releasesUrl =
+  static const _apiUrl =
       'https://api.github.com/repos/christy395/nexus-rp-/releases?per_page=30';
+  static const _feedUrl =
+      'https://github.com/christy395/nexus-rp-/releases.atom';
+  static const _releaseBase =
+      'https://github.com/christy395/nexus-rp-/releases/download';
+
+  /// Preview builds use the GitHub Actions run number as Android version code.
+  static String? newerVersionLabel({
+    required String tag,
+    required String installedVersion,
+    required String installedBuildNumber,
+  }) {
+    if (tag.startsWith('mobile-preview-')) {
+      final releaseNumber =
+          int.tryParse(tag.substring('mobile-preview-'.length));
+      final installedNumber = int.tryParse(installedBuildNumber) ?? 0;
+      if (releaseNumber == null || releaseNumber <= installedNumber) {
+        return null;
+      }
+      return 'Preview ' + releaseNumber.toString();
+    }
+
+    if (tag.startsWith('mobile-v')) {
+      final version = tag.substring('mobile-v'.length);
+      if (_compareVersions(version, installedVersion) <= 0) return null;
+      return version;
+    }
+
+    return null;
+  }
 
   static Future<MobileRelease?> checkForUpdate() async {
     final packageInfo = await PackageInfo.fromPlatform();
-    final client = HttpClient()..connectionTimeout = const Duration(seconds: 15);
+    final client = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 12)
+      ..idleTimeout = const Duration(seconds: 12);
 
     try {
-      final request = await client.getUrl(Uri.parse(_releasesUrl));
-      request.headers
-        ..set(HttpHeaders.acceptHeader, 'application/vnd.github+json')
-        ..set(HttpHeaders.userAgentHeader, 'NEXUS-RP-Android');
-      final response = await request.close();
-      if (response.statusCode != HttpStatus.ok) {
-        throw HttpException(
-          'Update service returned HTTP ${response.statusCode}.',
-          uri: Uri.parse(_releasesUrl),
-        );
+      List<Map<String, dynamic>> releases;
+
+      // The Atom feed uses github.com, the same host as APK downloads.
+      // It also works when api.github.com DNS is unavailable.
+      try {
+        final feed = await _getText(client, Uri.parse(_feedUrl));
+        final tags = _tagsFromAtomFeed(feed);
+        if (tags.isEmpty) {
+          throw const FormatException('No releases found in the GitHub feed.');
+        }
+        releases = tags
+            .map((tag) => <String, dynamic>{
+                  'tag_name': tag,
+                  'draft': false,
+                  'prerelease': tag.startsWith('mobile-preview-'),
+                  'body': '',
+                })
+            .toList();
+      } catch (_) {
+        // Fallback for networks/proxies that block the Atom feed.
+        final responseText = await _getText(client, Uri.parse(_apiUrl));
+        final decoded = jsonDecode(responseText);
+        if (decoded is! List) {
+          throw const FormatException('Invalid release list from GitHub.');
+        }
+        releases = decoded
+            .whereType<Map>()
+            .map((item) => Map<String, dynamic>.from(item))
+            .toList();
       }
 
-      final responseText = await response.transform(utf8.decoder).join();
-      final decoded = jsonDecode(responseText);
-      if (decoded is! List) {
-        throw const FormatException('Invalid release list from update service.');
-      }
+      for (final release in releases) {
+        if (release['draft'] == true) continue;
 
-      Map<String, dynamic>? mobileRelease;
-      for (final item in decoded) {
-        if (item is! Map) continue;
-        final release = Map<String, dynamic>.from(item);
         final tag = release['tag_name'] as String? ?? '';
-        if (release['draft'] == true ||
-            release['prerelease'] == true ||
-            !tag.startsWith('mobile-v')) {
-          continue;
+        final versionLabel = newerVersionLabel(
+          tag: tag,
+          installedVersion: packageInfo.version,
+          installedBuildNumber: packageInfo.buildNumber,
+        );
+        if (versionLabel == null) continue;
+
+        final encodedTag = Uri.encodeComponent(tag);
+        final assetBase = _releaseBase + '/' + encodedTag;
+        final apkUrl = assetBase + '/nexus-rp.apk';
+        final checksumUrl = assetBase + '/nexus-rp.apk.sha256';
+
+        final checksumText =
+            await _getText(client, Uri.parse(checksumUrl));
+        final match =
+            RegExp(r'\b[a-fA-F0-9]{64}\b').firstMatch(checksumText.trim());
+        if (match == null) {
+          throw const FormatException(
+            'The release checksum is missing or invalid.',
+          );
         }
-        mobileRelease = release;
-        break;
-      }
 
-      if (mobileRelease == null) return null;
-
-      final tag = mobileRelease['tag_name'] as String;
-      final version = tag.substring('mobile-v'.length);
-      if (_compareVersions(version, packageInfo.version) <= 0) return null;
-
-      final assets = mobileRelease['assets'];
-      if (assets is! List) {
-        throw const FormatException('Release assets are missing.');
-      }
-
-      Map<String, dynamic>? apkAsset;
-      Map<String, dynamic>? checksumAsset;
-      for (final item in assets) {
-        if (item is! Map) continue;
-        final asset = Map<String, dynamic>.from(item);
-        switch (asset['name']) {
-          case 'nexus-rp.apk':
-            apkAsset = asset;
-            break;
-          case 'nexus-rp.apk.sha256':
-            checksumAsset = asset;
-            break;
-        }
-      }
-
-      final apkUrl = apkAsset?['browser_download_url'] as String?;
-      final checksumUrl = checksumAsset?['browser_download_url'] as String?;
-      if (apkUrl == null || checksumUrl == null) {
-        throw const FormatException(
-          'The mobile release must contain nexus-rp.apk and its SHA-256 file.',
+        return MobileRelease(
+          version: versionLabel,
+          apkUrl: apkUrl,
+          sha256: match.group(0)!.toLowerCase(),
+          notes: (release['body'] as String? ?? '').trim(),
         );
       }
 
-      final checksumRequest = await client.getUrl(Uri.parse(checksumUrl));
-      checksumRequest.headers
-        ..set(HttpHeaders.acceptHeader, 'application/octet-stream')
-        ..set(HttpHeaders.userAgentHeader, 'NEXUS-RP-Android');
-      final checksumResponse = await checksumRequest.close();
-      if (checksumResponse.statusCode != HttpStatus.ok) {
-        throw const FormatException('Could not read the APK checksum.');
-      }
-      final checksumText =
-          await checksumResponse.transform(utf8.decoder).join();
-      final match =
-          RegExp(r'\b[a-fA-F0-9]{64}\b').firstMatch(checksumText.trim());
-      if (match == null) {
-        throw const FormatException('The release checksum is invalid.');
-      }
-
-      return MobileRelease(
-        version: version,
-        apkUrl: apkUrl,
-        sha256: match.group(0)!.toLowerCase(),
-        notes: (mobileRelease['body'] as String? ?? '').trim(),
-      );
+      return null;
     } finally {
       client.close(force: true);
     }
+  }
+
+  static Future<String> _getText(HttpClient client, Uri uri) async {
+    final request = await client.getUrl(uri).timeout(
+          const Duration(seconds: 15),
+        );
+    request.headers
+      ..set(HttpHeaders.acceptHeader, 'application/atom+xml, application/json, text/plain')
+      ..set(HttpHeaders.userAgentHeader, 'NEXUS-RP-Android');
+    final response = await request.close().timeout(
+          const Duration(seconds: 20),
+        );
+    if (response.statusCode != HttpStatus.ok) {
+      throw HttpException(
+        'Update service returned HTTP ' + response.statusCode.toString() + '.',
+        uri: uri,
+      );
+    }
+    return response.transform(utf8.decoder).join();
+  }
+
+  static List<String> _tagsFromAtomFeed(String xml) {
+    final tags = <String>[];
+    final entries = RegExp(
+      r'<entry\b[^>]*>([\s\S]*?)<\/entry>',
+      caseSensitive: false,
+    );
+    for (final entry in entries.allMatches(xml)) {
+      final body = entry.group(1) ?? '';
+      final match = RegExp(
+        r'/releases/tag/([^"?#&<\s]+)',
+        caseSensitive: false,
+      ).firstMatch(body);
+      if (match == null) continue;
+      final tag = Uri.decodeComponent(match.group(1)!);
+      if ((tag.startsWith('mobile-preview-') ||
+              tag.startsWith('mobile-v')) &&
+          !tags.contains(tag)) {
+        tags.add(tag);
+      }
+    }
+    return tags;
   }
 
   static int _compareVersions(String left, String right) {
