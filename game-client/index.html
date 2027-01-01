@@ -65,7 +65,7 @@
           const reason = event.reason;
           showStartupFailure(reason instanceof Error ? reason.message : 'A game startup task failed');
         });
-        window.setTimeout(() => showStartupFailure('NEXUS City did not become playable within 45 seconds'), 45000);
+        window.setTimeout(() => showStartupFailure('NEXUS City did not become playable within 30 seconds'), 30000);
       })();
     </script>
     <script type="module" src="/src/main.ts"></script>
