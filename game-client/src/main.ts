@@ -619,7 +619,7 @@ function updateQuality(realDt: number): void {
 }
 
 function frame(now: number): void {
-  requestAnimationFrame(frame);
+  rafId = requestAnimationFrame(frame);
   const frameStart = performance.now();
   const realDt = Math.min(0.1, Math.max(0, (now - lastTime) / 1000));
   lastTime = now;
@@ -647,7 +647,7 @@ function frame(now: number): void {
       y: velocity.y,
       z: length > 0.001 ? (moveZ / Math.max(1, length)) * speed : 0,
     }, true);
-    if (movement.jump && jumpCooldown <= 0 && Math.abs(velocity.y) < 0.35) {
+    if (input.consumeJump() && jumpCooldown <= 0 && playerBody.translation().y < 0.8) {
       playerBody.applyImpulse({ x: 0, y: 4.8, z: 0 }, true);
       jumpCooldown = 0.55;
     }
@@ -657,8 +657,16 @@ function frame(now: number): void {
   }
   if (accumulator > FIXED_DT) accumulator = FIXED_DT;
 
+  const p = playerBody.translation();
+  if (Math.abs(p.x) > 250 || Math.abs(p.z) > 250) {
+    playerBody.setTranslation({
+      x: THREE.MathUtils.clamp(p.x, -250, 250),
+      y: p.y,
+      z: THREE.MathUtils.clamp(p.z, -250, 250),
+    }, true);
+  }
   const bodyPosition = playerBody.translation();
-  player.position.set(bodyPosition.x, bodyPosition.y - 0.275, bodyPosition.z);
+  player.position.set(bodyPosition.x, bodyPosition.y + 0.22, bodyPosition.z);
   if (movement.x !== 0 || movement.z !== 0) player.rotation.y = cameraYaw;
   const walkingAmount = Math.min(1, Math.hypot(movement.x, movement.z));
   const walkCycle = Math.sin(elapsed * 10.5) * 0.34 * walkingAmount;
@@ -687,11 +695,7 @@ function frame(now: number): void {
     interactionHint!.classList.remove('visible');
   }
 
-  const actions = input.consumeActions();
-  if (actions.interact) interactWithPoint(nearestPoint);
-  if (actions.jump) {
-    // Jump is handled in the fixed-step section through the pending input flag.
-  }
+  if (input.consumeInteract()) interactWithPoint(nearestPoint);
 
   cameraTarget.set(bodyPosition.x, bodyPosition.y + 0.5, bodyPosition.z);
   const cameraDistance = 7;
@@ -707,8 +711,8 @@ function frame(now: number): void {
   const daylight = 0.35 + 0.65 * Math.max(0, Math.sin(dayPhase * Math.PI * 2 - Math.PI / 2));
   sunlight.intensity = 0.45 + daylight * 1.15;
   hemisphere.intensity = 0.55 + daylight * 0.85;
-  const sky = new THREE.Color().setHSL(0.56, 0.25 + daylight * 0.12, 0.19 + daylight * 0.47);
-  scene.background = sky;
+  const sky = scene.background as THREE.Color;
+  sky.setHSL(0.56, 0.25 + daylight * 0.12, 0.19 + daylight * 0.47);
   (scene.fog as THREE.Fog).color.copy(sky);
 
   renderer.render(scene, camera);
@@ -740,7 +744,20 @@ connectFromAndroidBridge();
 loadingMessage.textContent = 'Ready · entering NEXUS City';
 loading.classList.add('loaded');
 toast(`NEXUS City ready · ${city.buildingCount} original buildings generated`);
-requestAnimationFrame(frame);
+rafId = requestAnimationFrame(frame);
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    window.cancelAnimationFrame(rafId);
+    rafId = 0;
+    saveProfile(profile);
+    cityConnection.pause();
+  } else if (rafId === 0) {
+    lastTime = performance.now();
+    cityConnection.resume();
+    rafId = requestAnimationFrame(frame);
+  }
+});
 
 window.addEventListener('beforeunload', () => {
   cityConnection.disconnect();
