@@ -10,6 +10,9 @@ dependencies:
   flutter:
     sdk: flutter
   background_downloader: ^9.8.1
+  archive: ^4.8.3
+  flutter_secure_storage: ^9.2.4
+  path_provider: ^2.1.5
   crypto: ^3.0.6
   package_info_plus: ^10.2.2
   flutter_svg: ^2.2.0
