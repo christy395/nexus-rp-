@@ -22,6 +22,7 @@
 - Family directory, creation/application/membership flows.
 - Leaderboard and protected staff endpoints for account/family administration and audited balance adjustments.
 - Realtime WebSocket city room with authenticated sessions, presence snapshots, rate-limited chat and bounded movement updates.
+- 3D client connection module: validates the signed-in character, connects through the Android secure-token bridge, sends position updates, displays online state and renders remote-player avatars from snapshots (CI verified; device-to-device test pending).
 
 ## Android launcher — code and build
 - NEXUS launcher UI and game WebView.
@@ -32,9 +33,9 @@
 - APK updater and GitHub Actions Android build/release workflow.
 
 ## Still needed before a full online roleplay launch
-- Connect the 3D game screen to the authenticated account/character API.
-- Securely bridge Android token storage into the game session without placing tokens in URLs or logs.
-- Integrate the realtime WebSocket room with Three.js player movement and remote-player rendering.
+- Verify the 3D game session on real Android devices with two separate accounts and characters.
+- Add in-game chat controls with mute, block, reporting, filtering and moderation workflows before enabling public chat.
+- Smooth remote-player interpolation, reconnect recovery and character-state persistence under variable mobile networks.
 - Move the local careers, wallets, homes, vehicles and organisations UI onto authoritative API data.
 - Build out authored world regions, interiors, traffic, pedestrians and licensed vehicle/character assets.
 - Add account recovery, contact verification if required, deletion/data export, reporting, player support and full moderation workflow.
