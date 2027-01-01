@@ -33,7 +33,6 @@ class _GameScreenState extends State<GameScreen> {
       ..setBackgroundColor(const Color(0xFF080B12))
       ..setNavigationDelegate(
         NavigationDelegate(
-        NavigationDelegate(
           onNavigationRequest: (request) {
             final uri = Uri.tryParse(request.url);
             if (uri == null) return NavigationDecision.prevent;
