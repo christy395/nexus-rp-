@@ -7,7 +7,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('NEXUS RP'), findsOneWidget);
-    expect(find.text('NEXUS CITY'), findsOneWidget);
+    expect(find.text('NEXUS CITY'), findsNWidgets(2));
     expect(find.text('PLAY'), findsOneWidget);
     expect(find.text('STORE'), findsOneWidget);
     expect(find.text('LOCAL PREVIEW  ·  SINGLE PLAYER'), findsOneWidget);
