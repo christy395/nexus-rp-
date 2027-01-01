@@ -164,8 +164,9 @@ class NexusContentPackService {
     final transfer = await downloader.transfers.getOrStart(task);
     onTransfer(transfer);
     final downloadedFile = await transfer.file;
+    final downloadedPath = downloadedFile.path;
     final actualHash = await Isolate.run(() async {
-      final digest = await sha256.bind(File(downloadedFile.path).openRead()).first;
+      final digest = await sha256.bind(File(downloadedPath).openRead()).first;
       return digest.toString().toLowerCase();
     });
     if (actualHash != pack.sha256) {
