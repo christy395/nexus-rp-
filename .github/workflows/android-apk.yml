@@ -64,7 +64,7 @@ jobs:
           else
             CITY_VERSION="mobile-preview-$GITHUB_RUN_NUMBER"
           fi
-          printf '%s\\n' "$CITY_VERSION" > assets/game/nexus-city-version.txt
+          printf '%s\n' "$CITY_VERSION" > assets/game/nexus-city-version.txt
 
       - name: Build downloadable city content pack
         run: |
