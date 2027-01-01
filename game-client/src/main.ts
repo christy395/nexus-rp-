@@ -477,7 +477,7 @@ function updateRemotePlayers(players: CityPlayerState[], online: number): void {
   }
   const seen = new Set<string>();
   for (const state of players) {
-    if (state.id === profile.displayName || !Number.isFinite(state.x) || !Number.isFinite(state.z)) continue;
+    if (!Number.isFinite(state.x) || !Number.isFinite(state.z)) continue;
     seen.add(state.id);
     let remote = remotePlayers.get(state.id);
     if (!remote) {
