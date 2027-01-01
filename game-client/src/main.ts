@@ -40,11 +40,16 @@ if (!canvas || !loading || !panel || !panelTitle || !panelEyebrow || !panelConte
 const profile: PlayerProfile = loadProfile();
 const counters = new PerformanceCounters();
 const isMobile = matchMedia('(pointer: coarse)').matches;
+const deviceMemory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 4;
+const cpuCores = navigator.hardwareConcurrency ?? 4;
+const maxQualityScale = isMobile
+  ? (deviceMemory <= 4 || cpuCores <= 4 ? 0.95 : 1.15)
+  : 1.5;
 const FIXED_DT = 1 / 60;
 let elapsed = 0;
 let accumulator = 0;
 let lastTime = performance.now();
-let qualityScale = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.5);
+let qualityScale = Math.min(window.devicePixelRatio || 1, maxQualityScale);
 let lowFpsSeconds = 0;
 let highFpsSeconds = 0;
 let toastTimer = 0;
@@ -280,7 +285,7 @@ function handlePanelAction(event: Event): void {
   } else if (action === 'show-settings') {
     openPanel('settings');
   } else if (action === 'reset-quality') {
-    qualityScale = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.5);
+    qualityScale = Math.min(window.devicePixelRatio || 1, maxQualityScale);
     renderer.setPixelRatio(qualityScale);
     renderer.setSize(window.innerWidth, window.innerHeight, false);
     toast('Adaptive graphics restored.');
@@ -427,7 +432,7 @@ function updateQuality(realDt: number): void {
     renderer.setPixelRatio(qualityScale);
     renderer.setSize(window.innerWidth, window.innerHeight, false);
     lowFpsSeconds = 0;
-  } else if (highFpsSeconds > 10 && qualityScale < (isMobile ? 1.25 : 1.5)) {
+  } else if (highFpsSeconds > 10 && qualityScale < maxQualityScale) {
     qualityScale = Math.min(isMobile ? 1.25 : 1.5, qualityScale + 0.05);
     renderer.setPixelRatio(qualityScale);
     renderer.setSize(window.innerWidth, window.innerHeight, false);
