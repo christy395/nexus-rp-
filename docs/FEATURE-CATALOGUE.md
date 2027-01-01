@@ -1,6 +1,6 @@
 # NEXUS RP — Feature Catalogue
 
-**Status key:** “Live service” means an API or Cloudflare service exists. “Local prototype” means the feature is shown with local demo data. It does not mean that the browser game client is already connected to that service.
+**Status key:** “Live service” means a Cloudflare API or city-room service exists. The client connection path is now implemented and CI-verified, but two-device testing remains pending. “Local prototype” means the feature still uses demo data rather than authoritative online records.
 
 ## 3D prototype — local
 - Original procedural city block, roads, buildings, park and service markers.
