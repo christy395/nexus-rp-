@@ -471,7 +471,7 @@ function handlePanelAction(event: Event): void {
     if (!applicationId || !['approve','reject'].includes(decision ?? '')) return;
     button.disabled = true;
     void onlineJobAction('/api/families/' + encodeURIComponent(id) + '/applications/' + encodeURIComponent(applicationId) + '/review', {decision})
-      .then(() => { toast('Family request ' + decision + 'd.'); void loadServerFamilies(); })
+      .then(() => { toast(decision === 'approve' ? 'Family request approved.' : 'Family request rejected.'); void loadServerFamilies(); })
       .catch(error => toast(error instanceof Error ? error.message : 'Could not review family request.'))
       .finally(() => { button.disabled = false; });
   } else if (action === 'leave-family') {
