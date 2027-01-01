@@ -677,6 +677,10 @@ const cityConnection = new CityConnection({
 });
 
 function connectFromAndroidBridge(): void {
+  if (window.__NEXUS_INITIAL_PANEL === 'style') {
+    window.__NEXUS_INITIAL_PANEL = undefined;
+    openPanel('style');
+  }
   if (!window.__NEXUS_ONLINE_MODE) {
     cityConnection.disconnect();
     return;
