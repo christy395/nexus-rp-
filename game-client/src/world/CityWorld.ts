@@ -42,7 +42,8 @@ const instanceScale = new THREE.Vector3();
 const instanceColor = new THREE.Color();
 
 function nextCityFrame(): Promise<void> {
-  return new Promise((resolve) => requestAnimationFrame(() => resolve()));
+  // Yield to let progress text paint even when WebView throttles requestAnimationFrame.
+  return new Promise((resolve) => window.setTimeout(resolve, 16));
 }
 
 function setInstance(mesh: THREE.InstancedMesh, index: number, x: number, y: number, z: number, sx: number, sy: number, sz: number, color: number, yaw = 0): void {
