@@ -161,7 +161,7 @@ export async function buildCity(
     for (let gz = -4; gz <= 4 && bi < buildingCount; gz++) {
       if (Math.abs(gx) < 1 && Math.abs(gz) < 1) continue;
       if (rng.chance(0.18)) continue;
-      const x = gx * 44 + 22 + rng.range(-4, 4);
+      const x = gx * 44 + 22 + rng.range(-3, 3);
       const z = gz * 44 + 22 + rng.range(-4, 4);
       if (Math.abs(x) < 18 && Math.abs(z) < 18) continue;
       const width = rng.range(12, 20);
