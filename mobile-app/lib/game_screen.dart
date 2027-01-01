@@ -10,9 +10,10 @@ import 'account_service.dart';
 import 'content_pack_service.dart';
 
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key, this.onlineRequested = false});
+  const GameScreen({super.key, this.onlineRequested = false, this.initialPanel});
 
   final bool onlineRequested;
+  final String? initialPanel;
 
   @override
   State<GameScreen> createState() => _GameScreenState();
@@ -134,9 +135,11 @@ class _GameScreenState extends State<GameScreen> {
     try {
       final encodedToken = jsonEncode(_accessToken);
       final onlineMode = widget.onlineRequested ? 'true' : 'false';
+      final initialPanel = jsonEncode(widget.initialPanel);
       await controller.evaluateJavascript(
         source: 'window.__NEXUS_ONLINE_MODE = $onlineMode; '
             'window.__NEXUS_AUTH_TOKEN = $encodedToken; '
+            'window.__NEXUS_INITIAL_PANEL = $initialPanel; '
             'window.dispatchEvent(new Event("nexus-auth-ready"));',
       );
     } catch (_) {
