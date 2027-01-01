@@ -42,7 +42,7 @@ The focus is a city-life experience. The project will not implement violent game
 ## Repository components
 
 - game-client/: original Three.js/Rapier game prototype and local life-simulation demo.
-- mobile-app/: Flutter Android app, local 3D game wrapper and APK updater.
+- mobile-app/: Flutter Android launcher, account sign-in, background city-pack downloader and APK updater.
 - backend/: Node.js API starter and planned account/community service boundary.
 - index.html: NEXUS project information portal.
 - docs/: game design, feature catalogue, architecture, device testing and roadmap.
