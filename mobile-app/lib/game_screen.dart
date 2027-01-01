@@ -36,10 +36,6 @@ class _GameScreenState extends State<GameScreen> {
           onNavigationRequest: (request) {
             final uri = Uri.tryParse(request.url);
             if (uri == null) return NavigationDecision.prevent;
-            if (uri.scheme == 'https' && uri.host == 'appassets.androidplatform.net' &&
-                uri.path.startsWith('/assets/flutter_assets/assets/game/')) {
-              return NavigationDecision.navigate;
-            }
             final root = _allowedFileRoot;
             if (uri.scheme == 'file' && root != null &&
                 (uri.path == root || uri.path.startsWith('$root/'))) {
@@ -102,7 +98,7 @@ class _GameScreenState extends State<GameScreen> {
         _allowedFileRoot = downloadedIndex.substring(0, downloadedIndex.lastIndexOf('/'));
         await _controller.loadFile(downloadedIndex);
       } else {
-        _allowedFileRoot = null;
+        _allowedFileRoot = '/android_asset/flutter_assets/assets/game';
         await _controller.loadFlutterAsset('assets/game/index.html');
       }
     } catch (error) {
