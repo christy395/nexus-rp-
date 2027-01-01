@@ -62,7 +62,7 @@ export class CityConnection {
       this.callbacks.onStatus('offline', 'Sign in from the NEXUS launcher to join the online city.');
       return;
     }
-    if (cleanToken === this.token && this.socket?.readyState <= WebSocket.OPEN) return;
+    if (cleanToken === this.token && this.socket !== null && this.socket.readyState <= WebSocket.OPEN) return;
 
     this.disconnect();
     this.manuallyClosed = false;
