@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import 'account_service.dart';
@@ -21,6 +22,7 @@ class _GameScreenState extends State<GameScreen> {
   String? _error;
   bool _slowLoading = false;
   String? _accessToken;
+  String? _allowedFileRoot;
   Timer? _slowLoadingTimer;
 
   @override
@@ -31,6 +33,21 @@ class _GameScreenState extends State<GameScreen> {
       ..setBackgroundColor(const Color(0xFF080B12))
       ..setNavigationDelegate(
         NavigationDelegate(
+        NavigationDelegate(
+          onNavigationRequest: (request) {
+            final uri = Uri.tryParse(request.url);
+            if (uri == null) return NavigationDecision.prevent;
+            if (uri.scheme == 'https' && uri.host == 'appassets.androidplatform.net' &&
+                uri.path.startsWith('/assets/flutter_assets/assets/game/')) {
+              return NavigationDecision.navigate;
+            }
+            final root = _allowedFileRoot;
+            if (uri.scheme == 'file' && root != null &&
+                (uri.path == root || uri.path.startsWith('$root/'))) {
+              return NavigationDecision.navigate;
+            }
+            return NavigationDecision.prevent;
+          },
           onProgress: (progress) {
             if (mounted) setState(() => _progress = progress);
           },
@@ -61,12 +78,32 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   Future<void> _loadGame() async {
+    // A secure-storage read failure must not block the offline bundled city.
     try {
       _accessToken = await NexusAccountService().readAccessToken();
-      final downloadedIndex = await NexusContentPackService.installedIndexPath();
+    } catch (_) {
+      _accessToken = null;
+    }
+
+    String? downloadedIndex;
+    try {
+      final bundleVersion = (await rootBundle.loadString(
+        'assets/game/nexus-city-version.txt',
+      )).trim();
+      final installedVersion = await NexusContentPackService.installedVersion();
+      if (bundleVersion.isNotEmpty && installedVersion == bundleVersion) {
+        downloadedIndex = await NexusContentPackService.installedIndexPath();
+      }
+    } catch (_) {
+      // An invalid or outdated optional content pack falls back to APK assets.
+    }
+
+    try {
       if (downloadedIndex != null) {
+        _allowedFileRoot = downloadedIndex.substring(0, downloadedIndex.lastIndexOf('/'));
         await _controller.loadFile(downloadedIndex);
       } else {
+        _allowedFileRoot = null;
         await _controller.loadFlutterAsset('assets/game/index.html');
       }
     } catch (error) {
@@ -101,7 +138,7 @@ class _GameScreenState extends State<GameScreen> {
         setState(() => _slowLoading = true);
       }
     });
-    await _controller.reload();
+    await _loadGame();
   }
 
   @override
