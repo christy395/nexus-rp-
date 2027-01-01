@@ -22,7 +22,7 @@ The Worker supports API routes for account registration/login, profile, characte
 
 ## Integration boundary
 
-The Android account screen now calls the deployed Worker. The browser 3D game client still uses local demo profile and career/property/vehicle state. Its online login flow, secure-token bridge, authoritative character loading and realtime WebSocket movement integration remain future work. Do not treat the current local UI as online persistent gameplay.
+The Android account screen calls the deployed Worker and the embedded game receives the bearer token from secure storage through an in-memory WebView bridge (not a URL or localStorage). The 3D client validates `/api/me`, joins `/realtime`, sends bounded movement packets and renders nearby players from room snapshots. The local career, home, business, vehicle and most profile menus remain demo data. End-to-end phone testing with two signed-in characters, reconnect testing and movement/persistence checks are still required.
 
 ## Authority and trust
 
