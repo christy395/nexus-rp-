@@ -431,7 +431,9 @@ const input = new PlayerInput(canvas, joystick);
 loadingMessage.textContent = 'Preparing physics engine…';
 await nextFrame();
 await nextFrame();
+performance.mark('nexus:loading-painted');
 await RAPIER.init();
+performance.mark('nexus:physics-ready');
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x91b6c8);
@@ -449,6 +451,7 @@ renderer.toneMappingExposure = 1.08;
 renderer.shadowMap.enabled = false;
 renderer.setPixelRatio(qualityScale);
 renderer.setSize(window.innerWidth, window.innerHeight, false);
+performance.mark('nexus:webgl-ready');
 
 const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 340);
 camera.position.set(0, 4.2, 7);
@@ -469,6 +472,7 @@ const city = await buildCity(scene, physics, {
     renderer.render(scene, camera);
   },
 });
+performance.mark('nexus:city-ready');
 
 const playerBody = physics.createRigidBody(
   RAPIER.RigidBodyDesc.dynamic()
@@ -778,14 +782,32 @@ window.addEventListener('resize', () => {
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight, false);
 });
-updateHud();
-connectFromAndroidBridge();
-loadingMessage.textContent = 'Ready · entering NEXUS City';
-loading.classList.add('loaded');
-toast(`NEXUS City ready · ${city.buildingCount} original buildings generated`);
-rafId = requestAnimationFrame(frame);
+if (!startupFailed) {
+  startupFinished = true;
+  window.clearTimeout(startupWatchdog);
+  performance.mark('nexus:playable');
+  const startupMeasures: Array<[string, string, string]> = [
+    ['module-to-loading-paint', 'nexus:module-start', 'nexus:loading-painted'],
+    ['loading-to-physics', 'nexus:loading-painted', 'nexus:physics-ready'],
+    ['physics-to-webgl', 'nexus:physics-ready', 'nexus:webgl-ready'],
+    ['city-build', 'nexus:webgl-ready', 'nexus:city-ready'],
+    ['total-to-playable', 'nexus:module-start', 'nexus:playable'],
+  ];
+  for (const [name, start, end] of startupMeasures) {
+    try { performance.measure('nexus:' + name, start, end); } catch { /* browser timing API unavailable */ }
+  }
+  console.info('[NEXUS RP startup ms]', performance.getEntriesByType('measure')
+    .filter((entry) => entry.name.startsWith('nexus:'))
+    .map((entry) => ({ stage: entry.name, ms: Math.round(entry.duration) })));
+  updateHud();
+  connectFromAndroidBridge();
+  loadingMessage.textContent = 'Ready · entering NEXUS City';
+  loading.classList.add('loaded');
+  toast(`NEXUS City ready · ${city.buildingCount} original buildings generated`);
+  rafId = requestAnimationFrame(frame);
+}
 
-document.addEventListener('visibilitychange', () => {
+if (!startupFailed) document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     window.cancelAnimationFrame(rafId);
     rafId = 0;
