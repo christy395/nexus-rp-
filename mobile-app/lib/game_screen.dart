@@ -37,8 +37,9 @@ class _GameScreenState extends State<GameScreen> {
             final uri = Uri.tryParse(request.url);
             if (uri == null) return NavigationDecision.prevent;
             final root = _allowedFileRoot;
-            if (uri.scheme == 'file' && root != null &&
-                (uri.path == root || uri.path.startsWith('$root/'))) {
+            final localPath = uri.normalizePath().path;
+            if (uri.scheme == 'file' && uri.host.isEmpty && root != null &&
+                (localPath == root || localPath.startsWith('$root/'))) {
               return NavigationDecision.navigate;
             }
             return NavigationDecision.prevent;
