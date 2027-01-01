@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import RAPIER, { type World as PhysicsWorld } from '@dimforge/rapier3d-compat';
+import type { World as PhysicsWorld } from '@dimforge/rapier3d-compat';
 import { Random } from '../engine/Random';
 
 export interface CityPoint {
@@ -11,6 +11,8 @@ export interface CityPoint {
   color: number;
   description: string;
 }
+
+type RapierApi = typeof import('@dimforge/rapier3d-compat').default;
 
 export interface CityBuild {
   points: CityPoint[];
@@ -27,9 +29,9 @@ const POINTS: CityPoint[] = [
   { id: 'nexus-campus', name: 'NEXUS Campus', kind: 'education', x: 75, z: -51, color: 0xd7aaff, description: 'Learning, clubs and campus activities.' },
 ];
 
-function addFixedBox(world: PhysicsWorld, x: number, y: number, z: number, hx: number, hy: number, hz: number): void {
-  const body = world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(x, y, z));
-  world.createCollider(RAPIER.ColliderDesc.cuboid(hx, hy, hz).setFriction(0.9), body);
+function addFixedBox(world: PhysicsWorld, rapier: RapierApi, x: number, y: number, z: number, hx: number, hy: number, hz: number): void {
+  const body = world.createRigidBody(rapier.RigidBodyDesc.fixed().setTranslation(x, y, z));
+  world.createCollider(rapier.ColliderDesc.cuboid(hx, hy, hz).setFriction(0.9), body);
 }
 
 const instanceMatrix = new THREE.Matrix4();
@@ -56,6 +58,7 @@ function setInstance(mesh: THREE.InstancedMesh, index: number, x: number, y: num
 export async function buildCity(
   scene: THREE.Scene,
   physics: PhysicsWorld,
+  rapier: RapierApi,
   options: { mobile?: boolean; onProgress?: (stage: string) => void } = {},
 ): Promise<CityBuild> {
   const mobile = options.mobile === true;
@@ -68,7 +71,7 @@ export async function buildCity(
   ground.position.y = -0.16;
   ground.receiveShadow = false;
   scene.add(ground);
-  addFixedBox(physics, 0, -0.4, 0, 260, 0.2, 260);
+  addFixedBox(physics, rapier, 0, -0.4, 0, 260, 0.2, 260);
 
   // A compact road grid. Instancing keeps the initial scene to a small number of draw calls.
   const roadGeometry = new THREE.BoxGeometry(1, 1, 1);
