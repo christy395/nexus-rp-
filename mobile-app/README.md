@@ -16,6 +16,14 @@ The app checks GitHub Releases for the newest stable tag beginning with `mobile-
 
 Preview APKs are prereleases for testing. Persistent release signing requires the keystore and Actions secrets documented in [ANDROID-APP-UPDATES.md](../docs/ANDROID-APP-UPDATES.md).
 
+## Player accounts
+
+The launcher includes username, display name, email and password registration, username/email sign-in, and a securely stored login token. Deploy the backend with PostgreSQL and AUTH_TOKEN_SECRET, then set the GitHub Actions variable NEXUS_API_BASE_URL to the HTTPS API base URL before building the APK. See [account and content setup](../docs/ACCOUNT-AND-CONTENT-SETUP.md). Email verification and password recovery are not implemented yet.
+
+## Downloadable city content
+
+Each Android release also publishes nexus-city-pack.zip and a SHA-256 file. The app can download that pack in the background, verify it, extract it to private app storage and load its local game page. The pack size is read from the actual release asset. The current prototype pack is small; a 2–3 GB map does not exist in the repository yet.
+
 ## Current limits
 
 This is a playable local 3D prototype, not the finished online RP world. Online accounts, shared characters, real-time multiplayer, live chat, server-backed economy, online organisation ranks and moderation tools are not connected. Catalogue purchases and progression remain local demo data; 3D vehicle driving is not implemented. Android WebView/WebGL performance varies by phone and must be tested on physical devices. No zero-lag, 500-player capacity or 24/7 uptime claim is verified.
