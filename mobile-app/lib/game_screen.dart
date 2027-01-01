@@ -21,7 +21,6 @@ class GameScreen extends StatefulWidget {
 class _GameScreenState extends State<GameScreen> {
   static const _assetHost = 'appassets.androidplatform.net';
 
-  InAppWebViewController? _controller;
   bool _loaded = false;
   bool _prepared = false;
   int _progress = 0;
@@ -151,7 +150,6 @@ class _GameScreenState extends State<GameScreen> {
       _slowLoading = false;
       _progress = 0;
       _error = null;
-      _controller = null;
       _webViewGeneration++;
     });
     _startSlowLoadingTimer();
@@ -172,9 +170,6 @@ class _GameScreenState extends State<GameScreen> {
       key: ValueKey('nexus-game-$_webViewGeneration-$gameUrl'),
       initialUrlRequest: URLRequest(url: WebUri(gameUrl)),
       initialSettings: _webSettings,
-      onWebViewCreated: (controller) {
-        _controller = controller;
-      },
       onProgressChanged: (controller, progress) {
         if (!mounted) return;
         setState(() {
