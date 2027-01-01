@@ -1,40 +1,37 @@
 # NEXUS RP accounts and downloadable city files
 
-## Account service deployment
+## Account service currently used by Android
 
-The Android app includes username registration and sign-in screens. The backend stores accounts in PostgreSQL and returns a signed 30-day bearer token. Passwords are stored as scrypt hashes; the app keeps the session token in Android secure storage.
+The Android launcher defaults to the deployed Cloudflare Worker:
 
-Deploy the backend/ folder as a Node.js 20+ service. Set these environment variables in the hosting panel (do not commit real values):
+`https://nexus-rp-api.christygijo82.workers.dev`
 
-- PORT: use the port provided by the host.
-- HOST: 0.0.0.0.
-- DATABASE_URL: PostgreSQL connection string. Include the SSL option required by your database provider.
-- AUTH_TOKEN_SECRET: a randomly generated secret with at least 32 characters.
-- DB_POOL_SIZE: optional connection-pool limit, default 10.
+The account form now uses the Worker API contract rather than the old PostgreSQL starter API:
+- `POST /api/auth/register`: username and password.
+- `POST /api/auth/login`: username and password.
+- `GET /api/me`: bearer-authenticated account and current character profile.
+- `POST /api/characters`: bearer-authenticated character name.
 
-The API creates the nexus_accounts table and case-insensitive unique indexes automatically on the first account request. Back up the database regularly. Use HTTPS for the public API URL.
+The Worker requires usernames of 3–20 letters, numbers or underscores and passwords of 12–72 characters. An account can create one character at this stage. Tokens are stored in Android secure storage. The Worker persists user and character records in D1. The account form now shows character name, level, cash, bank and XP after character creation.
 
-In the GitHub repository, add the Actions variable NEXUS_API_BASE_URL with the HTTPS base URL of the deployed API (for example, https://api.example.com, without /v1). The Android workflow passes this value into the APK at build time. If the variable is blank, the account screen explains that the API has not been connected.
+This live service does not currently collect email addresses, so email verification and password-reset-by-email are not available. Add and test those workflows before a broad public launch. Keep passwords private and use HTTPS.
 
-Available endpoints:
+The separate `backend/` folder is a Node.js/PostgreSQL starter for an alternate host; it is not the endpoint used by the current Android build.
 
-- POST /v1/auth/register: username, display name, email and password.
-- POST /v1/auth/login: username or email and password.
-- GET /v1/auth/me: current account, using Authorization: Bearer token.
-- GET /health: service status and account-configuration status.
+## Cloudflare staff configuration
 
-Email is collected as the account contact field, but email verification, password reset and account deletion workflows still need to be added before a public launch. Do not expose the API over plain HTTP on the public internet.
+Staff roles are not assigned by editing client code. Configure the Worker environment variables `MAIN_ADMIN_USERNAMES` and `ADMIN_USERNAMES` in the Cloudflare Worker settings with explicit, comma-separated usernames, and keep the main-admin list tightly controlled. The Worker creates its HMAC token secret in the private D1 `nexus_system_secrets` table on first use; do not copy it into the repository. Admin actions are written to the audit table.
+
+The realtime room admission setting `MAX_ONLINE_PLAYERS` defaults to 200. This value is only a configured limit, not a performance test or a promise that the service can sustain that number.
 
 ## City content delivery
 
-The Android app checks the latest GitHub Release for nexus-city-pack.zip and its SHA-256 checksum. The Android background downloader retrieves the pack, supports resumable large-file transfers, verifies SHA-256, and extracts it to app-private storage. The game WebView opens the installed local index.html instead of the APK-bundled preview when a pack is installed.
+The Android app checks GitHub Releases for the city pack and SHA-256 checksum. It supports background/resumable transfer, checksum verification and extraction into app-private storage. The game WebView opens the installed local `index.html` when a compatible pack exists.
 
-The Android workflow builds the content ZIP from the actual game-client production build and publishes it alongside the APK. The displayed size always comes from the published release asset.
+The Android workflow builds the actual game-client output and publishes the ZIP beside the APK. The artifact size reflects actual content. The latest checked CI content-pack artifact was about 2.46 MB; this is a compact procedural city preview, not a finished large city map. Do not pad it to claim a 2–3 GB world. Build and license real assets first, then split large maps into independently verifiable regional or quality modules.
 
-**Current content size is not 2–3 GB.** The repository currently contains a compact procedural city prototype and does not include a finished multi-gigabyte city map, high-resolution textures, building interiors, vehicles or audio library. The workflow does not fabricate or pad assets to reach a target size. The download system can deliver a future larger pack, but the world content must be created, optimized, licensed and uploaded first.
-
-A multi-gigabyte download requires sufficient free storage for both the ZIP and extracted files, a stable connection, a CDN/release host that supports large files and range requests, and testing on real Android devices. GitHub release assets must each be under 2 GiB, so a 2–3 GB world pack must be split into separately verified modules (each below that limit) or delivered from a different content host; a single 2–3 GB ZIP cannot be published as one GitHub release asset. See GitHub's [release storage and bandwidth quotas](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases#storage-and-bandwidth-quotas). Keep the pack split into regional/quality modules as the world grows rather than forcing every player to download optional high-resolution assets.
+Cloudflare R2 is not enabled on the connected account. The current content path therefore remains GitHub Releases. GitHub release files have a per-asset size quota; a multi-gigabyte world needs multiple pack assets under the limit or a separate suitable content host. Large downloads also require sufficient free storage for the archive and extracted content, range/resume testing and real Android device tests.
 
 ## Mobile startup and performance
 
-The initial mobile render scale is now reduced on devices reporting 4 GB or less memory or four CPU cores or fewer. Adaptive quality can increase the scale after the frame rate is consistently strong. This is a conservative starting profile, not a guarantee of a fixed frame rate. Test on target phones and profile scene-build time, memory, frame time and thermal behavior.
+The low-memory mobile profile reduces initial render scale and city detail. This is an optimisation starting point, not a fixed-FPS guarantee. Measure startup, frame time, memory, battery and thermal behavior on supported phones.
