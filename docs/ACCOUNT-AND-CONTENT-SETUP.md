@@ -12,7 +12,7 @@ The account form now uses the Worker API contract rather than the old PostgreSQL
 - `GET /api/me`: bearer-authenticated account and current character profile.
 - `POST /api/characters`: bearer-authenticated character name.
 
-The Worker requires usernames of 3–20 letters, numbers or underscores and passwords of 12–72 characters. An account can create one character at this stage. Tokens are stored in Android secure storage. The Worker persists user and character records in D1. The account form now shows character name, level, cash, bank and XP after character creation.
+The Worker requires usernames of 3–20 letters, numbers or underscores and passwords of 12–72 characters. An account can create one character at this stage. Tokens are stored in Android secure storage. The Worker persists user and character records in D1. The account form now shows character name, level, cash, bank and XP after character creation. When the game opens, the app can pass the stored session token directly to the local game WebView in memory; the game then validates the character and joins the Cloudflare city room.
 
 This live service does not currently collect email addresses, so email verification and password-reset-by-email are not available. Add and test those workflows before a broad public launch. Keep passwords private and use HTTPS.
 
