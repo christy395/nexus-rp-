@@ -62,6 +62,11 @@ void main() {
     expect(find.text('SELECT CITY'), findsOneWidget);
     expect(find.text('NEXUS CITY · LOCAL PREVIEW'), findsOneWidget);
     expect(find.text('ENTER CITY'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('NEXUS CITY ONLINE'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('NEXUS CITY ONLINE'), findsOneWidget);
     expect(find.text('JOIN ONLINE CITY'), findsOneWidget);
   });
