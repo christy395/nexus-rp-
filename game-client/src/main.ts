@@ -32,8 +32,9 @@ const interactionHint = document.querySelector<HTMLElement>('#interaction-hint')
 const perfElement = document.querySelector<HTMLElement>('#perf');
 const toastElement = document.querySelector<HTMLElement>('#toast');
 const joystick = document.querySelector<HTMLElement>('#joystick');
+const loadingMessage = loading?.querySelector<HTMLElement>('span');
 
-if (!canvas || !loading || !panel || !panelTitle || !panelEyebrow || !panelContent || !interactionHint || !perfElement || !toastElement || !joystick) {
+if (!canvas || !loading || !loadingMessage || !panel || !panelTitle || !panelEyebrow || !panelContent || !interactionHint || !perfElement || !toastElement || !joystick) {
   throw new Error('NEXUS RP game client is missing required page elements.');
 }
 
@@ -57,6 +58,10 @@ let nearestPoint: CityPoint | null = null;
 let activePanel = '';
 let lastHudUpdate = 0;
 let fpsVisible = false;
+
+function nextFrame(): Promise<void> {
+  return new Promise((resolve) => requestAnimationFrame(() => resolve()));
+}
 
 function toast(message: string): void {
   toastElement!.textContent = message;
@@ -303,6 +308,9 @@ document.querySelector('#jump-button')!.addEventListener('click', () => input.re
 document.querySelector('#interact-button')!.addEventListener('click', () => input.requestInteract());
 
 const input = new PlayerInput(canvas, joystick);
+loadingMessage.textContent = 'Preparing physics engine…';
+await nextFrame();
+await nextFrame();
 await RAPIER.init();
 
 const scene = new THREE.Scene();
@@ -332,7 +340,15 @@ scene.add(hemisphere, sunlight);
 
 const physics = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
 physics.timestep = FIXED_DT;
-const city = buildCity(scene, physics, { mobile: isMobile });
+loadingMessage.textContent = 'Preparing the first neighbourhood…';
+await nextFrame();
+const city = await buildCity(scene, physics, {
+  mobile: isMobile,
+  onProgress: (stage) => {
+    loadingMessage.textContent = stage;
+    renderer.render(scene, camera);
+  },
+});
 
 const playerBody = physics.createRigidBody(
   RAPIER.RigidBodyDesc.dynamic()
@@ -545,6 +561,7 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight, false);
 });
 updateHud();
+loadingMessage.textContent = 'Ready · entering NEXUS City';
 loading.classList.add('loaded');
 toast(`NEXUS City ready · ${city.buildingCount} original buildings generated`);
 requestAnimationFrame(frame);
