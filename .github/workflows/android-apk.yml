@@ -198,6 +198,25 @@ jobs:
       - name: Install Flutter dependencies
         run: flutter pub get
 
+      - name: Patch Android WebView plugin for current Android Gradle Plugin
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          candidates = list(Path.home().glob('.pub-cache/hosted/pub.dev/flutter_inappwebview_android-*/android/build.gradle'))
+          if len(candidates) != 1:
+              raise SystemExit(f'Expected one flutter_inappwebview_android Gradle file, found {len(candidates)}')
+          path = candidates[0]
+          text = path.read_text()
+          old = "getDefaultProguardFile('proguard-android.txt')"
+          new = "getDefaultProguardFile('proguard-android-optimize.txt')"
+          if old in text:
+              text = text.replace(old, new)
+              path.write_text(text)
+          elif new not in text:
+              raise SystemExit('The WebView plugin ProGuard configuration has an unknown format.')
+          print(f'Patched compatible optimized ProGuard file: {path}')
+          PY
+
       - name: Run Dart diagnostics
         run: dart analyze
 
