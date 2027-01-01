@@ -208,6 +208,7 @@ export async function buildCity(
   };
   for (let buildingIndex = 0; buildingIndex < buildingRecords.length; buildingIndex++) {
     const building = buildingRecords[buildingIndex];
+    if (!building) continue;
     const rows = Math.min(4, Math.max(2, Math.floor(building.height / 6)));
     const frontColumns = Math.min(4, Math.max(2, Math.floor(building.width / 5)));
     const sideColumns = Math.min(3, Math.max(2, Math.floor(building.depth / 6)));
