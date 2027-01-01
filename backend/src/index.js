@@ -76,6 +76,9 @@ async function readJsonBody(request) {
 
 let schemaPromise;
 async function ensureDatabase() {
+  if (tokenSecret.length < 32) {
+    throw new HttpError(503, 'auth_not_configured', 'Account service is not configured yet. The server administrator must set AUTH_TOKEN_SECRET to a random value of at least 32 characters.');
+  }
   if (!pool) {
     throw new HttpError(503, 'database_not_configured', 'Account service is not configured yet. The NEXUS server administrator must add DATABASE_URL.');
   }
@@ -194,7 +197,9 @@ function authenticate(request) {
 
 const attempts = new Map();
 function enforceRateLimit(request, key) {
-  const forwarded = String(request.headers['x-forwarded-for'] || '').split(',')[0].trim();
+  const forwarded = process.env.TRUST_PROXY === 'true'
+    ? String(request.headers['x-forwarded-for'] || '').split(',')[0].trim()
+    : '';
   const ip = forwarded || request.socket.remoteAddress || 'unknown';
   const mapKey = key + ':' + ip;
   const now = Date.now();
