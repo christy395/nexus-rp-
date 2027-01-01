@@ -72,7 +72,7 @@ export async function buildCity(
 
   // A compact road grid. Instancing keeps the initial scene to a small number of draw calls.
   const roadGeometry = new THREE.BoxGeometry(1, 1, 1);
-  const roadMaterial = new THREE.MeshStandardMaterial({ color: 0x27313d, roughness: 0.95 });
+  const roadMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 });
   const roadCount = 22;
   const roads = new THREE.InstancedMesh(roadGeometry, roadMaterial, roadCount);
   roads.instanceMatrix.setUsage(THREE.StaticDrawUsage);
@@ -86,7 +86,7 @@ export async function buildCity(
   roads.instanceMatrix.needsUpdate = true;
   scene.add(roads);
 
-  const lineMaterial = new THREE.MeshStandardMaterial({ color: 0xe9dba8, roughness: 0.9 });
+  const lineMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
   const lines = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), lineMaterial, 242);
   let li = 0;
   for (let i = -5; i <= 5; i++) {
@@ -104,7 +104,7 @@ export async function buildCity(
   // Raised sidewalks make road edges readable while staying in two inexpensive instanced batches.
   const sidewalks = new THREE.InstancedMesh(
     new THREE.BoxGeometry(1, 1, 1),
-    new THREE.MeshStandardMaterial({ color: 0x7b858c, roughness: 0.98 }),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.98 }),
     44,
   );
   let si = 0;
@@ -129,12 +129,12 @@ export async function buildCity(
   }
   const lampPosts = new THREE.InstancedMesh(
     new THREE.CylinderGeometry(0.09, 0.15, 5.4, 6),
-    new THREE.MeshStandardMaterial({ color: 0x3d4852, roughness: 0.55, metalness: 0.5 }),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55, metalness: 0.5 }),
     lampPositions.length,
   );
   const lampHeads = new THREE.InstancedMesh(
     new THREE.BoxGeometry(0.62, 0.25, 0.48),
-    new THREE.MeshStandardMaterial({ color: 0xffdca1, emissive: 0xffbd69, emissiveIntensity: 0.32, roughness: 0.4 }),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffbd69, emissiveIntensity: 0.32, roughness: 0.4 }),
     lampPositions.length,
   );
   lampPositions.forEach(([x, z], index) => {
@@ -161,8 +161,8 @@ export async function buildCity(
     for (let gz = -4; gz <= 4 && bi < buildingCount; gz++) {
       if (Math.abs(gx) < 1 && Math.abs(gz) < 1) continue;
       if (rng.chance(0.18)) continue;
-      const x = gx * 44 + rng.range(-13, 13);
-      const z = gz * 44 + rng.range(-13, 13);
+      const x = gx * 44 + 22 + rng.range(-4, 4);
+      const z = gz * 44 + 22 + rng.range(-4, 4);
       if (Math.abs(x) < 18 && Math.abs(z) < 18) continue;
       const width = rng.range(12, 20);
       const depth = rng.range(11, 19);
@@ -171,7 +171,7 @@ export async function buildCity(
       const yaw = rng.range(-0.04, 0.04);
       setInstance(buildings, bi, x, height / 2, z, width, height, depth, color, yaw);
       buildingRecords.push({ x, z, width, depth, height, yaw });
-      if (bi < (mobile ? 16 : 30)) addFixedBox(physics, x, height / 2, z, width / 2, height / 2, depth / 2);
+      addFixedBox(physics, x, height / 2, z, width / 2, height / 2, depth / 2);
       bi++;
     }
   }
@@ -182,7 +182,7 @@ export async function buildCity(
   // One instanced window batch adds facade depth without creating thousands of scene objects.
   const windowSpecs: Array<{ x: number; y: number; z: number; yaw: number; color: number }> = [];
   const addWindow = (building: typeof buildingRecords[number], localX: number, localZ: number, y: number, yaw: number): void => {
-    if (windowSpecs.length >= (mobile ? 420 : 2600)) return;
+    if (windowSpecs.length >= (mobile ? 1600 : 3100)) return;
     const c = Math.cos(building.yaw);
     const s = Math.sin(building.yaw);
     windowSpecs.push({
@@ -224,7 +224,7 @@ export async function buildCity(
 
   const roofCaps = new THREE.InstancedMesh(
     new THREE.BoxGeometry(1, 1, 1),
-    new THREE.MeshStandardMaterial({ color: 0x48545e, roughness: 0.94 }),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.94 }),
     buildingRecords.length,
   );
   buildingRecords.forEach((building, index) => {
@@ -241,12 +241,12 @@ export async function buildCity(
   for (let i = 0; i < (mobile ? 12 : 24); i++) treePositions.push([rng.range(-21, 21), 0, rng.range(-98, -58)]);
   const trunks = new THREE.InstancedMesh(
     new THREE.CylinderGeometry(0.55, 0.7, 4, 6),
-    new THREE.MeshStandardMaterial({ color: 0x74513d, roughness: 1 }),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 }),
     treePositions.length,
   );
   const crowns = new THREE.InstancedMesh(
     new THREE.IcosahedronGeometry(2.6, 0),
-    new THREE.MeshStandardMaterial({ color: 0x3c8e61, roughness: 1 }),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 }),
     treePositions.length,
   );
   treePositions.forEach(([x, , z], i) => {
@@ -285,7 +285,7 @@ export async function buildCity(
   scene.add(fountainBase, fountainWater, fountainColumn);
 
   const benchGeometry = new THREE.BoxGeometry(4, 0.55, 0.8);
-  const benchMaterial = new THREE.MeshStandardMaterial({ color: 0x6d5948, roughness: 1 });
+  const benchMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 });
   const benches = new THREE.InstancedMesh(benchGeometry, benchMaterial, 8);
   for (let i = 0; i < 8; i++) {
     const angle = (i / 8) * Math.PI * 2;
