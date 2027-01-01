@@ -144,6 +144,110 @@ async function onlineJobAction(path: string, body?: Record<string, string>): Pro
   return data;
 }
 
+
+function escapeHtml(value: unknown): string {
+  return String(value ?? '').replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  })[character] ?? character);
+}
+
+function syncServerProfile(data: Record<string, unknown>): void {
+  const profileData = data.profile as { character?: { cash?: number; level?: number; xp?: number } } | undefined;
+  if (!profileData?.character) return;
+  changeProfile({
+    ...profile,
+    dollars: Number(profileData.character.cash ?? profile.dollars),
+    level: Number(profileData.character.level ?? profile.level),
+    experience: Number(profileData.character.xp ?? profile.experience),
+  });
+}
+
+async function loadServerOrganisations(): Promise<void> {
+  if (!window.__NEXUS_AUTH_TOKEN || activePanel !== 'organisations') return;
+  panelContent!.innerHTML = '<p class="panel-copy">Loading the NEXUS organization directory…</p>';
+  try {
+    const data = await onlineJobAction('/api/factions');
+    const factions = (data.factions ?? []) as Array<{
+      slug: string; name: string; category: string; description: string;
+      requirements: string; min_level: number; recruiting: number; application_status?: string | null;
+    }>;
+    const membership = data.membership as { slug: string; name: string; rank_name: string } | null;
+    let work: { activeWork?: { elapsedSeconds: number; minSeconds: number } | null; reward?: number; xp?: number } | null = null;
+    let workError = '';
+    if (membership) {
+      try { work = await onlineJobAction('/api/organization-work') as typeof work; }
+      catch (error) { workError = error instanceof Error ? error.message : 'Organization duty is unavailable.'; }
+    }
+    if (activePanel !== 'organisations') return;
+    let workCard = '';
+    if (membership) {
+      const workDetails = workError
+        ? '<p>' + escapeHtml(workError) + '</p>'
+        : work?.activeWork
+          ? '<p>Your duty shift is active. Minimum service time: ' + Number(work.activeWork.minSeconds) + ' seconds. Elapsed: ' + Number(work.activeWork.elapsedSeconds) + ' seconds.</p><div class="card-bottom"><span>Reward: ' + Number(work.reward ?? 0).toLocaleString('en-US') + ' Dollar · +' + Number(work.xp ?? 75) + ' XP</span><button class="small-button" data-action="complete-org-work">COMPLETE DUTY</button></div>'
+          : '<p>Start a server-tracked duty shift. The server checks its minimum duration before paying.</p><div class="card-bottom"><span>' + Number(work?.reward ?? 0).toLocaleString('en-US') + ' Dollar · +' + Number(work?.xp ?? 75) + ' XP</span><button class="small-button" data-action="start-org-work">START DUTY</button></div>';
+      workCard = '<article class="data-card"><div class="card-top"><div><small>ORGANIZATION DUTY</small><h3>' + escapeHtml(membership.name) + '</h3></div><span class="tag">' + escapeHtml(membership.rank_name) + '</span></div>' + workDetails + '</article>';
+    }
+    const list = factions.map((faction) => {
+      const status = faction.application_status || '';
+      const eligible = Number(data.level ?? 1) >= Number(faction.min_level ?? 1);
+      let action = '';
+      if (membership) action = '<p class="muted-note">Leave your current organization before applying elsewhere.</p>';
+      else if (!faction.recruiting) action = '<p class="muted-note">Applications are currently closed.</p>';
+      else if (!eligible) action = '<p class="muted-note">Reach Level ' + Number(faction.min_level) + ' to apply.</p>';
+      else if (status === 'pending') action = '<p class="muted-note">Your application is awaiting staff review.</p>';
+      else if (status === 'approved') action = '<p class="muted-note">Your application was approved.</p>';
+      else action = '<textarea class="panel-field" data-faction-note="' + escapeHtml(faction.slug) + '" rows="2" maxlength="280" placeholder="Write an introduction (at least 8 characters)…"></textarea><button class="small-button" data-action="apply-faction" data-id="' + escapeHtml(faction.slug) + '">' + (status === 'rejected' ? 'REAPPLY' : 'APPLY') + '</button>';
+      return '<article class="data-card"><div class="card-top"><div><small>' + escapeHtml(faction.category.replace(/-/g, ' ')) + '</small><h3>' + escapeHtml(faction.name) + '</h3></div><span class="tag">' + (!faction.recruiting ? 'CLOSED' : status ? escapeHtml(status.toUpperCase()) : 'LEVEL ' + Number(faction.min_level)) + '</span></div><p>' + escapeHtml(faction.description) + '</p><p class="muted-note">' + escapeHtml(faction.requirements) + ' · Minimum level ' + Number(faction.min_level) + '</p>' + action + '</article>';
+    }).join('');
+    panelContent!.innerHTML = '<div class="profile-strip"><div><small>ONLINE ORGANIZATION</small><strong>' + (membership ? escapeHtml(membership.name) : 'No active membership') + '</strong></div><span class="tag">SERVER SAVED</span></div><p class="panel-copy">Browse official departments and community organizations. Applications are reviewed server-side; your character can join only one organization.</p>' + workCard + '<div class="card-list">' + list + '</div><button class="wide-button" data-action="retry-organisations">REFRESH ORGANIZATIONS</button>';
+  } catch (error) {
+    if (activePanel !== 'organisations') return;
+    panelContent!.innerHTML = '<p class="panel-copy">' + escapeHtml(error instanceof Error ? error.message : 'Online organizations are unavailable.') + '</p><button class="wide-button" data-action="retry-organisations">RETRY</button>';
+  }
+}
+
+async function loadServerFamilies(): Promise<void> {
+  if (!window.__NEXUS_AUTH_TOKEN || activePanel !== 'families') return;
+  panelContent!.innerHTML = '<p class="panel-copy">Loading families across NEXUS City…</p>';
+  try {
+    const data = await onlineJobAction('/api/families');
+    const families = (data.families ?? []) as Array<{
+      id: string; name: string; tag: string; description: string; owner_name: string;
+      member_count: number; my_application_status?: string | null;
+    }>;
+    const membership = data.membership as { id: string; name: string; tag: string; description: string; role: string } | null;
+    const members = (data.members ?? []) as Array<{ character_id: string; name: string; role: string }>;
+    const applications = (data.applications ?? []) as Array<{ id: string; note: string; character_name: string }>;
+    const myApplications = (data.myApplications ?? []) as Array<{ family_id: string; status: string; family_name: string }>;
+    if (activePanel !== 'families') return;
+    const cardList = families.map((family) => {
+      const status = myApplications.find((item) => item.family_id === family.id)?.status || family.my_application_status || '';
+      let action = '';
+      if (membership) action = '<p class="muted-note">Leave your current family before joining another.</p>';
+      else if (status === 'pending') action = '<p class="muted-note">Your request is awaiting the family owner.</p>';
+      else if (status === 'approved') action = '<p class="muted-note">You are already in this family.</p>';
+      else action = '<textarea class="panel-field" data-family-note="' + escapeHtml(family.id) + '" rows="2" maxlength="180" placeholder="Introduce yourself (at least 8 characters)…"></textarea><button class="small-button" data-action="apply-family" data-id="' + escapeHtml(family.id) + '">' + (status === 'rejected' ? 'APPLY AGAIN' : 'REQUEST TO JOIN') + '</button>';
+      return '<article class="data-card"><div class="card-top"><div><small>FAMILY · ' + escapeHtml(family.tag) + '</small><h3>' + escapeHtml(family.name) + '</h3></div><span class="tag">' + Number(family.member_count) + ' MEMBERS</span></div><p>' + escapeHtml(family.description || 'A NEXUS City family.') + '</p><p class="muted-note">Owner: ' + escapeHtml(family.owner_name) + '</p>' + action + '</article>';
+    }).join('');
+    let memberCard = '';
+    if (membership) {
+      const memberList = members.map((member) => '<div><span>' + escapeHtml(member.name) + '</span><span class="tag">' + escapeHtml(member.role) + '</span></div>').join('');
+      const pendingList = applications.length
+        ? applications.map((application) => '<div class="data-card"><strong>' + escapeHtml(application.character_name) + '</strong><p>' + escapeHtml(application.note) + '</p><div class="card-bottom"><button class="small-button" data-action="review-family" data-id="' + escapeHtml(membership.id) + '" data-application="' + escapeHtml(application.id) + '" data-decision="approve">APPROVE</button><button class="small-button" data-action="review-family" data-id="' + escapeHtml(membership.id) + '" data-application="' + escapeHtml(application.id) + '" data-decision="reject">REJECT</button></div></div>').join('')
+        : '<p class="muted-note">No pending applications.</p>';
+      memberCard = '<article class="data-card"><div class="card-top"><div><small>YOUR FAMILY · ' + escapeHtml(membership.tag) + '</small><h3>' + escapeHtml(membership.name) + '</h3></div><span class="tag">' + escapeHtml(membership.role) + '</span></div><p>' + escapeHtml(membership.description || 'A NEXUS family.') + '</p><div class="simple-list">' + memberList + '</div>' + (membership.role === 'Owner' ? '<h3>Pending applications (' + applications.length + ')</h3>' + pendingList : '') + '<p class="muted-note">' + (membership.role === 'Owner' ? 'Leaving transfers ownership to the oldest remaining member, or closes an empty family.' : 'Leaving removes your character from this family.') + '</p><button class="small-button" data-action="leave-family">LEAVE FAMILY</button></article>';
+    }
+    const createCard = !membership
+      ? '<article class="data-card"><small>FAMILY REGISTRAR · GOVERNMENT HOUSE</small><h3>Create a family</h3><p>The server requires your character to be standing at the Family Registrar. Creation costs 5,000,000 Dollar.</p><input class="panel-field" data-family-name maxlength="24" placeholder="Family name (3–24 characters)"><input class="panel-field" data-family-tag maxlength="5" placeholder="Family tag (2–5 letters or numbers)"><textarea class="panel-field" data-family-description rows="2" maxlength="180" placeholder="Short family description (optional)"></textarea><button class="small-button" data-action="create-family">CREATE FAMILY · 5,000,000</button></article>'
+      : '';
+    panelContent!.innerHTML = '<div class="profile-strip"><div><small>ONLINE FAMILIES</small><strong>' + (membership ? escapeHtml(membership.name) : 'Find your people in NEXUS City') + '</strong></div><span class="tag">SERVER SAVED</span></div><p class="panel-copy">Family membership, requests and ownership are stored by the NEXUS server.</p>' + memberCard + createCard + '<div class="card-list">' + cardList + '</div><button class="wide-button" data-action="retry-families">REFRESH FAMILIES</button>';
+  } catch (error) {
+    if (activePanel !== 'families') return;
+    panelContent!.innerHTML = '<p class="panel-copy">' + escapeHtml(error instanceof Error ? error.message : 'Online families are unavailable.') + '</p><button class="wide-button" data-action="retry-families">RETRY</button>';
+  }
+}
+
 function renderPanel(): void {
   const currentCareer = CAREERS.find((job) => job.id === profile.careerId);
   const currentHome = HOMES.find((home) => home.id === profile.homeId);
@@ -214,11 +318,13 @@ function renderPanel(): void {
       <div class="map-preview"><div class="map-road road-h"></div><div class="map-road road-v"></div><div class="map-park"></div><span class="map-pin pin-a">CITY HALL</span><span class="map-pin pin-b">CAREERS</span><span class="map-pin pin-c">MARKET</span><span class="map-pin pin-d">TRANSIT</span><span class="map-pin pin-e">PARK</span></div>
       <div class="place-list">${CITY_POINTS.map((point) => `<div><i style="background:#${point.color.toString(16).padStart(6,'0')}"></i><span><strong>${point.name}</strong><small>${point.description}</small></span></div>`).join('')}</div>`;
   } else if (activePanel === 'organisations') {
-    panelTitle!.textContent = 'Community organisations';
-    panelContent!.innerHTML = `
-      <p class="panel-copy">Planned NEXUS public-service, career and community groups.</p>
-      <div class="simple-list">${ORGANISATIONS.map((name) => `<div><span>${name}</span><span class="tag">PLANNED</span></div>`).join('')}</div>
-      <p class="muted-note">Applications, permissions, staff rosters and department management need online services before they become live.</p>`;
+    panelTitle!.textContent = 'Organizations & departments';
+    panelContent!.innerHTML = '<p class="panel-copy">The online department directory is loading. Sign in to submit applications.</p><div class="simple-list">' + ORGANISATIONS.map((name) => '<div><span>' + escapeHtml(name) + '</span><span class="tag">DIRECTORY</span></div>').join('') + '</div>';
+    if (window.__NEXUS_AUTH_TOKEN) void loadServerOrganisations();
+  } else if (activePanel === 'families') {
+    panelTitle!.textContent = 'Families';
+    panelContent!.innerHTML = '<p class="panel-copy">Sign in through the NEXUS launcher to browse online families.</p>';
+    if (window.__NEXUS_AUTH_TOKEN) void loadServerFamilies();
   } else if (activePanel === 'events') {
     panelTitle!.textContent = 'City events';
     panelContent!.innerHTML = `
@@ -229,7 +335,8 @@ function renderPanel(): void {
     panelTitle!.textContent = 'City services';
     panelContent!.innerHTML = `
       <div class="menu-grid">
-        <button data-action="open" data-id="organisations"><strong>Community groups</strong><small>Public services and clubs</small></button>
+        <button data-action="open" data-id="organisations"><strong>Organizations</strong><small>Departments and public services</small></button>
+        <button data-action="open" data-id="families"><strong>Families</strong><small>Apply, manage and meet members</small></button>
         <button data-action="open" data-id="events"><strong>Events calendar</strong><small>City activities and meetups</small></button>
         <button data-action="open" data-id="vehicles"><strong>Vehicle catalogue</strong><small>Browse local demo vehicles</small></button>
         <button data-action="open" data-id="community"><strong>Community circles</strong><small>Join an interest group</small></button>
@@ -313,6 +420,67 @@ function handlePanelAction(event: Event): void {
     void onlineJobAction('/api/jobs/cancel', {}).then(() => { toast('Shift cancelled.'); void loadServerJobs(); }).catch(error => toast(error instanceof Error ? error.message : 'Could not cancel shift.'));
   } else if (action === 'retry-online-jobs') {
     void loadServerJobs();
+  } else if (action === 'apply-faction' && id) {
+    const field = panelContent!.querySelector<HTMLTextAreaElement>('textarea[data-faction-note="' + id + '"]');
+    const note = field?.value.trim() ?? '';
+    button.disabled = true;
+    void onlineJobAction('/api/factions/' + encodeURIComponent(id) + '/apply', {note})
+      .then(() => { toast('Organization application submitted.'); void loadServerOrganisations(); })
+      .catch(error => toast(error instanceof Error ? error.message : 'Could not submit application.'))
+      .finally(() => { button.disabled = false; });
+  } else if (action === 'retry-organisations') {
+    void loadServerOrganisations();
+  } else if (action === 'start-org-work') {
+    button.disabled = true;
+    void onlineJobAction('/api/organization-work/start', {})
+      .then(() => { toast('Organization duty shift started.'); void loadServerOrganisations(); })
+      .catch(error => toast(error instanceof Error ? error.message : 'Could not start organization duty.'))
+      .finally(() => { button.disabled = false; });
+  } else if (action === 'complete-org-work') {
+    button.disabled = true;
+    void onlineJobAction('/api/organization-work/complete', {})
+      .then(data => {
+        syncServerProfile(data);
+        toast('Organization duty paid · ' + Number(data.payout ?? 0).toLocaleString('en-US') + ' Dollar · +' + Number(data.xp ?? 0) + ' XP');
+        void loadServerOrganisations();
+      })
+      .catch(error => toast(error instanceof Error ? error.message : 'Could not complete organization duty.'))
+      .finally(() => { button.disabled = false; });
+  } else if (action === 'retry-families') {
+    void loadServerFamilies();
+  } else if (action === 'create-family') {
+    const name = panelContent!.querySelector<HTMLInputElement>('[data-family-name]')?.value.trim() ?? '';
+    const tag = panelContent!.querySelector<HTMLInputElement>('[data-family-tag]')?.value.trim() ?? '';
+    const description = panelContent!.querySelector<HTMLTextAreaElement>('[data-family-description]')?.value.trim() ?? '';
+    button.disabled = true;
+    void onlineJobAction('/api/families/create', {name,tag,description})
+      .then(data => { syncServerProfile(data); toast('Family created. Your character is now the owner.'); void loadServerFamilies(); })
+      .catch(error => toast(error instanceof Error ? error.message : 'Could not create family.'))
+      .finally(() => { button.disabled = false; });
+  } else if (action === 'apply-family' && id) {
+    const field = panelContent!.querySelector<HTMLTextAreaElement>('textarea[data-family-note="' + id + '"]');
+    const note = field?.value.trim() ?? '';
+    button.disabled = true;
+    void onlineJobAction('/api/families/' + encodeURIComponent(id) + '/apply', {note})
+      .then(() => { toast('Family request submitted.'); void loadServerFamilies(); })
+      .catch(error => toast(error instanceof Error ? error.message : 'Could not submit family request.'))
+      .finally(() => { button.disabled = false; });
+  } else if (action === 'review-family' && id) {
+    const applicationId = button.dataset.application;
+    const decision = button.dataset.decision;
+    if (!applicationId || !['approve','reject'].includes(decision ?? '')) return;
+    button.disabled = true;
+    void onlineJobAction('/api/families/' + encodeURIComponent(id) + '/applications/' + encodeURIComponent(applicationId) + '/review', {decision})
+      .then(() => { toast('Family request ' + decision + 'd.'); void loadServerFamilies(); })
+      .catch(error => toast(error instanceof Error ? error.message : 'Could not review family request.'))
+      .finally(() => { button.disabled = false; });
+  } else if (action === 'leave-family') {
+    if (!window.confirm('Leave this family? If you are the owner, ownership may transfer to another member or an empty family may be closed.')) return;
+    button.disabled = true;
+    void onlineJobAction('/api/families/leave', {})
+      .then(data => { syncServerProfile(data); toast('Family membership updated.'); void loadServerFamilies(); })
+      .catch(error => toast(error instanceof Error ? error.message : 'Could not leave family.'))
+      .finally(() => { button.disabled = false; });
   } else if (action === 'apply-job' && id) {
     const job = CAREERS.find((item) => item.id === id);
     if (job) {
