@@ -51,6 +51,9 @@ jobs:
           mkdir -p assets/game
           cp -R ../game-client/dist/. assets/game/
 
+      - name: Inline game assets for Android WebView
+        run: node inline-game-assets.mjs assets/game/index.html
+
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
