@@ -92,7 +92,7 @@ class NexusAccountService {
       if (response.statusCode < 200 || response.statusCode >= 300) {
         throw NexusAccountException(
           data['message']?.toString() ??
-              'Account request failed (\${response.statusCode}).',
+              'Account request failed (${response.statusCode}).',
         );
       }
       return data;
