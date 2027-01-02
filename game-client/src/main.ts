@@ -439,6 +439,7 @@ function renderPanel(): void {
 
 const CITY_POINTS: CityPoint[] = [
   { id: 'city-hall', name: 'City Hall', kind: 'community', x: -8, z: -34, color: 0x8dd6b1, description: 'Community services' },
+  { id: 'family-registrar', name: 'Government House · Family Registrar', kind: 'family', x: 78.5, z: 61.5, color: 0xf0c878, description: 'Family registration and applications' },
   { id: 'career-centre', name: 'Career Centre', kind: 'career', x: 5, z: -34, color: 0x65d9ff, description: 'Civilian careers' },
   { id: 'property-office', name: 'Property Office', kind: 'home', x: 42, z: 1, color: 0xffc875, description: 'Homes and rentals' },
   { id: 'market-square', name: 'Market Square', kind: 'business', x: -42, z: 1, color: 0xff9e79, description: 'Shops and businesses' },
@@ -741,7 +742,8 @@ function nearestCityPoint(position: { x: number; z: number }): CityPoint | null 
 
 function interactWithPoint(point: CityPoint | null): void {
   if (!point) { toast('Move closer to a city marker to interact.'); return; }
-  if (point.kind === 'career') openPanel('jobs');
+  if (point.kind === 'family') openPanel('families');
+  else if (point.kind === 'career') openPanel('jobs');
   else if (point.kind === 'home') openPanel('homes');
   else if (point.kind === 'business') openPanel('businesses');
   else if (point.kind === 'transport') openPanel('transport');
