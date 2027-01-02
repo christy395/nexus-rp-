@@ -1,6 +1,6 @@
 # NEXUS RP 3D game client
 
-This is the first original NEXUS city-life gameplay prototype. It uses the **Three.js + Rapier + TypeScript + Vite** technical stack selected from the LEONIDA project.
+This is the first original NEXUS city-life gameplay prototype. It uses an original NEXUS **Three.js + Rapier + TypeScript + Vite** client implementation.
 
 ## Run locally
 
@@ -31,13 +31,11 @@ Open the local Vite address. A browser with WebGL support is required.
 
 The data is local demo state only. It is not a connected account, multiplayer server, live economy, or persistent online character.
 
-## LEONIDA foundation and attribution
+## Roleplay-system reference
 
-NEXUS adapts the small seeded-random and performance-counter utility patterns from [bridge-mind/LEONIDA](https://github.com/bridge-mind/leonida). Those adapted helper files retain attribution comments. See [THIRD_PARTY_LEONIDA_LICENSE.txt](THIRD_PARTY_LEONIDA_LICENSE.txt) for the upstream MIT notice.
+The roleplay-domain design references [sjlehtonen/GTA-RP](https://github.com/sjlehtonen/GTA-RP) for character, job, faction, housing, vehicle, inventory and communication workflows. That project is a C# GTA-MP server gamemode requiring the GTA-MP server runtime; it is not a renderer and cannot run inside Android WebView. NEXUS is translating suitable domain workflows into its own Cloudflare API and client. No upstream GTA-RP source files are currently copied. See [the integration and compatibility plan](../docs/GTA-RP-INTEGRATION.md).
 
-The NEXUS city layout, marker data, UI, career catalogue and life-simulation logic in this folder are original NEXUS code. No third-party game maps, characters, logos, music or proprietary assets are included.
-
-LEONIDA's published project is desktop-focused and does not provide mobile controls. NEXUS has added a responsive touch-control prototype; this still needs testing on actual Android devices.
+The NEXUS city layout, marker data, UI, career catalogue, touch controls and life-simulation logic in this folder are original NEXUS code. No third-party game maps, characters, logos, music or proprietary assets are included.
 
 ## Performance approach
 
