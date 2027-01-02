@@ -4,7 +4,7 @@ NEXUS RP is an original Android + PC city-life roleplay project.
 
 ## Technical foundation
 
-The Android/PC client is an original NEXUS implementation using TypeScript, Three.js, Rapier physics and Vite. No LEONIDA code or helper utilities are used. For roleplay-system architecture, NEXUS now references [sjlehtonen/GTA-RP](https://github.com/sjlehtonen/GTA-RP), a C# GTA-MP server gamemode. Its character, job, faction, housing, vehicle, inventory and social-system patterns are being adapted to NEXUS's own backend; its GTA-MP runtime is not an Android renderer. See [the GTA-RP integration plan](docs/GTA-RP-INTEGRATION.md).
+The Android/PC client is an original NEXUS implementation using TypeScript, Three.js, Rapier physics and Vite. For roleplay-system architecture, NEXUS now references [sjlehtonen/GTA-RP](https://github.com/sjlehtonen/GTA-RP), a C# GTA-MP server gamemode. Its character, job, faction, housing, vehicle, inventory and social-system patterns are being adapted to NEXUS's own backend; its GTA-MP runtime is not an Android renderer. See [the GTA-RP integration plan](docs/GTA-RP-INTEGRATION.md).
 
 Grand RP is a broad city-roleplay genre reference only. NEXUS does not import another game's maps, characters, story, branding or commercial assets.
 
