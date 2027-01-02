@@ -2,7 +2,7 @@
 
 ## Client foundation
 
-The Android/PC 3D client is original NEXUS code built with TypeScript, Three.js, Rapier and Vite; no LEONIDA code or helper utilities are used. Roleplay-system architecture is informed by [sjlehtonen/GTA-RP](https://github.com/sjlehtonen/GTA-RP), a C# GTA-MP gamemode. Its domain patterns are being ported into the NEXUS Cloudflare API, not run as an Android client. See [GTA-RP integration](GTA-RP-INTEGRATION.md).
+The Android/PC 3D client is original NEXUS code built with TypeScript, Three.js, Rapier and Vite. Roleplay-system architecture is informed by [sjlehtonen/GTA-RP](https://github.com/sjlehtonen/GTA-RP), a C# GTA-MP gamemode. Its domain patterns are being ported into the NEXUS Cloudflare API, not run as an Android client. See [GTA-RP integration](GTA-RP-INTEGRATION.md).
 
 ## Current components
 
