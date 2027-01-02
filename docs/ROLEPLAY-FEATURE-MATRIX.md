@@ -1,6 +1,6 @@
 # NEXUS RP — City-life roleplay feature matrix
 
-**Purpose:** Define a broad, original city-life roleplay target using the LEONIDA-derived 3D client foundation. This is a NEXUS plan, not a claim that every feature exists in the current prototype.
+**Purpose:** Define a broad, original city-life roleplay target using NEXUS's own 3D client and the GTA-RP project's gameplay domains as a reference. This is a NEXUS plan, not a claim that every feature exists in the current prototype.
 
 **Status meanings**
 - **Prototype:** included in the current local browser demo.
