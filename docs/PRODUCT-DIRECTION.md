@@ -2,11 +2,11 @@
 
 **Decision:** Build an original Android + PC city-life roleplay game. Grand RP is used only as a broad genre reference for permissible everyday-life features.
 
-## Selected technical foundation
+## Selected client and roleplay-system foundations
 
-NEXUS uses a LEONIDA-inspired Three.js + Rapier + TypeScript + Vite game-client foundation. The current game-client adapts selected MIT-licensed helper patterns (seeded random and performance counters) from bridge-mind/LEONIDA, with attribution and the MIT notice preserved in game-client/THIRD_PARTY_LEONIDA_LICENSE.txt.
+The Android/PC rendering client is original NEXUS code using TypeScript, Three.js, Rapier and Vite. The former LEONIDA-derived helper code has been replaced with original NEXUS utilities and its attribution files have been removed.
 
-NEXUS does not import the full LEONIDA game or its fan-fiction setting, characters, story, maps, branding or assets. NEXUS maintains its own original city, gameplay logic, touch controls, UI and life-simulation systems.
+For server-side roleplay architecture, NEXUS references [sjlehtonen/GTA-RP](https://github.com/sjlehtonen/GTA-RP), whose documented systems include multi-character accounts, jobs, factions, housing, vehicles, inventory, shops and player communications. The source is a GTA-MP C# gamemode, not an Android game engine. NEXUS will translate suitable domain workflows into its own Cloudflare/D1 API and Flutter/Three.js client. Details and compatibility boundaries are in [GTA-RP integration](GTA-RP-INTEGRATION.md).
 
 ## Broad feature reference
 
