@@ -2,7 +2,7 @@
 
 ## Client and gameplay reference
 
-The NEXUS client is an original TypeScript + Three.js + Rapier + Vite application embedded in the Flutter Android wrapper. The project no longer depends on LEONIDA.
+The NEXUS client is an original TypeScript + Three.js + Rapier + Vite application embedded in the Flutter Android wrapper. Its code and helper utilities are maintained within the NEXUS project.
 
 The roleplay-system reference is [sjlehtonen/GTA-RP](https://github.com/sjlehtonen/GTA-RP), inspected at commit `c8fb5bf06c8c362309946c5bb14a997021dceffa`. GTA-RP is a legacy GTA-MP/GT-MP C# server gamemode requiring .NET Framework 4.5.2 and MySQL. Its code is not compatible with the Android client; NEXUS uses it only to guide independent implementations of character, job, property, vehicle, inventory and communication domains.
 
