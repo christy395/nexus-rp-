@@ -4,7 +4,7 @@
 
 ## Selected technical foundation
 
-NEXUS maintains its own TypeScript + Three.js + Rapier + Vite client and Flutter Android wrapper. The LEONIDA-derived helper implementations have been replaced with NEXUS-owned utilities; no LEONIDA package or runtime dependency is used.
+NEXUS maintains its own TypeScript + Three.js + Rapier + Vite client and Flutter Android wrapper, including its own deterministic random and performance-counter utilities.
 
 The gameplay-system reference is [sjlehtonen/GTA-RP](https://github.com/sjlehtonen/GTA-RP). Its multi-character, career, housing, vehicle, inventory, phone and chat domains inform NEXUS feature design. The source itself targets GTA-MP/GT-MP, C#/.NET Framework 4.5.2 and MySQL, so its server code cannot run in the Android app. NEXUS reimplements compatible domain behavior in TypeScript and Cloudflare services.
 
