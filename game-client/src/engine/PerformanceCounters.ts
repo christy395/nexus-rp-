@@ -1,23 +1,38 @@
 /**
- * Adapted from LEONIDA's frame-performance counters.
- * Original copyright: Copyright (c) 2026 BridgeMind.
- * Used under the MIT License; see THIRD_PARTY_LEONIDA_LICENSE.txt.
+ * NEXUS frame-time sampler.
+ * Maintains a smoothed frame-time estimate and a half-second FPS window.
  */
 export class PerformanceCounters {
   fps = 0;
   frameMs = 0;
   drawCalls = 0;
   triangles = 0;
-  private frames = 0;
-  private elapsed = 0;
-  sample(realDt: number, frameMs: number): void {
-    this.frames++;
-    this.elapsed += realDt;
-    this.frameMs = this.frameMs * 0.9 + frameMs * 0.1;
-    if (this.elapsed >= 0.5) {
-      this.fps = this.frames / this.elapsed;
-      this.frames = 0;
-      this.elapsed = 0;
+
+  private frameCount = 0;
+  private elapsedSeconds = 0;
+  private hasFrameSample = false;
+
+  sample(realDt: number, frameDurationMs: number): void {
+    if (!Number.isFinite(realDt) || !Number.isFinite(frameDurationMs) || realDt <= 0) return;
+
+    const dt = Math.min(realDt, 1);
+    const duration = Math.max(0, frameDurationMs);
+    const smoothing = 1 - Math.exp(-dt / 0.35);
+
+    if (!this.hasFrameSample) {
+      this.frameMs = duration;
+      this.hasFrameSample = true;
+    } else {
+      this.frameMs += (duration - this.frameMs) * smoothing;
+    }
+
+    this.frameCount++;
+    this.elapsedSeconds += dt;
+
+    if (this.elapsedSeconds >= 0.5) {
+      this.fps = this.frameCount / this.elapsedSeconds;
+      this.frameCount = 0;
+      this.elapsedSeconds = 0;
     }
   }
 }
