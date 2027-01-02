@@ -1,14 +1,17 @@
 # Third-party software and assets
 
-## LEONIDA-derived helper code
+## GTA-RP roleplay-system reference
 
-- Upstream: https://github.com/bridge-mind/leonida
-- Licence: MIT at the inspected source revision.
-- Adapted patterns: seeded random utility and frame-performance counters.
-- Location: selected helper files under game-client/src/engine/.
-- Notice: game-client/THIRD_PARTY_LEONIDA_LICENSE.txt.
+- Upstream: https://github.com/sjlehtonen/GTA-RP
+- Reviewed ref: `master` at `c8fb5bf06c8c362309946c5bb14a997021dceffa`.
+- GitHub repository metadata reports the ISC licence.
+- Use in NEXUS: architecture and feature reference for characters, jobs, factions, housing, vehicles, inventory, phone/chat and event routing.
+- No upstream GTA-RP source files or binaries are currently copied into NEXUS. The planned implementation is a clean adaptation into the existing NEXUS API and Android/PC client.
+- The inspected upstream root `LICENSE.txt` contains a jBCrypt/.NET-port copyright notice. Review the upstream licensing files and provenance again before copying or adapting any source code; preserve every applicable notice.
 
-The NEXUS game-client does not import the full LEONIDA game or its fan-fiction setting, characters, story, maps, branding or assets. The city layout, player-life systems, UI and touch controls are original NEXUS work.
+## NEXUS-owned client code
+
+The NEXUS city layout, rendering, controls, life-simulation systems, UI, mobile wrapper and original assets are maintained as NEXUS code. The rendering stack is TypeScript, Three.js, Rapier and Vite; it is not based on LEONIDA.
 
 ## Dependency review
 
