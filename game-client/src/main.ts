@@ -840,6 +840,9 @@ function connectFromAndroidBridge(): void {
 }
 
 window.addEventListener('nexus-auth-ready', connectFromAndroidBridge);
+// The Android WebView may deliver the session while the city is still building.
+// Consume the bridge state now as well as listening for later refresh events.
+connectFromAndroidBridge();
 
 function updateQuality(realDt: number): void {
   if (counters.fps > 0 && counters.fps < 45) {
