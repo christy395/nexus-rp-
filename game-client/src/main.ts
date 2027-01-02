@@ -1,11 +1,12 @@
 declare global {
   interface Window {
     __NEXUS_AUTH_TOKEN?: string;
+    __NEXUS_ONLINE_MODE?: boolean;
+    __NEXUS_INITIAL_PANEL?: string;
   }
 }
 
 import * as THREE from 'three';
-import RAPIER from '@dimforge/rapier3d-compat';
 import { buildCity, type CityPoint } from './world/CityWorld';
 import { PlayerInput } from './engine/PlayerInput';
 import { PerformanceCounters } from './engine/PerformanceCounters';
@@ -22,6 +23,8 @@ import {
   loadProfile,
   ORGANISATIONS,
   purchaseVehicle,
+  equipResidentCosmetic,
+  RESIDENT_COSMETICS,
   joinCommunityCircle,
   VEHICLES,
   saveProfile,
@@ -46,6 +49,45 @@ if (!canvas || !loading || !loadingMessage || !panel || !panelTitle || !panelEye
   throw new Error('NEXUS RP game client is missing required page elements.');
 }
 
+performance.mark('nexus:module-start');
+let startupFinished = false;
+let startupFailed = false;
+function showStartupFailure(message: string): void {
+  if (startupFinished || startupFailed) return;
+  startupFailed = true;
+  loading!.classList.remove('loaded');
+  loading!.style.pointerEvents = 'auto';
+  loading!.querySelector('.loader-ring')?.remove();
+  const heading = loading!.querySelector('strong');
+  if (heading) heading.textContent = 'CITY STARTUP FAILED';
+  loadingMessage!.textContent = message + ' · Check device support and retry.';
+  let retry = loading!.querySelector<HTMLButtonElement>('[data-startup-retry]');
+  if (!retry) {
+    retry = document.createElement('button');
+    retry.type = 'button';
+    retry.dataset.startupRetry = 'true';
+    retry.textContent = 'RETRY CITY';
+    Object.assign(retry.style, {
+      pointerEvents: 'auto', padding: '12px 20px', borderRadius: '10px',
+      border: '1px solid #79d9e6', background: '#1b5268', color: '#ffffff',
+      fontWeight: '800', letterSpacing: '0.08em',
+    });
+    retry.addEventListener('click', () => window.location.reload());
+    loading!.append(retry);
+  }
+}
+const startupWatchdog = window.setTimeout(
+  () => showStartupFailure('NEXUS City did not become playable within 30 seconds'),
+  30000,
+);
+window.addEventListener('error', (event) => {
+  showStartupFailure(event.message || 'An unexpected startup error occurred');
+});
+window.addEventListener('unhandledrejection', (event) => {
+  const reason = event.reason;
+  showStartupFailure(reason instanceof Error ? reason.message : 'A startup task failed');
+});
+
 const profile: PlayerProfile = loadProfile();
 const counters = new PerformanceCounters();
 const isMobile = matchMedia('(pointer: coarse)').matches;
@@ -67,9 +109,12 @@ let activePanel = '';
 let lastHudUpdate = 0;
 let fpsVisible = false;
 let remoteOnlineCount = 0;
+let onlineCharacter: { level: number; cash: number } | null = null;
+let rafId = 0;
 
 function nextFrame(): Promise<void> {
-  return new Promise((resolve) => requestAnimationFrame(() => resolve()));
+  // Startup must not depend on WebView's animation-frame scheduler being active.
+  return new Promise((resolve) => window.setTimeout(resolve, 16));
 }
 
 function toast(message: string): void {
@@ -80,8 +125,8 @@ function toast(message: string): void {
 }
 
 function updateHud(): void {
-  document.querySelector('#level')!.textContent = `LEVEL ${profile.level}`;
-  document.querySelector('#cash')!.textContent = `$${profile.dollars.toLocaleString('en-US')}`;
+  document.querySelector('#level')!.textContent = `LEVEL ${onlineCharacter?.level ?? profile.level}`;
+  document.querySelector('#cash')!.textContent = `${(onlineCharacter?.cash ?? profile.dollars).toLocaleString('en-US')}`;
 }
 
 function openPanel(kind: string): void {
@@ -98,6 +143,98 @@ function closePanel(): void {
   activePanel = '';
 }
 
+
+async function onlineApiRequest(path: string, method: 'GET' | 'POST' = 'GET', body?: Record<string, string>): Promise<Record<string, unknown>> {
+  const token = window.__NEXUS_AUTH_TOKEN;
+  if (!token) throw new Error('Sign in through the NEXUS launcher to use online city services.');
+  const response = await fetch('https://nexus-rp-api.christygijo82.workers.dev' + path, {
+    method,
+    headers: { authorization: 'Bearer ' + token, accept: 'application/json', ...(body ? {'content-type':'application/json'} : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+    cache: 'no-store',
+    signal: AbortSignal.timeout(12000),
+  });
+  const data = await response.json() as Record<string, unknown>;
+  if (!response.ok) throw new Error(String(data.error || 'The online request failed.'));
+  return data;
+}
+
+function escapePanelText(value: unknown): string {
+  const entities: Record<string, string> = {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
+  return String(value ?? '').replace(/[&<>"']/g, (character) => entities[character] || character);
+}
+
+async function loadServerFactions(): Promise<void> {
+  if (!window.__NEXUS_AUTH_TOKEN || activePanel !== 'organisations') return;
+  panelContent!.innerHTML = '<p class="panel-copy">Loading live NEXUS organisations…</p>';
+  try {
+    const data = await onlineApiRequest('/api/factions');
+    if (activePanel !== 'organisations') return;
+    const factions = (data.factions as Array<{slug:string;name:string;category:string;description:string;requirements:string;min_level:number;recruiting:number;application_status?:string|null}> | undefined) || [];
+    const membership = data.membership as {slug:string;name:string;rank_name:string} | null;
+    const level = Number(data.level) || 1;
+    panelContent!.innerHTML =
+      '<div class="profile-strip"><div><small>ONLINE ORGANISATION SERVICE</small><strong>' +
+      (membership ? escapePanelText(membership.name) + ' · ' + escapePanelText(membership.rank_name) : 'Choose a city organisation') +
+      '</strong></div><span class="tag">SERVER SAVED</span></div>' +
+      '<p class="panel-copy">Applications, level requirements and membership are checked and stored by the NEXUS server. Your character: Level ' + level + '.</p>' +
+      (membership ? '<p class="muted-note">Your character already belongs to an organisation. Leave it before applying elsewhere.</p>' : '') +
+      '<div class="card-list">' + factions.map((faction) => {
+        const status = String(faction.application_status || '');
+        const canApply = !membership && Number(faction.recruiting) === 1 && level >= Number(faction.min_level || 1) && status !== 'pending' && status !== 'approved';
+        const statusText = membership && membership.slug === faction.slug ? 'MEMBER' :
+          status === 'pending' ? 'APPLICATION PENDING' :
+          status === 'approved' ? 'APPROVED' :
+          Number(faction.recruiting) !== 1 ? 'NOT RECRUITING' :
+          level < Number(faction.min_level || 1) ? 'LEVEL ' + Number(faction.min_level || 1) + ' REQUIRED' : 'OPEN';
+        return '<article class="data-card"><div class="card-top"><div><small>' + escapePanelText(faction.category) + '</small><h3>' + escapePanelText(faction.name) + '</h3></div><span class="tag">' + escapePanelText(statusText) + '</span></div>' +
+          '<p>' + escapePanelText(faction.description) + '</p><p class="muted-note">Requirements: ' + escapePanelText(faction.requirements) + ' · Minimum level ' + Number(faction.min_level || 1) + '</p>' +
+          (canApply ? '<input class="field-input" data-faction-note maxlength="280" placeholder="Introduce your character (8–280 characters)"><div class="card-bottom"><span>Online application</span><button data-action="apply-faction" data-id="' + escapePanelText(faction.slug) + '" class="small-button">APPLY</button></div>' : '<div class="card-bottom"><span>Server-managed organisation</span><span class="tag">' + escapePanelText(statusText) + '</span></div>') +
+          '</article>';
+      }).join('') + '</div>' +
+      '<p class="muted-note">Applications are reviewed by authorised staff. No organisation membership is granted by the client alone.</p>';
+  } catch (error) {
+    if (activePanel !== 'organisations') return;
+    panelContent!.innerHTML = '<p class="panel-copy">' + escapePanelText(error instanceof Error ? error.message : 'Organisations are unavailable.') + '</p><button class="wide-button" data-action="retry-online-factions">RETRY ORGANISATIONS</button>';
+  }
+}
+
+async function loadServerFamilies(): Promise<void> {
+  if (!window.__NEXUS_AUTH_TOKEN || activePanel !== "families") return;
+  panelContent!.innerHTML = "<p class=\"panel-copy\">Loading family directory…</p>";
+  try {
+    const data = await onlineApiRequest("/api/families");
+    if (activePanel !== "families") return;
+    const families = (data.families as Array<{id:string;name:string;tag:string;description:string;owner_name:string;member_count:number;my_application_status?:string|null}> | undefined) || [];
+    const membership = data.membership as {id:string;name:string;tag:string;role:string} | null;
+    const members = (data.members as Array<{name:string;role:string}> | undefined) || [];
+    const applications = (data.applications as Array<{id:string;note:string;character_name:string}> | undefined) || [];
+    const memberHtml = membership
+      ? "<article class=\"data-card\"><div class=\"card-top\"><div><small>YOUR FAMILY · " + escapePanelText(membership.tag) + "</small><h3>" + escapePanelText(membership.name) + "</h3></div><span class=\"tag\">" + escapePanelText(membership.role) + "</span></div>" +
+        "<div class=\"simple-list\">" + members.map(member => "<div><span>" + escapePanelText(member.name) + "</span><span class=\"tag\">" + escapePanelText(member.role) + "</span></div>").join("") + "</div>" +
+        (membership.role === "Owner" ? "<h3>Pending applications</h3>" + applications.map(app => "<div class=\"data-card\"><strong>" + escapePanelText(app.character_name) + "</strong><p>" + escapePanelText(app.note) + "</p><div class=\"card-bottom\"><button class=\"small-button\" data-action=\"review-family-application\" data-family-id=\"" + escapePanelText(membership.id) + "\" data-application-id=\"" + escapePanelText(app.id) + "\" data-decision=\"approve\">APPROVE</button><button class=\"small-button\" data-action=\"review-family-application\" data-family-id=\"" + escapePanelText(membership.id) + "\" data-application-id=\"" + escapePanelText(app.id) + "\" data-decision=\"reject\">REJECT</button></div></div>").join("") : "") +
+        "<button class=\"wide-button\" data-action=\"leave-family\">LEAVE FAMILY</button></article>"
+      : "";
+    const familyHtml = families.map(family => {
+      const status = String(family.my_application_status || "");
+      const canApply = !membership && status !== "pending" && status !== "approved";
+      return "<article class=\"data-card\"><div class=\"card-top\"><div><small>FAMILY · " + escapePanelText(family.tag) + "</small><h3>" + escapePanelText(family.name) + "</h3></div><span class=\"tag\">" + Number(family.member_count || 0) + " MEMBERS</span></div>" +
+        "<p>" + escapePanelText(family.description || "A player-created NEXUS family.") + "</p><p class=\"muted-note\">Owner: " + escapePanelText(family.owner_name) + "</p>" +
+        (canApply ? "<input class=\"field-input\" data-family-note maxlength=\"180\" placeholder=\"Introduce your character (8–180 characters)\"><div class=\"card-bottom\"><span>Online application</span><button class=\"small-button\" data-action=\"apply-family\" data-id=\"" + escapePanelText(family.id) + "\">APPLY</button></div>" : "<div class=\"card-bottom\"><span>Family directory</span><span class=\"tag\">" + escapePanelText(status || (membership ? "MEMBER OF ANOTHER FAMILY" : "REQUEST SENT")) + "</span></div>") +
+        "</article>";
+    }).join("");
+    panelContent!.innerHTML =
+      "<div class=\"profile-strip\"><div><small>ONLINE FAMILY SERVICE</small><strong>" + (membership ? escapePanelText(membership.name) : "Find your people in NEXUS City") + "</strong></div><span class=\"tag\">SERVER SAVED</span></div>" +
+      "<p class=\"panel-copy\">Family membership and applications are stored by the NEXUS server.</p>" +
+      memberHtml +
+      (!membership ? "<article class=\"data-card\"><h3>Create a family</h3><p>Visit the Family Registrar at Government House on foot. The server checks the required 5,000,000 in-game Dollar fee.</p><input class=\"field-input\" data-new-family-name maxlength=\"24\" placeholder=\"Family name (3–24 characters)\"><input class=\"field-input\" data-new-family-tag maxlength=\"5\" placeholder=\"Family tag (2–5 letters or numbers)\"><input class=\"field-input\" data-new-family-description maxlength=\"180\" placeholder=\"Short description (optional)\"><button class=\"wide-button primary\" data-action=\"create-family\">CREATE FAMILY AT REGISTRAR</button></article>" : "") +
+      "<h3>Family directory</h3>" + (familyHtml || "<p class=\"muted-note\">No families have been created yet.</p>");
+  } catch (error) {
+    if (activePanel !== "families") return;
+    panelContent!.innerHTML = "<p class=\"panel-copy\">" + escapePanelText(error instanceof Error ? error.message : "Families are unavailable.") + "</p><button class=\"wide-button\" data-action=\"retry-online-families\">RETRY FAMILY DIRECTORY</button>";
+  }
+}
+
 async function loadServerJobs(): Promise<void> {
   const token = window.__NEXUS_AUTH_TOKEN;
   if (!token || activePanel !== 'jobs') return;
@@ -106,6 +243,7 @@ async function loadServerJobs(): Promise<void> {
     const response = await fetch('https://nexus-rp-api.christygijo82.workers.dev/api/jobs', {
       headers: { authorization: `Bearer ${token}`, accept: 'application/json' },
       cache: 'no-store',
+      signal: AbortSignal.timeout(12000),
     });
     const data = await response.json() as {
       error?: string;
@@ -120,7 +258,7 @@ async function loadServerJobs(): Promise<void> {
       <p class="panel-copy">Career shifts, eligibility time and rewards are verified by the NEXUS server.</p>
       ${active ? `<article class="data-card"><h3>${active.label}</h3><p>Your shift is running. The server will allow completion after ${active.minSeconds} seconds.</p><div class="card-bottom"><span>Server timer</span><button class="small-button" data-action="online-complete-shift">COMPLETE SHIFT</button></div><button class="small-button" data-action="online-cancel-shift">CANCEL SHIFT</button></article>` : ''}
       <div class="card-list">${(data.jobs || []).map(job => `
-        <article class="data-card"><div class="card-top"><div><small>CIVILIAN CAREER</small><h3>${job.label}</h3></div><span class="reward">+${Number(job.reward).toLocaleString('en-US')}</span></div>
+        <article class="data-card"><div class="card-top"><div><small>CIVILIAN CAREER</small><h3>${job.label}</h3></div><span class="reward">+$${Number(job.reward).toLocaleString('en-US')}</span></div>
           <p>${job.description}</p><div class="card-bottom"><span>+${job.xp} XP · ${job.minSeconds}s minimum</span><button class="small-button" data-action="online-start-job" data-id="${job.key}" ${active ? 'disabled' : ''}>START SHIFT</button></div>
         </article>`).join('')}</div>
       <p class="muted-note">Your cash and XP are updated by the server after a valid completed shift.</p>`;
@@ -138,6 +276,7 @@ async function onlineJobAction(path: string, body?: Record<string, string>): Pro
     headers: { authorization: `Bearer ${token}`, accept: 'application/json', ...(body ? {'content-type':'application/json'} : {}) },
     body: body ? JSON.stringify(body) : undefined,
     cache: 'no-store',
+    signal: AbortSignal.timeout(12000),
   });
   const data = await response.json() as Record<string, unknown>;
   if (!response.ok) throw new Error(String(data.error || 'The online career request failed.'));
@@ -200,6 +339,25 @@ function renderPanel(): void {
           </article>`;
       }).join('')}</div>
       <p class="muted-note">This does not spawn or drive a 3D vehicle yet. Online ownership, dealerships, garages and driving are separate milestones.</p>`;
+  } else if (activePanel === 'style') {
+    panelTitle!.textContent = 'Resident style shop';
+    const ownedCosmetics = new Set(profile.ownedCosmeticIds ?? ['nexus-classic']);
+    panelContent!.innerHTML = `
+      <div class="profile-strip"><div><small>FREE COSMETIC COLLECTION</small><strong>${ownedCosmetics.size} / ${RESIDENT_COSMETICS.length} styles unlocked</strong></div><span class="tag">NO PAYMENTS</span></div>
+      <p class="panel-copy">Unlock original resident outfits by completing civilian career shifts. Styles are free, saved to this local game profile and never use real money or virtual dollars.</p>
+      <div class="card-list">${RESIDENT_COSMETICS.map((cosmetic) => {
+        const owned = ownedCosmetics.has(cosmetic.id);
+        const equipped = profile.equippedCosmeticId === cosmetic.id;
+        const swatch = `#${cosmetic.jacketColor.toString(16).padStart(6, '0')}`;
+        const secondSwatch = `#${cosmetic.trouserColor.toString(16).padStart(6, '0')}`;
+        return `<article class="data-card">
+          <div class="card-top"><div><small>RESIDENT OUTFIT</small><h3>${cosmetic.name}</h3></div><span class="tag">${equipped ? 'EQUIPPED' : owned ? 'UNLOCKED' : `${cosmetic.unlockShifts} SHIFTS`}</span></div>
+          <div style="display:flex;align-items:center;gap:9px;margin:10px 0"><span style="display:inline-block;width:26px;height:26px;border-radius:50%;background:${swatch};border:2px solid #ffffff55"></span><span style="display:inline-block;width:26px;height:26px;border-radius:50%;background:${secondSwatch};border:2px solid #ffffff55"></span><span class="muted-note">Jacket · Trousers</span></div>
+          <p>${cosmetic.description}</p>
+          <div class="card-bottom"><span>${owned ? 'FREE · OWNED' : `Complete ${cosmetic.unlockShifts} shifts`}</span><button data-action="equip-cosmetic" data-id="${cosmetic.id}" class="small-button" ${!owned || equipped ? 'disabled' : ''}>${equipped ? 'EQUIPPED' : owned ? 'EQUIP' : 'LOCKED'}</button></div>
+        </article>`;
+      }).join('')}</div>
+      <p class="muted-note">Progress unlocks are saved on this device. Online account-wide wardrobe sync is not enabled yet.</p>`;
   } else if (activePanel === 'profile') {
     panelTitle!.textContent = 'Player profile';
     panelContent!.innerHTML = `
@@ -214,11 +372,19 @@ function renderPanel(): void {
       <div class="map-preview"><div class="map-road road-h"></div><div class="map-road road-v"></div><div class="map-park"></div><span class="map-pin pin-a">CITY HALL</span><span class="map-pin pin-b">CAREERS</span><span class="map-pin pin-c">MARKET</span><span class="map-pin pin-d">TRANSIT</span><span class="map-pin pin-e">PARK</span></div>
       <div class="place-list">${CITY_POINTS.map((point) => `<div><i style="background:#${point.color.toString(16).padStart(6,'0')}"></i><span><strong>${point.name}</strong><small>${point.description}</small></span></div>`).join('')}</div>`;
   } else if (activePanel === 'organisations') {
-    panelTitle!.textContent = 'Community organisations';
-    panelContent!.innerHTML = `
-      <p class="panel-copy">Planned NEXUS public-service, career and community groups.</p>
-      <div class="simple-list">${ORGANISATIONS.map((name) => `<div><span>${name}</span><span class="tag">PLANNED</span></div>`).join('')}</div>
-      <p class="muted-note">Applications, permissions, staff rosters and department management need online services before they become live.</p>`;
+    panelTitle!.textContent = 'Organisations & departments';
+    if (window.__NEXUS_AUTH_TOKEN) {
+      void loadServerFactions();
+    } else {
+      panelContent!.innerHTML = '<p class="panel-copy">Sign in through the NEXUS launcher to browse live city organisations and submit applications.</p><div class="simple-list">' + ORGANISATIONS.map((name) => '<div><span>' + escapePanelText(name) + '</span><span class="tag">ONLINE LOGIN REQUIRED</span></div>').join('') + '</div>';
+    }
+  } else if (activePanel === 'families') {
+    panelTitle!.textContent = 'Families';
+    if (window.__NEXUS_AUTH_TOKEN) {
+      void loadServerFamilies();
+    } else {
+      panelContent!.innerHTML = '<p class="panel-copy">Sign in and create a character in the NEXUS launcher to use the online family directory.</p><p class="muted-note">Family creation, membership and applications are server-managed.</p>';
+    }
   } else if (activePanel === 'events') {
     panelTitle!.textContent = 'City events';
     panelContent!.innerHTML = `
@@ -230,8 +396,10 @@ function renderPanel(): void {
     panelContent!.innerHTML = `
       <div class="menu-grid">
         <button data-action="open" data-id="organisations"><strong>Community groups</strong><small>Public services and clubs</small></button>
+        <button data-action="open" data-id="families"><strong>Families</strong><small>Family directory and applications</small></button>
         <button data-action="open" data-id="events"><strong>Events calendar</strong><small>City activities and meetups</small></button>
         <button data-action="open" data-id="vehicles"><strong>Vehicle catalogue</strong><small>Browse local demo vehicles</small></button>
+        <button data-action="open" data-id="style"><strong>Resident style shop</strong><small>Free outfits unlocked by career progress</small></button>
         <button data-action="open" data-id="community"><strong>Community circles</strong><small>Join an interest group</small></button>
         <button data-action="open" data-id="profile"><strong>My profile</strong><small>Progression and player stats</small></button>
         <button data-action="show-social"><strong>Friends & messages</strong><small>Social features preview</small></button>
@@ -271,6 +439,7 @@ function renderPanel(): void {
 
 const CITY_POINTS: CityPoint[] = [
   { id: 'city-hall', name: 'City Hall', kind: 'community', x: -8, z: -34, color: 0x8dd6b1, description: 'Community services' },
+  { id: 'family-registrar', name: 'Government House · Family Registrar', kind: 'family', x: 78.5, z: 61.5, color: 0xf0c878, description: 'Family registration and applications' },
   { id: 'career-centre', name: 'Career Centre', kind: 'career', x: 5, z: -34, color: 0x65d9ff, description: 'Civilian careers' },
   { id: 'property-office', name: 'Property Office', kind: 'home', x: 42, z: 1, color: 0xffc875, description: 'Homes and rentals' },
   { id: 'market-square', name: 'Market Square', kind: 'business', x: -42, z: 1, color: 0xff9e79, description: 'Shops and businesses' },
@@ -293,22 +462,67 @@ function handlePanelAction(event: Event): void {
   if (!button) return;
   const action = button.dataset.action;
   const id = button.dataset.id;
-  if (action === 'online-start-job' && id) {
+  if (action === 'apply-faction' && id) {
+    const note = button.closest<HTMLElement>('.data-card')?.querySelector<HTMLInputElement>('[data-faction-note]')?.value.trim() || '';
+    if (note.length < 8) { toast('Write at least 8 characters to introduce your character.'); return; }
+    void onlineApiRequest('/api/factions/' + encodeURIComponent(id) + '/apply', 'POST', {note}).then(() => {
+      toast('Organisation application submitted.');
+      void loadServerFactions();
+    }).catch(error => toast(error instanceof Error ? error.message : 'Could not submit application.'));
+  } else if (action === 'retry-online-factions') {
+    void loadServerFactions();
+  } else if (action === 'apply-family' && id) {
+    const note = button.closest<HTMLElement>('.data-card')?.querySelector<HTMLInputElement>('[data-family-note]')?.value.trim() || '';
+    if (note.length < 8) { toast('Write at least 8 characters to introduce your character.'); return; }
+    void onlineApiRequest('/api/families/' + encodeURIComponent(id) + '/apply', 'POST', {note}).then(() => {
+      toast('Family application submitted.');
+      void loadServerFamilies();
+    }).catch(error => toast(error instanceof Error ? error.message : 'Could not submit family application.'));
+  } else if (action === 'retry-online-families') {
+    void loadServerFamilies();
+  } else if (action === 'review-family-application') {
+    const familyId = button.dataset.familyId;
+    const applicationId = button.dataset.applicationId;
+    const decision = button.dataset.decision;
+    if (!familyId || !applicationId || (decision !== 'approve' && decision !== 'reject')) return;
+    void onlineApiRequest('/api/families/' + encodeURIComponent(familyId) + '/applications/' + encodeURIComponent(applicationId) + '/review', 'POST', {decision}).then(() => {
+      toast(decision === 'approve' ? 'Family application approved.' : 'Family application rejected.');
+      void loadServerFamilies();
+    }).catch(error => toast(error instanceof Error ? error.message : 'Could not review application.'));
+  } else if (action === 'leave-family') {
+    void onlineApiRequest('/api/families/leave', 'POST', {}).then(() => {
+      toast('Family membership updated.');
+      void loadServerFamilies();
+    }).catch(error => toast(error instanceof Error ? error.message : 'Could not leave family.'));
+  } else if (action === 'create-family') {
+    const name = panelContent!.querySelector<HTMLInputElement>('[data-new-family-name]')?.value.trim() || '';
+    const tag = panelContent!.querySelector<HTMLInputElement>('[data-new-family-tag]')?.value.trim() || '';
+    const description = panelContent!.querySelector<HTMLInputElement>('[data-new-family-description]')?.value.trim() || '';
+    if (!name || !tag) { toast('Enter a family name and tag first.'); return; }
+    button.disabled = true;
+    void onlineApiRequest('/api/families/create', 'POST', {name,tag,description}).then(() => {
+      toast('Family created successfully.');
+      void loadServerFamilies();
+    }).catch(error => {
+      toast(error instanceof Error ? error.message : 'Could not create family.');
+      button.disabled = false;
+    });
+  } else if (action === 'online-start-job' && id) {
     void onlineJobAction('/api/jobs/start', {jobKey:id}).then(() => loadServerJobs()).catch(error => toast(error instanceof Error ? error.message : 'Could not start shift.'));
   } else if (action === 'online-complete-shift') {
-    void onlineJobAction('/api/jobs/complete', {}).then(data => {
-      const profileData = data.profile as {character?:{cash?:number;level?:number;xp?:number}} | undefined;
-      if (profileData?.character) {
-        changeProfile({
-          ...profile,
-          dollars: Number(profileData.character.cash ?? profile.dollars),
-          level: Number(profileData.character.level ?? profile.level),
-          experience: Number(profileData.character.xp ?? profile.experience),
-        });
-        toast(`Shift paid · ${Number((data.payout)||0).toLocaleString('en-US')} · +${Number(data.xp)||0} XP`);
+    void onlineJobAction('/api/jobs/complete', {}).then((data) => {
+      const c = (data.profile as { character?: { cash?: number; level?: number } } | undefined)?.character;
+      if (c) {
+        const cash = Number(c.cash);
+        const level = Number(c.level);
+        if (Number.isFinite(cash) && Number.isFinite(level)) {
+          onlineCharacter = { cash, level };
+          updateHud();
+        }
       }
+      toast('Shift paid · $' + Number(data.payout || 0).toLocaleString('en-US') + ' · +' + (Number(data.xp) || 0) + ' XP');
       void loadServerJobs();
-    }).catch(error => toast(error instanceof Error ? error.message : 'Could not complete shift.'));
+    }).catch((error) => toast(error instanceof Error ? error.message : 'Could not complete shift.'));
   } else if (action === 'online-cancel-shift') {
     void onlineJobAction('/api/jobs/cancel', {}).then(() => { toast('Shift cancelled.'); void loadServerJobs(); }).catch(error => toast(error instanceof Error ? error.message : 'Could not cancel shift.'));
   } else if (action === 'retry-online-jobs') {
@@ -344,6 +558,16 @@ function handlePanelAction(event: Event): void {
       }
     } catch (error) {
       toast(error instanceof Error ? error.message : 'Vehicle purchase failed.');
+    }
+  } else if (action === 'equip-cosmetic' && id) {
+    try {
+      const updated = equipResidentCosmetic(profile, id);
+      changeProfile(updated);
+      applyResidentStyle(updated.equippedCosmeticId);
+      const item = RESIDENT_COSMETICS.find((cosmetic) => cosmetic.id === id);
+      toast(item ? `${item.name} equipped.` : 'Resident style equipped.');
+    } catch (error) {
+      toast(error instanceof Error ? error.message : 'Could not equip resident style.');
     }
   } else if (action === 'join-circle' && id) {
     try {
@@ -387,7 +611,14 @@ const input = new PlayerInput(canvas, joystick);
 loadingMessage.textContent = 'Preparing physics engine…';
 await nextFrame();
 await nextFrame();
+performance.mark('nexus:loading-painted');
+loadingMessage.textContent = 'Loading physics module…';
+await nextFrame();
+const { default: RAPIER } = await import('@dimforge/rapier3d-compat');
+performance.mark('nexus:physics-module-loaded');
+loadingMessage.textContent = 'Starting physics engine…';
 await RAPIER.init();
+performance.mark('nexus:physics-ready');
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x91b6c8);
@@ -405,6 +636,7 @@ renderer.toneMappingExposure = 1.08;
 renderer.shadowMap.enabled = false;
 renderer.setPixelRatio(qualityScale);
 renderer.setSize(window.innerWidth, window.innerHeight, false);
+performance.mark('nexus:webgl-ready');
 
 const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 340);
 camera.position.set(0, 4.2, 7);
@@ -418,13 +650,14 @@ const physics = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
 physics.timestep = FIXED_DT;
 loadingMessage.textContent = 'Preparing the first neighbourhood…';
 await nextFrame();
-const city = await buildCity(scene, physics, {
+const city = await buildCity(scene, physics, RAPIER, {
   mobile: isMobile,
   onProgress: (stage) => {
     loadingMessage.textContent = stage;
     renderer.render(scene, camera);
   },
 });
+performance.mark('nexus:city-ready');
 
 const playerBody = physics.createRigidBody(
   RAPIER.RigidBodyDesc.dynamic()
@@ -440,6 +673,14 @@ const jacketMaterial = new THREE.MeshStandardMaterial({ color: 0x284d75, roughne
 const trouserMaterial = new THREE.MeshStandardMaterial({ color: 0x26313d, roughness: 0.92 });
 const skinMaterial = new THREE.MeshStandardMaterial({ color: 0xd7ae8b, roughness: 0.95 });
 const shoeMaterial = new THREE.MeshStandardMaterial({ color: 0x17202b, roughness: 0.8 });
+
+function applyResidentStyle(cosmeticId = profile.equippedCosmeticId): void {
+  const style = RESIDENT_COSMETICS.find((item) => item.id === cosmeticId) ?? RESIDENT_COSMETICS[0];
+  if (!style) return;
+  jacketMaterial.color.setHex(style.jacketColor);
+  trouserMaterial.color.setHex(style.trouserColor);
+  shoeMaterial.color.setHex(style.shoeColor);
+}
 const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.34, 0.82, 4, 8), jacketMaterial);
 torso.position.y = 0.12;
 const collar = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.16, 0.32), new THREE.MeshStandardMaterial({ color: 0x8bc4d6, roughness: 0.7 }));
@@ -473,9 +714,10 @@ const characterShadow = new THREE.Mesh(
   new THREE.MeshBasicMaterial({ color: 0x0a1118, transparent: true, opacity: 0.2, depthWrite: false }),
 );
 characterShadow.rotation.x = -Math.PI / 2;
-characterShadow.position.y = -0.02;
+characterShadow.position.y = -0.89;
 player.add(torso, collar, head, hair, leftEye, rightEye, leftArm, rightArm, leftLeg, rightLeg, leftShoe, rightShoe, characterShadow);
 scene.add(player);
+applyResidentStyle();
 
 const cameraTarget = new THREE.Vector3();
 const desiredCamera = new THREE.Vector3();
@@ -500,7 +742,8 @@ function nearestCityPoint(position: { x: number; z: number }): CityPoint | null 
 
 function interactWithPoint(point: CityPoint | null): void {
   if (!point) { toast('Move closer to a city marker to interact.'); return; }
-  if (point.kind === 'career') openPanel('jobs');
+  if (point.kind === 'family') openPanel('families');
+  else if (point.kind === 'career') openPanel('jobs');
   else if (point.kind === 'home') openPanel('homes');
   else if (point.kind === 'business') openPanel('businesses');
   else if (point.kind === 'transport') openPanel('transport');
@@ -528,7 +771,7 @@ function setOnlineStatus(status: CityConnectionStatus, message?: string): void {
     onlineStatusElement!.textContent = 'CONNECTING';
     onlineStatusElement!.dataset.state = 'connecting';
   } else if (status === 'error') {
-    onlineStatusElement!.textContent = 'SIGN-IN NEEDED';
+    onlineStatusElement!.textContent = 'ONLINE UNAVAILABLE';
     onlineStatusElement!.dataset.state = 'error';
     if (message) toast(message);
   } else {
@@ -557,12 +800,12 @@ function updateRemotePlayers(players: CityPlayerState[], online: number): void {
       scene.add(group);
       remote = {
         group,
-        target: new THREE.Vector3(state.x, 1.075, state.z),
+        target: new THREE.Vector3(state.x, 0.63, state.z),
         targetHeading: state.heading,
       };
       remotePlayers.set(state.id, remote);
     }
-    remote.target.set(state.x, 1.075, state.z);
+    remote.target.set(state.x, 0.63, state.z);
     remote.targetHeading = state.heading;
   }
   for (const [id, remote] of remotePlayers) {
@@ -576,16 +819,30 @@ const cityConnection = new CityConnection({
   onStatus: setOnlineStatus,
   onSnapshot: updateRemotePlayers,
   onWelcome: (character) => {
-    toast(`Welcome to NEXUS City, ${character.name}.`);
+    onlineCharacter = { level: character.level, cash: character.cash };
+    updateHud();
+    toast('Welcome to NEXUS City, ' + character.name + '.');
   },
 });
 
 function connectFromAndroidBridge(): void {
+  if (window.__NEXUS_INITIAL_PANEL === 'style') {
+    window.__NEXUS_INITIAL_PANEL = undefined;
+    openPanel('style');
+  }
+  if (!window.__NEXUS_ONLINE_MODE) {
+    cityConnection.disconnect();
+    return;
+  }
   const token = window.__NEXUS_AUTH_TOKEN;
   if (token) void cityConnection.connect(token);
+  else setOnlineStatus('error', 'Sign in and create a character to join NEXUS Online.');
 }
 
 window.addEventListener('nexus-auth-ready', connectFromAndroidBridge);
+// The Android WebView may deliver the session while the city is still building.
+// Consume the bridge state now as well as listening for later refresh events.
+connectFromAndroidBridge();
 
 function updateQuality(realDt: number): void {
   if (counters.fps > 0 && counters.fps < 45) {
@@ -612,7 +869,7 @@ function updateQuality(realDt: number): void {
 }
 
 function frame(now: number): void {
-  requestAnimationFrame(frame);
+  rafId = requestAnimationFrame(frame);
   const frameStart = performance.now();
   const realDt = Math.min(0.1, Math.max(0, (now - lastTime) / 1000));
   lastTime = now;
@@ -640,7 +897,7 @@ function frame(now: number): void {
       y: velocity.y,
       z: length > 0.001 ? (moveZ / Math.max(1, length)) * speed : 0,
     }, true);
-    if (movement.jump && jumpCooldown <= 0 && Math.abs(velocity.y) < 0.35) {
+    if (input.consumeJump() && jumpCooldown <= 0 && playerBody.translation().y < 0.8) {
       playerBody.applyImpulse({ x: 0, y: 4.8, z: 0 }, true);
       jumpCooldown = 0.55;
     }
@@ -650,8 +907,16 @@ function frame(now: number): void {
   }
   if (accumulator > FIXED_DT) accumulator = FIXED_DT;
 
+  const p = playerBody.translation();
+  if (Math.abs(p.x) > 250 || Math.abs(p.z) > 250) {
+    playerBody.setTranslation({
+      x: THREE.MathUtils.clamp(p.x, -250, 250),
+      y: p.y,
+      z: THREE.MathUtils.clamp(p.z, -250, 250),
+    }, true);
+  }
   const bodyPosition = playerBody.translation();
-  player.position.set(bodyPosition.x, bodyPosition.y - 0.275, bodyPosition.z);
+  player.position.set(bodyPosition.x, bodyPosition.y + 0.22, bodyPosition.z);
   if (movement.x !== 0 || movement.z !== 0) player.rotation.y = cameraYaw;
   const walkingAmount = Math.min(1, Math.hypot(movement.x, movement.z));
   const walkCycle = Math.sin(elapsed * 10.5) * 0.34 * walkingAmount;
@@ -680,11 +945,7 @@ function frame(now: number): void {
     interactionHint!.classList.remove('visible');
   }
 
-  const actions = input.consumeActions();
-  if (actions.interact) interactWithPoint(nearestPoint);
-  if (actions.jump) {
-    // Jump is handled in the fixed-step section through the pending input flag.
-  }
+  if (input.consumeInteract()) interactWithPoint(nearestPoint);
 
   cameraTarget.set(bodyPosition.x, bodyPosition.y + 0.5, bodyPosition.z);
   const cameraDistance = 7;
@@ -700,8 +961,8 @@ function frame(now: number): void {
   const daylight = 0.35 + 0.65 * Math.max(0, Math.sin(dayPhase * Math.PI * 2 - Math.PI / 2));
   sunlight.intensity = 0.45 + daylight * 1.15;
   hemisphere.intensity = 0.55 + daylight * 0.85;
-  const sky = new THREE.Color().setHSL(0.56, 0.25 + daylight * 0.12, 0.19 + daylight * 0.47);
-  scene.background = sky;
+  const sky = scene.background as THREE.Color;
+  sky.setHSL(0.56, 0.25 + daylight * 0.12, 0.19 + daylight * 0.47);
   (scene.fog as THREE.Fog).color.copy(sky);
 
   renderer.render(scene, camera);
@@ -728,12 +989,47 @@ window.addEventListener('resize', () => {
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight, false);
 });
-updateHud();
-connectFromAndroidBridge();
-loadingMessage.textContent = 'Ready · entering NEXUS City';
-loading.classList.add('loaded');
-toast(`NEXUS City ready · ${city.buildingCount} original buildings generated`);
-requestAnimationFrame(frame);
+if (!startupFailed) {
+  startupFinished = true;
+  window.clearTimeout(startupWatchdog);
+  performance.mark('nexus:playable');
+  const startupMeasures: Array<[string, string, string]> = [
+    ['html-to-module', 'nexus:html-ready', 'nexus:module-start'],
+    ['module-to-loading-paint', 'nexus:module-start', 'nexus:loading-painted'],
+    ['loading-to-physics-module', 'nexus:loading-painted', 'nexus:physics-module-loaded'],
+    ['physics-module-init', 'nexus:physics-module-loaded', 'nexus:physics-ready'],
+    ['physics-to-webgl', 'nexus:physics-ready', 'nexus:webgl-ready'],
+    ['city-build', 'nexus:webgl-ready', 'nexus:city-ready'],
+    ['total-to-playable', 'nexus:module-start', 'nexus:playable'],
+  ];
+  for (const [name, start, end] of startupMeasures) {
+    try { performance.measure('nexus:' + name, start, end); } catch { /* browser timing API unavailable */ }
+  }
+  console.info('[NEXUS RP startup ms]', performance.getEntriesByType('measure')
+    .filter((entry) => entry.name.startsWith('nexus:'))
+    .map((entry) => ({ stage: entry.name, ms: Math.round(entry.duration) })));
+  updateHud();
+  connectFromAndroidBridge();
+  const requestedPanel = window.__NEXUS_INITIAL_PANEL;
+  if (requestedPanel === 'style') openPanel('style');
+  loadingMessage.textContent = 'Ready · entering NEXUS City';
+  loading.classList.add('loaded');
+  toast(`NEXUS City ready · ${city.buildingCount} original buildings generated`);
+  rafId = requestAnimationFrame(frame);
+}
+
+if (!startupFailed) document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    window.cancelAnimationFrame(rafId);
+    rafId = 0;
+    saveProfile(profile);
+    cityConnection.pause();
+  } else if (rafId === 0) {
+    lastTime = performance.now();
+    cityConnection.resume();
+    rafId = requestAnimationFrame(frame);
+  }
+});
 
 window.addEventListener('beforeunload', () => {
   cityConnection.disconnect();

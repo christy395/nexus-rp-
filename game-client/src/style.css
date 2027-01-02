@@ -38,3 +38,8 @@
 }
 
 .online-status{color:#b9c8d5;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}.online-status[data-state=online]{color:#8bf0b5;background:rgba(70,220,145,.13);border-color:rgba(70,220,145,.28)}.online-status[data-state=connecting]{color:#f3cf87;background:rgba(243,207,135,.12)}.online-status[data-state=error]{color:#ffb5b5;background:rgba(255,100,100,.12)}
+
+.field-input{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:11px 12px;border:1px solid rgba(142,190,211,.28);border-radius:10px;background:rgba(5,18,31,.68);color:#edf6fc;font:inherit;font-size:12px;outline:none}
+.field-input::placeholder{color:#7893a7}
+.field-input:focus{border-color:#73cfe0;box-shadow:0 0 0 2px rgba(115,207,224,.12)}
+

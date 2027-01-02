@@ -4,9 +4,9 @@ NEXUS RP is an original Android + PC city-life roleplay project.
 
 ## Technical foundation
 
-The 3D prototype uses a LEONIDA-inspired technical foundation: TypeScript, Three.js, Rapier physics and Vite. NEXUS uses selected MIT-licensed helper patterns and keeps its game world, city layout, UI, touch controls and life-simulation systems original. The upstream MIT notice is preserved at `game-client/THIRD_PARTY_LEONIDA_LICENSE.txt`.
+The NEXUS 3D client is an original TypeScript + Three.js + Rapier + Vite project, embedded in the Flutter Android app. Its procedural city, physics, touch controls, UI and helper utilities are maintained as NEXUS code.
 
-Grand RP is a broad city-roleplay genre reference only. NEXUS does not import another game's maps, characters, story, branding or commercial assets.
+Gameplay-system planning now uses [sjlehtonen/GTA-RP](https://github.com/sjlehtonen/GTA-RP) as a reference for character slots, jobs, housing, vehicles, inventory, phone and roleplay communication. That repository is a legacy GTA-MP/GT-MP server gamemode written in C# for .NET Framework 4.5.2 and MySQL; it is **not** an Android engine or a drop-in NEXUS runtime. NEXUS adapts system design to its existing Android/PC client and Cloudflare backend. No GTA-RP source, database, GTA assets or credentials are copied into this repository.
 
 ## What is in the repository now
 
@@ -17,7 +17,7 @@ Grand RP is a broad city-roleplay genre reference only. NEXUS does not import an
 - A local demo profile, sample level/XP/dollar progression, career catalogue, home and business listings, vehicle catalogue, community circles, map and event previews.
 - Adaptive render scale and a performance overlay.
 
-The 3D prototype's career, home, vehicle and profile UI is still local demo data. The browser game client is **not yet connected to the online account or multiplayer service**.
+Career, home, vehicle and style-shop data still includes local prototype state. The client contains an authenticated realtime connection path, but two-device Android multiplayer and end-to-end character persistence still require manual testing.
 
 ### Android launcher (`mobile-app/`)
 - Flutter Android launcher with NEXUS branding.

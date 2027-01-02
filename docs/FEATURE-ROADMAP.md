@@ -22,9 +22,11 @@ This is a design roadmap, not a claim that these features already work. The broa
 | Multiplayer | Shared accounts, presence, synchronised characters and authoritative server state | Planned |
 | Cross-platform | Android touch client and PC keyboard/mouse client in the same world | Planned |
 
-## Content boundary
+## Gameplay reference and content boundary
 
-NEXUS is a civilian city-life roleplay game. It will not reproduce commercial-game source, maps, characters, assets, logos or UI. The initial LEONIDA integration excludes its combat, weapon, wanted/crime, robbery, casino and story systems. NEXUS organisations are designed around civic, service, career, business and community activities.
+The feature-domain reference is [sjlehtonen/GTA-RP](https://github.com/sjlehtonen/GTA-RP): character selection, jobs, property/house markets, vehicle ownership, inventory shops, phone and chat. Its legacy GTA-MP server code, GT-MP API bindings, MySQL schema, client scripts and GTA assets are not part of the NEXUS build. Each system must be independently implemented for the NEXUS TypeScript client and Cloudflare backend.
+
+NEXUS is a civilian city-life roleplay game. It will not reproduce commercial-game source, maps, characters, assets, logos or UI. NEXUS organisations are designed around civic, service, career, business and community activities.
 
 ## Release gates
 

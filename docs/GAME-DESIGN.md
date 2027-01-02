@@ -2,7 +2,7 @@
 
 **Status:** Active original-game design v1.1  
 **Platforms:** Android and PC  
-**3D foundation:** LEONIDA-derived Three.js + Rapier + TypeScript + Vite  
+**3D foundation:** Original NEXUS Three.js + Rapier + TypeScript + Vite  
 **Implementation status:** First local city-life prototype; online game services remain planned
 
 ## 1. Product vision

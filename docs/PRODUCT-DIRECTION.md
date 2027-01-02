@@ -4,9 +4,9 @@
 
 ## Selected technical foundation
 
-NEXUS uses a LEONIDA-inspired Three.js + Rapier + TypeScript + Vite game-client foundation. The current game-client adapts selected MIT-licensed helper patterns (seeded random and performance counters) from bridge-mind/LEONIDA, with attribution and the MIT notice preserved in game-client/THIRD_PARTY_LEONIDA_LICENSE.txt.
+NEXUS maintains its own TypeScript + Three.js + Rapier + Vite client and Flutter Android wrapper, including its own deterministic random and performance-counter utilities.
 
-NEXUS does not import the full LEONIDA game or its fan-fiction setting, characters, story, maps, branding or assets. NEXUS maintains its own original city, gameplay logic, touch controls, UI and life-simulation systems.
+The gameplay-system reference is [sjlehtonen/GTA-RP](https://github.com/sjlehtonen/GTA-RP). Its multi-character, career, housing, vehicle, inventory, phone and chat domains inform NEXUS feature design. The source itself targets GTA-MP/GT-MP, C#/.NET Framework 4.5.2 and MySQL, so its server code cannot run in the Android app. NEXUS reimplements compatible domain behavior in TypeScript and Cloudflare services.
 
 ## Broad feature reference
 

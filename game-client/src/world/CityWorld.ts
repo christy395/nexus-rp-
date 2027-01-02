@@ -1,16 +1,18 @@
 import * as THREE from 'three';
-import RAPIER, { type World as PhysicsWorld } from '@dimforge/rapier3d-compat';
+import type { World as PhysicsWorld } from '@dimforge/rapier3d-compat';
 import { Random } from '../engine/Random';
 
 export interface CityPoint {
   id: string;
   name: string;
-  kind: 'career' | 'home' | 'business' | 'transport' | 'community' | 'education';
+  kind: 'career' | 'home' | 'business' | 'transport' | 'community' | 'education' | 'family';
   x: number;
   z: number;
   color: number;
   description: string;
 }
+
+type RapierApi = typeof import('@dimforge/rapier3d-compat').default;
 
 export interface CityBuild {
   points: CityPoint[];
@@ -20,6 +22,7 @@ export interface CityBuild {
 const POINTS: CityPoint[] = [
   { id: 'career-centre', name: 'Career Centre', kind: 'career', x: 5, z: -34, color: 0x65d9ff, description: 'Explore civilian careers and work shifts.' },
   { id: 'city-hall', name: 'City Hall', kind: 'community', x: -8, z: -34, color: 0x8dd6b1, description: 'Community services and city information.' },
+  { id: 'family-registrar', name: 'Government House · Family Registrar', kind: 'family', x: 78.5, z: 61.5, color: 0xf0c878, description: 'Speak to the family registrar to create or manage a family.' },
   { id: 'property-office', name: 'Property Office', kind: 'home', x: 42, z: 1, color: 0xffc875, description: 'Browse homes and neighbourhoods.' },
   { id: 'market-square', name: 'Market Square', kind: 'business', x: -42, z: 1, color: 0xff9e79, description: 'Local shops and player businesses.' },
   { id: 'transit-hub', name: 'Transit Hub', kind: 'transport', x: 1, z: 43, color: 0x9cb4ff, description: 'Public transport and city routes.' },
@@ -27,9 +30,9 @@ const POINTS: CityPoint[] = [
   { id: 'nexus-campus', name: 'NEXUS Campus', kind: 'education', x: 75, z: -51, color: 0xd7aaff, description: 'Learning, clubs and campus activities.' },
 ];
 
-function addFixedBox(world: PhysicsWorld, x: number, y: number, z: number, hx: number, hy: number, hz: number): void {
-  const body = world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(x, y, z));
-  world.createCollider(RAPIER.ColliderDesc.cuboid(hx, hy, hz).setFriction(0.9), body);
+function addFixedBox(world: PhysicsWorld, rapier: RapierApi, x: number, y: number, z: number, hx: number, hy: number, hz: number): void {
+  const body = world.createRigidBody(rapier.RigidBodyDesc.fixed().setTranslation(x, y, z));
+  world.createCollider(rapier.ColliderDesc.cuboid(hx, hy, hz).setFriction(0.9), body);
 }
 
 const instanceMatrix = new THREE.Matrix4();
@@ -40,7 +43,8 @@ const instanceScale = new THREE.Vector3();
 const instanceColor = new THREE.Color();
 
 function nextCityFrame(): Promise<void> {
-  return new Promise((resolve) => requestAnimationFrame(() => resolve()));
+  // Yield to let progress text paint even when WebView throttles requestAnimationFrame.
+  return new Promise((resolve) => window.setTimeout(resolve, 0));
 }
 
 function setInstance(mesh: THREE.InstancedMesh, index: number, x: number, y: number, z: number, sx: number, sy: number, sz: number, color: number, yaw = 0): void {
@@ -56,10 +60,13 @@ function setInstance(mesh: THREE.InstancedMesh, index: number, x: number, y: num
 export async function buildCity(
   scene: THREE.Scene,
   physics: PhysicsWorld,
+  rapier: RapierApi,
   options: { mobile?: boolean; onProgress?: (stage: string) => void } = {},
 ): Promise<CityBuild> {
   const mobile = options.mobile === true;
   const rng = Random.fromString('nexus-city-block-v1');
+  options.onProgress?.('Preparing the city ground and road grid');
+  await nextCityFrame();
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(520, 520),
     new THREE.MeshStandardMaterial({ color: 0x526653, roughness: 1 }),
@@ -68,11 +75,11 @@ export async function buildCity(
   ground.position.y = -0.16;
   ground.receiveShadow = false;
   scene.add(ground);
-  addFixedBox(physics, 0, -0.4, 0, 260, 0.2, 260);
+  addFixedBox(physics, rapier, 0, -0.4, 0, 260, 0.2, 260);
 
   // A compact road grid. Instancing keeps the initial scene to a small number of draw calls.
   const roadGeometry = new THREE.BoxGeometry(1, 1, 1);
-  const roadMaterial = new THREE.MeshStandardMaterial({ color: 0x27313d, roughness: 0.95 });
+  const roadMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 });
   const roadCount = 22;
   const roads = new THREE.InstancedMesh(roadGeometry, roadMaterial, roadCount);
   roads.instanceMatrix.setUsage(THREE.StaticDrawUsage);
@@ -86,7 +93,7 @@ export async function buildCity(
   roads.instanceMatrix.needsUpdate = true;
   scene.add(roads);
 
-  const lineMaterial = new THREE.MeshStandardMaterial({ color: 0xe9dba8, roughness: 0.9 });
+  const lineMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
   const lines = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), lineMaterial, 242);
   let li = 0;
   for (let i = -5; i <= 5; i++) {
@@ -104,7 +111,7 @@ export async function buildCity(
   // Raised sidewalks make road edges readable while staying in two inexpensive instanced batches.
   const sidewalks = new THREE.InstancedMesh(
     new THREE.BoxGeometry(1, 1, 1),
-    new THREE.MeshStandardMaterial({ color: 0x7b858c, roughness: 0.98 }),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.98 }),
     44,
   );
   let si = 0;
@@ -129,12 +136,12 @@ export async function buildCity(
   }
   const lampPosts = new THREE.InstancedMesh(
     new THREE.CylinderGeometry(0.09, 0.15, 5.4, 6),
-    new THREE.MeshStandardMaterial({ color: 0x3d4852, roughness: 0.55, metalness: 0.5 }),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55, metalness: 0.5 }),
     lampPositions.length,
   );
   const lampHeads = new THREE.InstancedMesh(
     new THREE.BoxGeometry(0.62, 0.25, 0.48),
-    new THREE.MeshStandardMaterial({ color: 0xffdca1, emissive: 0xffbd69, emissiveIntensity: 0.32, roughness: 0.4 }),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffbd69, emissiveIntensity: 0.32, roughness: 0.4 }),
     lampPositions.length,
   );
   lampPositions.forEach(([x, z], index) => {
@@ -161,8 +168,9 @@ export async function buildCity(
     for (let gz = -4; gz <= 4 && bi < buildingCount; gz++) {
       if (Math.abs(gx) < 1 && Math.abs(gz) < 1) continue;
       if (rng.chance(0.18)) continue;
-      const x = gx * 44 + rng.range(-13, 13);
-      const z = gz * 44 + rng.range(-13, 13);
+      const x = gx * 44 + 22 + rng.range(-3, 3);
+      const z = gz * 44 + 22 + rng.range(-3, 3);
+      if (Math.hypot(x - 78.5, z - 80) < 26) continue;
       if (Math.abs(x) < 18 && Math.abs(z) < 18) continue;
       const width = rng.range(12, 20);
       const depth = rng.range(11, 19);
@@ -171,18 +179,25 @@ export async function buildCity(
       const yaw = rng.range(-0.04, 0.04);
       setInstance(buildings, bi, x, height / 2, z, width, height, depth, color, yaw);
       buildingRecords.push({ x, z, width, depth, height, yaw });
-      if (bi < (mobile ? 16 : 30)) addFixedBox(physics, x, height / 2, z, width / 2, height / 2, depth / 2);
+      addFixedBox(physics, rapier, x, height / 2, z, width / 2, height / 2, depth / 2);
       bi++;
+      if (mobile && bi % 5 === 0) {
+        options.onProgress?.(`Placing buildings · ${bi}/${buildingCount}`);
+        await nextCityFrame();
+      }
     }
   }
   buildings.count = bi;
   buildings.instanceMatrix.needsUpdate = true;
   scene.add(buildings);
 
+  options.onProgress?.(`${bi} building shells ready · preparing windows`);
+  await nextCityFrame();
+
   // One instanced window batch adds facade depth without creating thousands of scene objects.
   const windowSpecs: Array<{ x: number; y: number; z: number; yaw: number; color: number }> = [];
   const addWindow = (building: typeof buildingRecords[number], localX: number, localZ: number, y: number, yaw: number): void => {
-    if (windowSpecs.length >= (mobile ? 420 : 2600)) return;
+    if (windowSpecs.length >= (mobile ? 720 : 2600)) return;
     const c = Math.cos(building.yaw);
     const s = Math.sin(building.yaw);
     windowSpecs.push({
@@ -193,7 +208,9 @@ export async function buildCity(
       color: rng.pick([0x8ab7ca, 0x5e8399, 0xb7c7ca, 0xe7c18a]),
     });
   };
-  for (const building of buildingRecords) {
+  for (let buildingIndex = 0; buildingIndex < buildingRecords.length; buildingIndex++) {
+    const building = buildingRecords[buildingIndex];
+    if (!building) continue;
     const rows = Math.min(4, Math.max(2, Math.floor(building.height / 6)));
     const frontColumns = Math.min(4, Math.max(2, Math.floor(building.width / 5)));
     const sideColumns = Math.min(3, Math.max(2, Math.floor(building.depth / 6)));
@@ -211,6 +228,10 @@ export async function buildCity(
         addWindow(building, building.width / 2 + 0.08, localZ, y, building.yaw + Math.PI / 2);
       }
     }
+    if (mobile && (buildingIndex + 1) % 4 === 0) {
+      options.onProgress?.(`Adding building windows · ${buildingIndex + 1}/${buildingRecords.length}`);
+      await nextCityFrame();
+    }
   }
   const windows = new THREE.InstancedMesh(
     new THREE.BoxGeometry(1, 1, 0.12),
@@ -224,7 +245,7 @@ export async function buildCity(
 
   const roofCaps = new THREE.InstancedMesh(
     new THREE.BoxGeometry(1, 1, 1),
-    new THREE.MeshStandardMaterial({ color: 0x48545e, roughness: 0.94 }),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.94 }),
     buildingRecords.length,
   );
   buildingRecords.forEach((building, index) => {
@@ -233,20 +254,21 @@ export async function buildCity(
   roofCaps.instanceMatrix.setUsage(THREE.StaticDrawUsage);
   roofCaps.instanceMatrix.needsUpdate = true;
   scene.add(roofCaps);
-  options.onProgress?.(`${bi} buildings generated · adding city details`);
+  options.onProgress?.(`${bi} buildings and ${windowSpecs.length} windows ready · adding city details`);
   await nextCityFrame();
 
+  options.onProgress?.('Adding parks and greenery');
   // Park trees are also instanced; they have no per-frame update work.
   const treePositions: Array<[number, number, number]> = [];
   for (let i = 0; i < (mobile ? 12 : 24); i++) treePositions.push([rng.range(-21, 21), 0, rng.range(-98, -58)]);
   const trunks = new THREE.InstancedMesh(
     new THREE.CylinderGeometry(0.55, 0.7, 4, 6),
-    new THREE.MeshStandardMaterial({ color: 0x74513d, roughness: 1 }),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 }),
     treePositions.length,
   );
   const crowns = new THREE.InstancedMesh(
     new THREE.IcosahedronGeometry(2.6, 0),
-    new THREE.MeshStandardMaterial({ color: 0x3c8e61, roughness: 1 }),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 }),
     treePositions.length,
   );
   treePositions.forEach(([x, , z], i) => {
@@ -285,7 +307,7 @@ export async function buildCity(
   scene.add(fountainBase, fountainWater, fountainColumn);
 
   const benchGeometry = new THREE.BoxGeometry(4, 0.55, 0.8);
-  const benchMaterial = new THREE.MeshStandardMaterial({ color: 0x6d5948, roughness: 1 });
+  const benchMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 });
   const benches = new THREE.InstancedMesh(benchGeometry, benchMaterial, 8);
   for (let i = 0; i < 8; i++) {
     const angle = (i / 8) * Math.PI * 2;
@@ -293,6 +315,47 @@ export async function buildCity(
   }
   benches.instanceMatrix.needsUpdate = true;
   scene.add(benches);
+
+
+  // Original Government House landmark and family registrar approach.
+  const governmentHouse = new THREE.Group();
+  const governmentBody = new THREE.Mesh(
+    new THREE.BoxGeometry(30, 15, 18),
+    new THREE.MeshStandardMaterial({ color: 0xb6bec4, roughness: 0.82 }),
+  );
+  governmentBody.position.set(78.5, 7.5, 80);
+  const governmentRoof = new THREE.Mesh(
+    new THREE.BoxGeometry(32, 1, 20),
+    new THREE.MeshStandardMaterial({ color: 0x445361, roughness: 0.68, metalness: 0.12 }),
+  );
+  governmentRoof.position.set(78.5, 15.5, 80);
+  governmentHouse.add(governmentBody, governmentRoof);
+  const governmentPillarGeometry = new THREE.CylinderGeometry(0.42, 0.5, 8, 8);
+  const governmentPillarMaterial = new THREE.MeshStandardMaterial({ color: 0xd8d7cb, roughness: 0.75 });
+  for (const x of [68, 73, 78, 83, 88]) {
+    const pillar = new THREE.Mesh(governmentPillarGeometry, governmentPillarMaterial);
+    pillar.position.set(x, 4, 70.8);
+    governmentHouse.add(pillar);
+  }
+  scene.add(governmentHouse);
+  addFixedBox(physics, rapier, 78.5, 7.5, 80, 15, 7.5, 9);
+  addFixedBox(physics, rapier, 78.5, 0.3, 68, 5.5, 0.3, 2.5);
+  addFixedBox(physics, rapier, 78.5, 0.16, 65.2, 5.5, 0.16, 1.5);
+
+  const registrarNpc = new THREE.Group();
+  const registrarTorso = new THREE.Mesh(
+    new THREE.CapsuleGeometry(0.34, 0.78, 3, 7),
+    new THREE.MeshStandardMaterial({ color: 0x315d78, roughness: 0.9 }),
+  );
+  registrarTorso.position.y = 1.0;
+  const registrarHead = new THREE.Mesh(
+    new THREE.SphereGeometry(0.23, 10, 8),
+    new THREE.MeshStandardMaterial({ color: 0xc99b78, roughness: 0.95 }),
+  );
+  registrarHead.position.y = 1.7;
+  registrarNpc.add(registrarTorso, registrarHead);
+  registrarNpc.position.set(78.5, 0, 63.8);
+  scene.add(registrarNpc);
 
   // Public service and business markers.
   const markerGeometry = new THREE.CylinderGeometry(0.65, 0.9, 0.35, 8);

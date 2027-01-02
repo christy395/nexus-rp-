@@ -1,25 +1,58 @@
 /**
- * Adapted from LEONIDA's deterministic seeded PRNG.
- * Original copyright: Copyright (c) 2026 BridgeMind.
- * Used under the MIT License; see THIRD_PARTY_LEONIDA_LICENSE.txt.
+ * NEXUS deterministic random utilities.
+ *
+ * This implementation is maintained by the NEXUS project and does not depend
+ * on an external game prototype.
  */
+function hashText(text: string): number {
+  let hash = 5381;
+  for (let index = 0; index < text.length; index++) {
+    hash = Math.imul(hash, 33) ^ text.charCodeAt(index);
+  }
+  return hash >>> 0;
+}
+
 export class Random {
   private state: number;
-  constructor(seed: number) { this.state = seed >>> 0; if (this.state === 0) this.state = 0x9e3779b9; }
+
+  constructor(seed: number) {
+    this.state = seed >>> 0;
+    if (this.state === 0) this.state = 0x6d2b79f5;
+  }
+
   static fromString(text: string): Random {
-    let h = 2166136261;
-    for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
-    return new Random(h >>> 0);
+    return new Random(hashText(text));
   }
+
   next(): number {
-    let t = (this.state += 0x6d2b79f5);
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    let value = this.state;
+    value ^= value << 13;
+    value ^= value >>> 17;
+    value ^= value << 5;
+    this.state = value >>> 0;
+    return this.state / 0x100000000;
   }
-  range(min: number, max: number): number { return min + (max - min) * this.next(); }
-  int(min: number, max: number): number { return min + Math.floor(this.next() * (max - min + 1)); }
-  pick<T>(items: readonly T[]): T { return items[Math.floor(this.next() * items.length)]!; }
-  chance(probability: number): boolean { return this.next() < probability; }
-  fork(label: string): Random { return Random.fromString(`${label}:${this.next()}`); }
+
+  range(min: number, max: number): number {
+    return min + (max - min) * this.next();
+  }
+
+  int(min: number, max: number): number {
+    return min + Math.floor(this.next() * (max - min + 1));
+  }
+
+  pick<T>(items: readonly T[]): T {
+    if (items.length === 0) throw new Error('Cannot choose from an empty list');
+    return items[Math.floor(this.next() * items.length)]!;
+  }
+
+  chance(probability: number): boolean {
+    if (probability <= 0) return false;
+    if (probability >= 1) return true;
+    return this.next() < probability;
+  }
+
+  fork(label: string): Random {
+    return new Random((this.state ^ hashText(label)) >>> 0);
+  }
 }

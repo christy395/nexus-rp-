@@ -2,7 +2,7 @@
   "name": "nexus-rp-game-client",
   "private": true,
   "version": "0.1.0",
-  "description": "Original NEXUS RP city-life 3D client using a LEONIDA-derived Three.js and Rapier foundation",
+  "description": "Original NEXUS RP city-life client using Three.js, Rapier, TypeScript and Vite",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
