@@ -1,9 +1,9 @@
 # NEXUS RP roadmap
 
-## Phase 1 — LEONIDA-derived 3D foundation
+## Phase 1 — Original NEXUS 3D client
 
-- [x] Select Three.js, Rapier, TypeScript and Vite using LEONIDA as the technical starting point.
-- [x] Preserve the MIT attribution for adapted LEONIDA helper utilities.
+- [x] Establish an original TypeScript, Three.js, Rapier and Vite client.
+- [x] Replace the earlier adapted helper utilities with original NEXUS implementations.
 - [x] Create the first original NEXUS city block and service markers.
 - [x] Add third-person movement, Rapier physics and PC controls.
 - [x] Add an Android touch joystick, camera drag and touch actions.
@@ -13,6 +13,17 @@
 - [x] Bundle the original 3D client inside the Flutter Android APK through local WebView assets.
 - [ ] Test the same build on low-, mid- and high-tier Android devices and a desktop browser.
 - [ ] Fix all high-priority crashes, layout problems and movement bugs from device testing.
+
+## GTA-RP roleplay-system port
+
+- [x] Inspect and pin the GTA-RP roleplay reference revision.
+- [x] Map its character, job, faction, housing, vehicle, inventory and communication systems to NEXUS domains.
+- [ ] Port multi-character lifecycle and server-authoritative ownership into the NEXUS API.
+- [ ] Port job lifecycle, eligibility, disconnect cleanup and idempotent reward-ledger rules.
+- [ ] Port faction/organisation membership, ranks, permissions and audit trails.
+- [ ] Implement persistent housing, vehicle garages and personal inventory through D1-backed APIs.
+- [ ] Add moderated phone/chat and typed API event routing.
+- [ ] Verify each port with schema migrations, authorization tests and two-device integration tests.
 
 ## Phase 2 — Complete the single-player city-life loop
 
