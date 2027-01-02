@@ -11,7 +11,7 @@
 
 ## NEXUS-owned client code
 
-The NEXUS city layout, rendering, controls, life-simulation systems, UI, mobile wrapper and original assets are maintained as NEXUS code. The rendering stack is TypeScript, Three.js, Rapier and Vite; it is not based on LEONIDA.
+The NEXUS city layout, rendering, controls, life-simulation systems, UI, mobile wrapper and original assets are maintained as NEXUS code. The rendering stack is TypeScript, Three.js, Rapier and Vite; it is developed independently by NEXUS.
 
 ## Dependency review
 
