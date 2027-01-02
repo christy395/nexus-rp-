@@ -1,9 +1,9 @@
 # NEXUS RP roadmap
 
-## Phase 1 — LEONIDA-derived 3D foundation
+## Phase 1 — Original NEXUS 3D foundation
 
-- [x] Select Three.js, Rapier, TypeScript and Vite using LEONIDA as the technical starting point.
-- [x] Preserve the MIT attribution for adapted LEONIDA helper utilities.
+- [x] Build the original NEXUS client with Three.js, Rapier, TypeScript and Vite.
+- [x] Implement NEXUS-owned deterministic random and frame-performance utilities.
 - [x] Create the first original NEXUS city block and service markers.
 - [x] Add third-person movement, Rapier physics and PC controls.
 - [x] Add an Android touch joystick, camera drag and touch actions.
