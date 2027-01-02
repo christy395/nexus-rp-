@@ -4,7 +4,7 @@
 
 ## Selected client and roleplay-system foundations
 
-The Android/PC rendering client is original NEXUS code using TypeScript, Three.js, Rapier and Vite. The former LEONIDA-derived helper code has been replaced with original NEXUS utilities and its attribution files have been removed.
+The Android/PC rendering client is original NEXUS code using TypeScript, Three.js, Rapier and Vite. The rendering helpers and game-client systems are maintained as original NEXUS code.
 
 For server-side roleplay architecture, NEXUS references [sjlehtonen/GTA-RP](https://github.com/sjlehtonen/GTA-RP), whose documented systems include multi-character accounts, jobs, factions, housing, vehicles, inventory, shops and player communications. The source is a GTA-MP C# gamemode, not an Android game engine. NEXUS will translate suitable domain workflows into its own Cloudflare/D1 API and Flutter/Three.js client. Details and compatibility boundaries are in [GTA-RP integration](GTA-RP-INTEGRATION.md).
 
