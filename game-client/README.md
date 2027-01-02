@@ -1,6 +1,6 @@
 # NEXUS RP 3D game client
 
-This is the first original NEXUS city-life gameplay prototype. It uses the **Three.js + Rapier + TypeScript + Vite** technical stack selected from the LEONIDA project.
+This is the original NEXUS city-life gameplay prototype, built with **Three.js + Rapier + TypeScript + Vite**. Its engine and mobile controls are maintained by the NEXUS project.
 
 ## Run locally
 
@@ -31,13 +31,11 @@ Open the local Vite address. A browser with WebGL support is required.
 
 The data is local demo state only. It is not a connected account, multiplayer server, live economy, or persistent online character.
 
-## LEONIDA foundation and attribution
+## GTA-RP gameplay reference
 
-NEXUS adapts the small seeded-random and performance-counter utility patterns from [bridge-mind/LEONIDA](https://github.com/bridge-mind/leonida). Those adapted helper files retain attribution comments. See [THIRD_PARTY_LEONIDA_LICENSE.txt](THIRD_PARTY_LEONIDA_LICENSE.txt) for the upstream MIT notice.
+NEXUS uses [sjlehtonen/GTA-RP](https://github.com/sjlehtonen/GTA-RP) as a feature-domain reference for character selection, jobs, housing, vehicle ownership, inventory, phone and roleplay chat. That repository is a GTA-MP/GT-MP server gamemode written for C#/.NET Framework 4.5.2 and MySQL. It cannot be embedded in the Android game client, so NEXUS independently implements compatible gameplay systems in TypeScript and the Cloudflare backend. No GTA-RP source files, binaries, database records or GTA assets are copied.
 
-The NEXUS city layout, marker data, UI, career catalogue and life-simulation logic in this folder are original NEXUS code. No third-party game maps, characters, logos, music or proprietary assets are included.
-
-LEONIDA's published project is desktop-focused and does not provide mobile controls. NEXUS has added a responsive touch-control prototype; this still needs testing on actual Android devices.
+The NEXUS city layout, marker data, UI, career catalogue and life-simulation logic remain original NEXUS work.
 
 ## Performance approach
 
