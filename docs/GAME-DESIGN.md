@@ -2,8 +2,9 @@
 
 **Status:** Active original-game design v1.1  
 **Platforms:** Android and PC  
-**3D foundation:** LEONIDA-derived Three.js + Rapier + TypeScript + Vite  
-**Implementation status:** First local city-life prototype; online game services remain planned
+**3D foundation:** Original NEXUS TypeScript + Three.js + Rapier + Vite client  
+**Roleplay-system reference:** [sjlehtonen/GTA-RP](https://github.com/sjlehtonen/GTA-RP), adapted into NEXUS's own API  
+**Implementation status:** First local city-life prototype; online game services remain under development
 
 ## 1. Product vision
 
