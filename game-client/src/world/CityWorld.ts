@@ -5,7 +5,7 @@ import { Random } from '../engine/Random';
 export interface CityPoint {
   id: string;
   name: string;
-  kind: 'career' | 'home' | 'business' | 'transport' | 'community' | 'education';
+  kind: 'career' | 'home' | 'business' | 'transport' | 'community' | 'education' | 'family';
   x: number;
   z: number;
   color: number;
@@ -22,6 +22,7 @@ export interface CityBuild {
 const POINTS: CityPoint[] = [
   { id: 'career-centre', name: 'Career Centre', kind: 'career', x: 5, z: -34, color: 0x65d9ff, description: 'Explore civilian careers and work shifts.' },
   { id: 'city-hall', name: 'City Hall', kind: 'community', x: -8, z: -34, color: 0x8dd6b1, description: 'Community services and city information.' },
+  { id: 'family-registrar', name: 'Government House · Family Registrar', kind: 'family', x: 78.5, z: 61.5, color: 0xf0c878, description: 'Speak to the family registrar to create or manage a family.' },
   { id: 'property-office', name: 'Property Office', kind: 'home', x: 42, z: 1, color: 0xffc875, description: 'Browse homes and neighbourhoods.' },
   { id: 'market-square', name: 'Market Square', kind: 'business', x: -42, z: 1, color: 0xff9e79, description: 'Local shops and player businesses.' },
   { id: 'transit-hub', name: 'Transit Hub', kind: 'transport', x: 1, z: 43, color: 0x9cb4ff, description: 'Public transport and city routes.' },
@@ -169,6 +170,7 @@ export async function buildCity(
       if (rng.chance(0.18)) continue;
       const x = gx * 44 + 22 + rng.range(-3, 3);
       const z = gz * 44 + 22 + rng.range(-3, 3);
+      if (Math.hypot(x - 78.5, z - 80) < 26) continue;
       if (Math.abs(x) < 18 && Math.abs(z) < 18) continue;
       const width = rng.range(12, 20);
       const depth = rng.range(11, 19);
@@ -313,6 +315,47 @@ export async function buildCity(
   }
   benches.instanceMatrix.needsUpdate = true;
   scene.add(benches);
+
+
+  // Original Government House landmark and family registrar approach.
+  const governmentHouse = new THREE.Group();
+  const governmentBody = new THREE.Mesh(
+    new THREE.BoxGeometry(30, 15, 18),
+    new THREE.MeshStandardMaterial({ color: 0xb6bec4, roughness: 0.82 }),
+  );
+  governmentBody.position.set(78.5, 7.5, 80);
+  const governmentRoof = new THREE.Mesh(
+    new THREE.BoxGeometry(32, 1, 20),
+    new THREE.MeshStandardMaterial({ color: 0x445361, roughness: 0.68, metalness: 0.12 }),
+  );
+  governmentRoof.position.set(78.5, 15.5, 80);
+  governmentHouse.add(governmentBody, governmentRoof);
+  const governmentPillarGeometry = new THREE.CylinderGeometry(0.42, 0.5, 8, 8);
+  const governmentPillarMaterial = new THREE.MeshStandardMaterial({ color: 0xd8d7cb, roughness: 0.75 });
+  for (const x of [68, 73, 78, 83, 88]) {
+    const pillar = new THREE.Mesh(governmentPillarGeometry, governmentPillarMaterial);
+    pillar.position.set(x, 4, 70.8);
+    governmentHouse.add(pillar);
+  }
+  scene.add(governmentHouse);
+  addFixedBox(physics, rapier, 78.5, 7.5, 80, 15, 7.5, 9);
+  addFixedBox(physics, rapier, 78.5, 0.3, 68, 5.5, 0.3, 2.5);
+  addFixedBox(physics, rapier, 78.5, 0.16, 65.2, 5.5, 0.16, 1.5);
+
+  const registrarNpc = new THREE.Group();
+  const registrarTorso = new THREE.Mesh(
+    new THREE.CapsuleGeometry(0.34, 0.78, 3, 7),
+    new THREE.MeshStandardMaterial({ color: 0x315d78, roughness: 0.9 }),
+  );
+  registrarTorso.position.y = 1.0;
+  const registrarHead = new THREE.Mesh(
+    new THREE.SphereGeometry(0.23, 10, 8),
+    new THREE.MeshStandardMaterial({ color: 0xc99b78, roughness: 0.95 }),
+  );
+  registrarHead.position.y = 1.7;
+  registrarNpc.add(registrarTorso, registrarHead);
+  registrarNpc.position.set(78.5, 0, 63.8);
+  scene.add(registrarNpc);
 
   // Public service and business markers.
   const markerGeometry = new THREE.CylinderGeometry(0.65, 0.9, 0.35, 8);
