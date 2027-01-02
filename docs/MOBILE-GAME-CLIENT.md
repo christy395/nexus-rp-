@@ -2,7 +2,7 @@
 
 ## Selected client technology
 
-The 3D client uses TypeScript, Three.js, Rapier physics and Vite, adapting selected technical helper patterns from the MIT-licensed LEONIDA project. NEXUS keeps its city, UI, controls and gameplay content original.
+The 3D client is original NEXUS code using TypeScript, Three.js, Rapier physics and Vite. Gameplay feature planning references the separate GTA-RP project, but its GTA-MP/.NET server cannot run in the Android app.
 
 ## Android APK
 
