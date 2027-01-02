@@ -24,7 +24,7 @@ This is a design roadmap, not a claim that these features already work. Roleplay
 
 ## Content boundary
 
-NEXUS is a civilian city-life roleplay game. It will not reproduce commercial-game source, maps, characters, assets, logos or UI. The initial LEONIDA integration excludes its combat, weapon, wanted/crime, robbery, casino and story systems. NEXUS organisations are designed around civic, service, career, business and community activities.
+NEXUS is a civilian city-life roleplay game. It will not reproduce commercial-game source, maps, characters, assets, logos or UI. NEXUS remains focused on civic, service, career, business and community activities; the project does not port GTA-RP modules outside that scope. NEXUS organisations are designed around civic, service, career, business and community activities.
 
 ## Release gates
 
