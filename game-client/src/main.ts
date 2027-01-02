@@ -200,34 +200,42 @@ async function loadServerFactions(): Promise<void> {
 }
 
 async function loadServerFamilies(): Promise<void> {
-  if (!window.__NEXUS_AUTH_TOKEN || activePanel !== 'families') return;
-  panelContent!.innerHTML = '<p class="panel-copy">Loading family directory and membership…</p>';
+  if (!window.__NEXUS_AUTH_TOKEN || activePanel !== "families") return;
+  panelContent!.innerHTML = "<p class=\"panel-copy\">Loading family directory…</p>";
   try {
-    const data = await onlineApiRequest('/api/families');
-    if (activePanel !== 'families') return;
+    const data = await onlineApiRequest("/api/families");
+    if (activePanel !== "families") return;
     const families = (data.families as Array<{id:string;name:string;tag:string;description:string;owner_name:string;member_count:number;my_application_status?:string|null}> | undefined) || [];
     const membership = data.membership as {id:string;name:string;tag:string;role:string} | null;
-    const members = (data.members as Array<{character_id:string;name:string;role:string}> | undefined) || [];
+    const members = (data.members as Array<{name:string;role:string}> | undefined) || [];
     const applications = (data.applications as Array<{id:string;note:string;character_name:string}> | undefined) || [];
-    const myApplications = (data.myApplications as Array<{family_id:string;status:string;family_name:string}> | undefined) || [];
-    const cash = Number(data.cash) || 0;
-    const membersMarkup = membership ? '<article class="data-card"><div class="card-top"><div><small>YOUR FAMILY · ' + escapePanelText(membership.tag) + '</small><h3>' + escapePanelText(membership.name) + '</h3></div><span class="tag">' + escapePanelText(membership.role) + '</span></div>' +
-      '<div class="simple-list">' + members.map(member => '<div><span>' + escapePanelText(member.name) + '</span><span class="tag">' + escapePanelText(member.role) + '</span></div>').join('') + '</div>' +
-      (membership.role === 'Owner' ? '<h3>Pending applications</h3>' + (applications.length ? applications.map(app => '<div class="data-card"><strong>' + escapePanelText(app.character_name) + '</strong><p>' + escapePanelText(app.note) + '</p><div class="card-bottom"><button class="small-button" data-action="review-family-application" data-family-id="' + escapePanelText(membership.id) + '" data-application-id="' + escapePanelText(app.id) + '" data-decision="approve">APPROVE</button><button class="small-button" data-action="review-family-application" data-family-id="' + escapePanelText(membership.id) + '" data-application-id="' + escapePanelText(app.id) + '" data-decision="reject">REJECT</button></div></div>').join('') : '<p class="muted-note">No pending applications.</p>') : '') +
-      '<button class="wide-button" data-action="leave-family">LEAVE FAMILY</button></article>' : '';
-    const applicationMarkup = myApplications.length ? '<article class="data-card"><h3>Your applications</h3>' + myApplications.map(app => '<div class="card-bottom"><span>' + escapePanelText(app.family_name) + '</span><span class="tag">' + escapePanelText(app.status.toUpperCase()) + '</span></div>').join('') + '</article>' : '';
-    const familyCards = families.map(family => {
-      const status = String(family.my_application_status || '');
-      const canApply = !membership && status !== 'pending' && status !== 'approved';
-      return '<article class="data-card"><div class="card-top"><div><small>FAMILY · ' + escapePanelText(family.tag) + '</small><h3>' + escapePanelText(family.name) + '</h3></div><span class="tag">' + Number(family.member_count || 0) + ' MEMBERS</span></div>' +
-        '<p>' + escapePanelText(family.description || 'A player-created NEXUS family.') + '</p><p class="muted-note">Owner: ' + escapePanelText(family.owner_name) + '</p>' +
-        (canApply ? '<input class="field-input" data-family-note maxlength="180" placeholder="Introduce your character (8–180 characters)"><div class="card-bottom"><span>Online application</span><button class="small-button" data-action="apply-family" data-id="' + escapePanelText(family.id) + '">APPLY</button></div>' :
-          '<div class="card-bottom"><span>Family directory</span><span class="tag">' + escapePanelText(status || (membership ? 'MEMBER OF ANOTHER FAMILY' : 'REQUEST SENT')) + '</span></div>') +
-        '</article>';
-    }).join('');
+    const memberHtml = membership
+      ? "<article class=\"data-card\"><div class=\"card-top\"><div><small>YOUR FAMILY · " + escapePanelText(membership.tag) + "</small><h3>" + escapePanelText(membership.name) + "</h3></div><span class=\"tag\">" + escapePanelText(membership.role) + "</span></div>" +
+        "<div class=\"simple-list\">" + members.map(member => "<div><span>" + escapePanelText(member.name) + "</span><span class=\"tag\">" + escapePanelText(member.role) + "</span></div>").join("") + "</div>" +
+        (membership.role === "Owner" ? "<h3>Pending applications</h3>" + applications.map(app => "<div class=\"data-card\"><strong>" + escapePanelText(app.character_name) + "</strong><p>" + escapePanelText(app.note) + "</p><div class=\"card-bottom\"><button class=\"small-button\" data-action=\"review-family-application\" data-family-id=\"" + escapePanelText(membership.id) + "\" data-application-id=\"" + escapePanelText(app.id) + "\" data-decision=\"approve\">APPROVE</button><button class=\"small-button\" data-action=\"review-family-application\" data-family-id=\"" + escapePanelText(membership.id) + "\" data-application-id=\"" + escapePanelText(app.id) + "\" data-decision=\"reject\">REJECT</button></div></div>").join("") : "") +
+        "<button class=\"wide-button\" data-action=\"leave-family\">LEAVE FAMILY</button></article>"
+      : "";
+    const familyHtml = families.map(family => {
+      const status = String(family.my_application_status || "");
+      const canApply = !membership && status !== "pending" && status !== "approved";
+      return "<article class=\"data-card\"><div class=\"card-top\"><div><small>FAMILY · " + escapePanelText(family.tag) + "</small><h3>" + escapePanelText(family.name) + "</h3></div><span class=\"tag\">" + Number(family.member_count || 0) + " MEMBERS</span></div>" +
+        "<p>" + escapePanelText(family.description || "A player-created NEXUS family.") + "</p><p class=\"muted-note\">Owner: " + escapePanelText(family.owner_name) + "</p>" +
+        (canApply ? "<input class=\"field-input\" data-family-note maxlength=\"180\" placeholder=\"Introduce your character (8–180 characters)\"><div class=\"card-bottom\"><span>Online application</span><button class=\"small-button\" data-action=\"apply-family\" data-id=\"" + escapePanelText(family.id) + "\">APPLY</button></div>" : "<div class=\"card-bottom\"><span>Family directory</span><span class=\"tag\">" + escapePanelText(status || (membership ? "MEMBER OF ANOTHER FAMILY" : "REQUEST SENT")) + "</span></div>") +
+        "</article>";
+    }).join("");
     panelContent!.innerHTML =
-      '<div class="profile-strip"><div><small>ONLINE FAMILY SERVICE</small><strong>' + (membership ? escapePanelText(membership.name) : 'Find your people in NEXUS City') + '</strong></div><span class="tag">SERVER SAVED</span></div>' +
-      '<p class="panel-copy">Family memberships and applications are stored on the server. Wallet balance: 
+      "<div class=\"profile-strip\"><div><small>ONLINE FAMILY SERVICE</small><strong>" + (membership ? escapePanelText(membership.name) : "Find your people in NEXUS City") + "</strong></div><span class=\"tag\">SERVER SAVED</span></div>" +
+      "<p class=\"panel-copy\">Family membership and applications are stored by the NEXUS server.</p>" +
+      memberHtml +
+      (!membership ? "<article class=\"data-card\"><h3>Create a family</h3><p>Visit the Family Registrar at Government House on foot. The server checks the required 5,000,000 in-game Dollar fee.</p><input class=\"field-input\" data-new-family-name maxlength=\"24\" placeholder=\"Family name (3–24 characters)\"><input class=\"field-input\" data-new-family-tag maxlength=\"5\" placeholder=\"Family tag (2–5 letters or numbers)\"><input class=\"field-input\" data-new-family-description maxlength=\"180\" placeholder=\"Short description (optional)\"><button class=\"wide-button primary\" data-action=\"create-family\">CREATE FAMILY AT REGISTRAR</button></article>" : "") +
+      "<h3>Family directory</h3>" + (familyHtml || "<p class=\"muted-note\">No families have been created yet.</p>");
+  } catch (error) {
+    if (activePanel !== "families") return;
+    panelContent!.innerHTML = "<p class=\"panel-copy\">" + escapePanelText(error instanceof Error ? error.message : "Families are unavailable.") + "</p><button class=\"wide-button\" data-action=\"retry-online-families\">RETRY FAMILY DIRECTORY</button>";
+  }
+}
+
+async function loadServerJobs(): Promise<void> {
   const token = window.__NEXUS_AUTH_TOKEN;
   if (!token || activePanel !== 'jobs') return;
   panelContent!.innerHTML = '<p class="panel-copy">Loading your online career catalogue…</p>';
