@@ -2,7 +2,7 @@
 
 ## Client foundation
 
-NEXUS uses a LEONIDA-inspired TypeScript + Three.js + Rapier + Vite foundation. Selected helper patterns are MIT-licensed and their notice is preserved in `game-client/THIRD_PARTY_LEONIDA_LICENSE.txt`. NEXUS's city, gameplay, controls and user interface are original.
+The Android/PC 3D client is original NEXUS code built with TypeScript, Three.js, Rapier and Vite. Roleplay-system architecture is informed by [sjlehtonen/GTA-RP](https://github.com/sjlehtonen/GTA-RP), a C# GTA-MP gamemode. Its domain patterns are being ported into the NEXUS Cloudflare API, not run as an Android client. See [GTA-RP integration](GTA-RP-INTEGRATION.md).
 
 ## Current components
 

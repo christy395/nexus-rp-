@@ -16,7 +16,7 @@ dependencies:
   crypto: ^3.0.6
   package_info_plus: ^10.2.2
   flutter_svg: ^2.2.0
-  webview_flutter: ^4.14.1
+  flutter_inappwebview: ^6.1.5
 
 dev_dependencies:
   flutter_test:
@@ -29,4 +29,3 @@ flutter:
     - assets/nexus_logo.svg
     - assets/city_backdrop.svg
     - assets/game/
-    - assets/game/assets/

@@ -1,6 +1,6 @@
 # NEXUS RP feature roadmap
 
-This is a design roadmap, not a claim that these features already work. The broad inspiration is the city-roleplay genre. NEXUS will implement original systems and content.
+This is a design roadmap, not a claim that these features already work. Roleplay-domain architecture is informed by sjlehtonen/GTA-RP (characters, jobs, factions, housing, vehicles, inventory and communications), while NEXUS implements original Android/PC client code and server logic. The upstream GTA-MP runtime is not used. See [the port plan](GTA-RP-INTEGRATION.md).
 
 | System | Planned NEXUS features | Status |
 |---|---|---|
@@ -24,7 +24,7 @@ This is a design roadmap, not a claim that these features already work. The broa
 
 ## Content boundary
 
-NEXUS is a civilian city-life roleplay game. It will not reproduce commercial-game source, maps, characters, assets, logos or UI. The initial LEONIDA integration excludes its combat, weapon, wanted/crime, robbery, casino and story systems. NEXUS organisations are designed around civic, service, career, business and community activities.
+NEXUS is a civilian city-life roleplay game. It will not reproduce commercial-game source, maps, characters, assets, logos or UI. NEXUS remains focused on civic, service, career, business and community activities; the project does not port GTA-RP modules outside that scope. NEXUS organisations are designed around civic, service, career, business and community activities.
 
 ## Release gates
 

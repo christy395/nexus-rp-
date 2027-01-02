@@ -8,6 +8,16 @@ export interface Career {
   location: string;
 }
 
+export interface ResidentCosmetic {
+  id: string;
+  name: string;
+  description: string;
+  unlockShifts: number;
+  jacketColor: number;
+  trouserColor: number;
+  shoeColor: number;
+}
+
 export interface PlayerProfile {
   displayName: string;
   level: number;
@@ -19,6 +29,8 @@ export interface PlayerProfile {
   completedShifts: number;
   reputation: number;
   ownedVehicleIds: string[];
+  ownedCosmeticIds: string[];
+  equippedCosmeticId: string;
   communityCircleId: string | null;
 }
 
@@ -78,6 +90,14 @@ export const VEHICLES = [
   { id: 'utility', name: 'Nexus Utility', category: 'Service vehicle', price: 8000, description: 'A versatile vehicle for city maintenance teams.' },
 ] as const;
 
+export const RESIDENT_COSMETICS: readonly ResidentCosmetic[] = [
+  { id: 'nexus-classic', name: 'NEXUS Classic', description: 'The original blue resident jacket and charcoal trousers.', unlockShifts: 0, jacketColor: 0x284d75, trouserColor: 0x26313d, shoeColor: 0x17202b },
+  { id: 'sunset-runner', name: 'Sunset Runner', description: 'Warm amber jacket with dark slate trousers.', unlockShifts: 2, jacketColor: 0xd77b3e, trouserColor: 0x343746, shoeColor: 0x1a1d27 },
+  { id: 'coastal-blue', name: 'Coastal Blue', description: 'Cool ocean-blue jacket with deep navy trousers.', unlockShifts: 4, jacketColor: 0x2497b6, trouserColor: 0x202f4a, shoeColor: 0x131d2b },
+  { id: 'emerald-district', name: 'Emerald District', description: 'A green city jacket with understated charcoal details.', unlockShifts: 6, jacketColor: 0x328b68, trouserColor: 0x273b36, shoeColor: 0x182720 },
+  { id: 'violet-night', name: 'Violet Night', description: 'A violet jacket and midnight trousers for evening events.', unlockShifts: 8, jacketColor: 0x8655bf, trouserColor: 0x2c2944, shoeColor: 0x171526 },
+] as const;
+
 export const COMMUNITY_CIRCLES = [
   { id: 'residents', name: 'Residents Circle', description: 'Neighbourhood meetups and resident announcements.' },
   { id: 'campus', name: 'Campus Club', description: 'Study groups, campus activities and student events.' },
@@ -120,6 +140,8 @@ export function createProfile(): PlayerProfile {
     completedShifts: 0,
     reputation: 0,
     ownedVehicleIds: [],
+    ownedCosmeticIds: ['nexus-classic'],
+    equippedCosmeticId: 'nexus-classic',
     communityCircleId: null,
   };
 }
@@ -139,7 +161,7 @@ export function applyShift(profile: PlayerProfile, careerId: string): PlayerProf
     level++;
     dollars += 50;
   }
-  return {
+  const updated: PlayerProfile = {
     ...profile,
     careerId,
     level,
@@ -148,6 +170,24 @@ export function applyShift(profile: PlayerProfile, careerId: string): PlayerProf
     reputation: profile.reputation + 2,
     completedShifts: profile.completedShifts + 1,
   };
+  return unlockProgressCosmetics(updated);
+}
+
+export function unlockProgressCosmetics(profile: PlayerProfile): PlayerProfile {
+  const owned = new Set(profile.ownedCosmeticIds ?? ['nexus-classic']);
+  for (const cosmetic of RESIDENT_COSMETICS) {
+    if (profile.completedShifts >= cosmetic.unlockShifts) owned.add(cosmetic.id);
+  }
+  return { ...profile, ownedCosmeticIds: [...owned] };
+}
+
+export function equipResidentCosmetic(profile: PlayerProfile, cosmeticId: string): PlayerProfile {
+  const cosmetic = RESIDENT_COSMETICS.find((item) => item.id === cosmeticId);
+  if (!cosmetic) throw new Error('Unknown resident style');
+  if (!(profile.ownedCosmeticIds ?? []).includes(cosmeticId)) {
+    throw new Error('Complete more career shifts to unlock this style');
+  }
+  return { ...profile, equippedCosmeticId: cosmeticId };
 }
 
 export function loadProfile(): PlayerProfile {
@@ -157,7 +197,14 @@ export function loadProfile(): PlayerProfile {
     const value = JSON.parse(raw) as Partial<PlayerProfile>;
     if (typeof value.displayName !== 'string' || !Number.isInteger(value.level) ||
         !Number.isFinite(value.dollars) || !Number.isFinite(value.experience)) return createProfile();
-    return { ...createProfile(), ...value };
+    const profile = { ...createProfile(), ...value };
+    profile.ownedCosmeticIds = Array.isArray(value.ownedCosmeticIds)
+      ? value.ownedCosmeticIds.filter((id): id is string => typeof id === 'string')
+      : ['nexus-classic'];
+    profile.equippedCosmeticId = typeof value.equippedCosmeticId === 'string'
+      ? value.equippedCosmeticId
+      : 'nexus-classic';
+    return unlockProgressCosmetics(profile);
   } catch {
     return createProfile();
   }

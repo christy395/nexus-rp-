@@ -54,6 +54,18 @@ jobs:
       - name: Inline game assets for Android WebView
         run: node inline-game-assets.mjs assets/game/index.html
 
+      - name: Test Android asset inliner
+        run: node --test test/inline_game_assets.test.mjs
+
+      - name: Stamp bundled city content version
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            CITY_VERSION="$GITHUB_REF_NAME"
+          else
+            CITY_VERSION="mobile-preview-$GITHUB_RUN_NUMBER"
+          fi
+          printf '%s\n' "$CITY_VERSION" > assets/game/nexus-city-version.txt
+
       - name: Build downloadable city content pack
         run: |
           cd assets/game
@@ -186,6 +198,25 @@ jobs:
       - name: Install Flutter dependencies
         run: flutter pub get
 
+      - name: Patch Android WebView plugin for current Android Gradle Plugin
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          candidates = list(Path.home().glob('.pub-cache/hosted/pub.dev/flutter_inappwebview_android-*/android/build.gradle'))
+          if len(candidates) != 1:
+              raise SystemExit(f'Expected one flutter_inappwebview_android Gradle file, found {len(candidates)}')
+          path = candidates[0]
+          text = path.read_text()
+          old = "getDefaultProguardFile('proguard-android.txt')"
+          new = "getDefaultProguardFile('proguard-android-optimize.txt')"
+          if old in text:
+              text = text.replace(old, new)
+              path.write_text(text)
+          elif new not in text:
+              raise SystemExit('The WebView plugin ProGuard configuration has an unknown format.')
+          print(f'Patched compatible optimized ProGuard file: {path}')
+          PY
+
       - name: Run Dart diagnostics
         run: dart analyze
 
@@ -194,6 +225,13 @@ jobs:
 
       - name: Build release APK
         run: flutter build apk --release --build-number="$GITHUB_RUN_NUMBER"
+
+      - name: Verify APK signature
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          APKSIGNER="$(find "$SDK_ROOT/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -n "$APKSIGNER"
+          "$APKSIGNER" verify --verbose --print-certs build/app/outputs/flutter-apk/app-release.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
@@ -215,7 +253,7 @@ jobs:
 
   publish-mobile-release:
     name: Publish NEXUS RP APK download
-    if: startsWith(github.ref, 'refs/tags/mobile-v') || (github.ref == 'refs/heads/main' && github.event_name == 'push')
+    if: startsWith(github.ref, 'refs/tags/mobile-v')
     needs: build-android
     runs-on: ubuntu-latest
     permissions:
@@ -247,9 +285,9 @@ jobs:
             release-assets/nexus-rp.apk.sha256
             release-assets/nexus-city-pack.zip
             release-assets/nexus-city-pack.zip.sha256
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/mobile-v') && github.ref_name || format('mobile-preview-{0}', github.run_number) }}
-          prerelease: ${{ !startsWith(github.ref, 'refs/tags/mobile-v') }}
+          tag_name: ${{ github.ref_name }}
+          prerelease: false
           generate_release_notes: true
-          make_latest: ${{ startsWith(github.ref, 'refs/tags/mobile-v') }}
+          make_latest: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

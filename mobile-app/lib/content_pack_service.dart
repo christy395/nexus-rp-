@@ -164,8 +164,12 @@ class NexusContentPackService {
     final transfer = await downloader.transfers.getOrStart(task);
     onTransfer(transfer);
     final downloadedFile = await transfer.file;
-    final actualHash = await sha256.bind(downloadedFile.openRead()).first;
-    if (actualHash.toString().toLowerCase() != pack.sha256) {
+    final downloadedPath = downloadedFile.path;
+    final actualHash = await Isolate.run(() async {
+      final digest = await sha256.bind(File(downloadedPath).openRead()).first;
+      return digest.toString().toLowerCase();
+    });
+    if (actualHash != pack.sha256) {
       await downloadedFile.delete();
       throw const FormatException(
         'City files failed SHA-256 verification. The incomplete or changed download was removed.',
